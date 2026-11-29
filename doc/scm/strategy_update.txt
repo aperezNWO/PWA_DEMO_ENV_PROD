@@ -258,15 +258,13 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
             --[_] APP VERSION.
 
-            --[_] ZIG CORS.
+            --[x] ZIG CORS.
 
             --[_] Zig Web Assembly.
 
             --[_] RUST HTTP INTERCEPT.
 
-            --[_] PYTHON CORS.
-
-            --[_] program type | link to hosting.
+            --[x] program type | link to hosting.
 
             --[_] SWEBOK LIST : SECURITY / CORS / END POINTS NAMING CONVENTION.
 
@@ -359,5 +357,7 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 --[x]  monster.asp link.
 
 --[x]  dashboard.render/billing.
+
+--[_] PYTHON CORS.
 
 ////////////////////////////////////////////////////////////////////////////////
