@@ -302,7 +302,7 @@ export class TechnicalSpecsComponent extends BaseComponent {
               {
                     type                  : '(Backend)',
                     name                  : '[App v. / Dart / Shelf]',
-                    features              : '<Google lang>',
+                    features              : '<UIx multi OS>',
                     appVersion            : this._DartAppVersion,
                     stdVersion            : this._DartVersion,
                     apiOrServerVersion    : this._DartWebServerVersion,
