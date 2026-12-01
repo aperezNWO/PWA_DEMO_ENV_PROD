@@ -581,14 +581,17 @@
         "page_name"  : "[ALGORITHMS - COLLISION]",
         "pages"      : [
           { "id": 1, "url" : "/#/"           , "text": "[Frontend]"    },
-          { "id": 2, "url" : "/#/"           , "text": "[Libraries]"   },
-          { "id": 3, "url" : "/#/"           , "text": "[Topics]"      }
+          { "id": 2, "url" : "/#/"           , "text": "[Backend]"     },
+          { "id": 3, "url" : "/#/"           , "text": "[Libraries]"   },
+          { "id": 4, "url" : "/#/"           , "text": "[Topics]"      }
         ],
         "pages_nested" : [
-          { "id" : 1, "url": "about:blank"                                                , "text" : "[Angular]"     , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '60669d7b-0380-4756-8f71-7286a4324228' , pageName: 'PAGE_DEMOS_ANGULAR_JAVASCRIPT' }"},
-          { "id" : 2, "url": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API", "text" : "[HTML Canvas]" , "routerLink" : "about:blank" , "queryParams" : ""},
-          { "id" : 2, "url": "https://mathjs.org/"                                        , "text" : "[Math Parser]"                , "routerLink" : "about:blank" , "queryParams" : ""},
-          { "id" : 3, "url": "https://en.wikipedia.org/wiki/Collision"                    , "text" : "[Colisión]"    , "routerLink" : "about:blank" , "queryParams" : ""}
+          { "id" : 1, "url": "about:blank"                                                , "text" : "[Angular]"             , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '60669d7b-0380-4756-8f71-7286a4324228' , pageName: 'PAGE_DEMOS_ANGULAR_JAVASCRIPT' }"},
+          { "id" : 2, "url": "about:blank"                                                , "text" : "[Zig/WebAssembly]"     , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '3ea56cab-5f48-429f-bd55-28481ab5f376' , pageName: 'PAGE_DEMOS_ZIG_WEB_SERVER'     }"},
+          { "id" : 3, "url": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API", "text" : "[HTML Canvas]"         , "routerLink" : "about:blank" , "queryParams" : ""},
+          { "id" : 3, "url": "https://mathjs.org/"                                        , "text" : "[Math Parser]"                , "routerLink" : "about:blank" , "queryParams" : ""},
+          { "id" : 3, "url": "https://webassembly.org/"                                   , "text" : "[WebAssembly]"                , "routerLink" : "about:blank" , "queryParams" : ""},
+          { "id" : 4, "url": "https://en.wikipedia.org/wiki/Collision"                    , "text" : "[Colisión]"    , "routerLink" : "about:blank" , "queryParams" : ""}
         ]
       },
       {
