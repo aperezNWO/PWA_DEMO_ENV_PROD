@@ -57,7 +57,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/miscelaneous/LLMApiTesting/LLMApiTesting.component.ts",
         "field_4"          : "./#/LLMTesting",
         "field_6"          : "https://en.wikipedia.org/wiki/LLM",
-        "field_10"         : "5e5bfdf8-6876-43a5-a2ea-858628bf0dae"  
+        "field_10"         : "5e5bfdf8-6876-43a5-a2ea-858628bf0dae"
     },
     {
 		"id"               : 6,
@@ -69,7 +69,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/files-generation/files-generation-csv/files-generation-csv.component.ts",
         "field_4"          : "./#/FilesGenerationCSV?langName=CS",
         "field_6"          : "https://v17.angular.io/guide/http-request-data-from-server",
-        "field_10"         : "c8981879-7457-4534-b660-b2e8c8eb9c83"  
+        "field_10"         : "c8981879-7457-4534-b660-b2e8c8eb9c83"
     },
      {
 		"id"               : 7,
@@ -81,7 +81,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/files-generation/files-generation-xls/files-generation-xls.component.ts",
         "field_4"          : "./#/FilesGenerationXLS?langName=CS",
         "field_6"          : "https://v17.angular.io/guide/http-request-data-from-server" ,
-        "field_10"         : "096030d9-cebd-4243-addf-02a36e7eda01" 
+        "field_10"         : "096030d9-cebd-4243-addf-02a36e7eda01"
     },
     {
 		"id"               : 8,
@@ -117,7 +117,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/89dd3ac13e27ed3ba0ba55bcf80e3fd685966dfe/src/app/_modules/_Demos/_DemosFeatures/games/game-sudoku/game-sudoku.component.ts#L141",
         "field_4"          : "./#/GamesSudoku",
         "field_6"          : "https://www.geeksforgeeks.org/sudoku-backtracking-7/" ,
-        "field_10"         : "8c25ff6b-2568-411b-b366-cb5700b95b28" 
+        "field_10"         : "8c25ff6b-2568-411b-b366-cb5700b95b28"
     },
      {
 		"id"               : 13,
@@ -129,7 +129,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_engines/hanoi-engine.ts",
         "field_4"          : "./#/GamesHanoiAuto",
         "field_6"          : "https://en.wikipedia.org/wiki/Tower_of_Hanoi" ,
-        "field_10"         : "85fbe9be-c748-4754-bd71-daf1a40d3fb9" 
+        "field_10"         : "85fbe9be-c748-4754-bd71-daf1a40d3fb9"
     },
     {
 		"id"               : 14,
@@ -141,7 +141,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/game-hanoi3d/game-hanoi3d.component.ts",
         "field_4"          : "./#/GamesHanoi3d",
         "field_6"          : "https://www.npmjs.com/package/three-tween" ,
-        "field_10"         : "7bd14d49-9fc4-4657-86b8-d16132a8c3e1" 
+        "field_10"         : "7bd14d49-9fc4-4657-86b8-d16132a8c3e1"
     },
     {
 		"id"               : 11,
@@ -177,7 +177,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/game-tetris/game-tetris.component.ts",
         "field_4"          : "./#/GamesTetris",
         "field_6"          : "https://en.wikipedia.org/wiki/Tetris" ,
-        "field_10"         : "67431c50-5240-4889-81df-84270075fed8" 
+        "field_10"         : "67431c50-5240-4889-81df-84270075fed8"
     },
     {
 		"id"               : 16,
@@ -189,7 +189,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/game-tetris-ai/game-tetris-ai.component.ts",
         "field_4"          : "./#/GamesTetrisAI",
         "field_6"          : "https://en.wikipedia.org/wiki/Genetic_algorithm" ,
-        "field_10"         : "7aff06eb-556e-422e-aef5-6fadc241f4fd" 
+        "field_10"         : "7aff06eb-556e-422e-aef5-6fadc241f4fd"
     },
         {
 		"id"               : 16,
@@ -201,7 +201,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/rubik-cube/rubik-cube.component.ts",
         "field_4"          : "./#/RubikCube",
         "field_6"          : "https://en.wikipedia.org/wiki/Rubik%27s_Cube" ,
-        "field_10"         : "25b39bbe-17b7-454d-9937-118a2b506982" 
+        "field_10"         : "25b39bbe-17b7-454d-9937-118a2b506982"
     },
     {
 		"id"               : 17,
@@ -213,7 +213,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/algorithm/algorithm-dijkstra/algorithm-dijkstra.component.ts",
         "field_4"          : "./#/AlgorithmDijkstra?langName=CS",
         "field_6"          : "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API",
-        "field_10"         : "a819d617-74fe-41f0-8f58-0f62377d15e6"  
+        "field_10"         : "a819d617-74fe-41f0-8f58-0f62377d15e6"
     },
     {
 		"id"               : 18,
@@ -225,7 +225,7 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/algorithm/algorithm-sort/algorithm-sort.component.ts",
         "field_4"          : "./#/AlgorithmSort",
         "field_6"          : "https://en.wikipedia.org/wiki/Quicksort" ,
-        "field_10"         : "6bfa047d-dbd7-4991-a4d6-b9786c601285" 
+        "field_10"         : "6bfa047d-dbd7-4991-a4d6-b9786c601285"
     },
     {
 		"id"               : 19,
@@ -237,19 +237,19 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/algorithm/algorithm-reg-ex/algorithm-reg-ex.component.ts",
         "field_4"          : "./#/AlgorithmRegEx",
         "field_6"          : "https://en.wikipedia.org/wiki/Regular_expression" ,
-        "field_10"         : "756e8939-bca0-45f7-b581-63e417b6a2d5" 
+        "field_10"         : "756e8939-bca0-45f7-b581-63e417b6a2d5"
     },
     {
-		"id"               : 20,
+	    	"id"               : 20,
         "done"             : true,
         "name"             : "Algorithm - Colission",
         "description"      : "Algorithm - Colission",
         "field_1"          : "v17, Canvas, Collision, Math.js",
-        "field_2"          : "./#/AlgorithmCollision",
+        "field_2"          : "./#/AlgorithmCollision?langName=TS",
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/algorithm/algorithm-collision/algorithm-collision.component.ts",
-        "field_4"          : "./#/AlgorithmCollision",
+        "field_4"          : "./#/AlgorithmCollisionlangName=TS",
         "field_6"          : "https://en.wikipedia.org/wiki/Collision" ,
-        "field_10"         : "60669d7b-0380-4756-8f71-7286a4324228" 
+        "field_10"         : "60669d7b-0380-4756-8f71-7286a4324228"
     },
     {
 		"id"               : 21,
@@ -261,6 +261,6 @@
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/0d72cb5ef7076f8741905b719732f85ff6e68926/src/app/_modules/_Demos/_DemosFeatures/_machineLearning/LinearRegression/linear-regression/linear-regression.component.ts#L130",
         "field_4"          : "./#/LinearRegression",
         "field_6"          : "https://en.wikipedia.org/wiki/Linear_regression" ,
-        "field_10"         : "edb5d4c4-484e-4d4c-b361-963827eaadfb" 
+        "field_10"         : "edb5d4c4-484e-4d4c-b361-963827eaadfb"
     }
-]       
+]
