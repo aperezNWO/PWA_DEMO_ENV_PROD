@@ -1,6 +1,29 @@
 /////////////////////////////////////////////////////////////////
 // STRATEGY DONE
 /////////////////////////////////////////////////////////////////
+--[x]  monster.asp link.
+
+--[x]  dashboard.render/billing.
+
+--[x] PYTHON CORS.
+
+--[x] APP VERSION.
+
+--[x] ZIG CORS.
+
+--[x] Zig Web Assembly.
+
+--[x] RUST HTTP INTERCEPT.
+
+--[x] program type | link to hosting.
+
+--[x] LINKS TO HOSTING (DOCKER / RENDER / SOMEE).
+
+--[x] ABOUT -> TECH SPECS -> App Type (Backend / DLL).
+
+--[X] ENDPOINT LOOKUP DICTIONARY.
+
+--[X] SERVER VERSION.
 
 --[x] update curriculums.
 

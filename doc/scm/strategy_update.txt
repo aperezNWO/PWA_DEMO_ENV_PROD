@@ -256,29 +256,11 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
             --[_] LINK TO MODULE.
 
-            --[_] APP VERSION.
-
-            --[x] ZIG CORS.
-
-            --[_] Zig Web Assembly.
-
-            --[_] RUST HTTP INTERCEPT.
-
-            --[x] program type | link to hosting.
-
             --[_] SWEBOK LIST : SECURITY / CORS / END POINTS NAMING CONVENTION.
 
-            --[_] LINKS TO HOSTING (DOCKER / RENDER / SOMEE).
+            --[_] SCM.JSON.
 
-            --[_] ABOUT -> TECH SPECS -> App Type (Backend / DLL).
-
-                  --[_] SCM.JSON.
-
-  --[x] HEALTH ENDPOINT
-
-        --[X] ENDPOINT LOOKUP DICTIONARY.
-
-        --[X] SERVER VERSION.
+  --[_] HEALTH ENDPOINT
 
         --[_] HEALTH BASE STRUCTURE.
 
@@ -344,20 +326,16 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
 --[_]  Move llm testing to about  tech specs.
 
---[_]  collision webassembly game engine.
-
-        --[_] Math Engine Federation.
-
-        --[_] Colission Demo.
-
-        --[_] ZIG CORS.
+--[_]  game engine.
 
         --[_] A great way to structure this in your demo is to assign each game (or each variant of a game) to a different Wasm language so visitors can test client-side execution side by side.
 
---[x]  monster.asp link.
+       --[x] Colission Demo.
 
---[x]  dashboard.render/billing.
+       --[x] ZIG CORS.
 
---[_] PYTHON CORS.
+       --[_] Math Engine Federation.
+
+       --[_] RUST - TETRIS A.I. GENETIC ALGORITHM.
 
 ////////////////////////////////////////////////////////////////////////////////
