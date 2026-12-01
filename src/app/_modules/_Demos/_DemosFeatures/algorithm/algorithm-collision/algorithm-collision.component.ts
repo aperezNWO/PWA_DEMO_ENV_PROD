@@ -1,5 +1,6 @@
 import { Component, ViewChild, ElementRef, AfterViewInit, OnDestroy, OnInit, HostListener } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { take } from 'rxjs/operators';
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
 import { PAGE_ALGORITMOS_COLISION, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/_models/common';
 import { BackendService } from 'src/app/_services/BackendService/backend.service';
@@ -42,6 +43,7 @@ export class AlgorithmCollisionComponent
 
   // Math engine selection state
   selectedEngine: MathEngine = 'typescript';
+  requestedEngineFromUrl: MathEngine | null = null;
   wasmReady = false;
   wasmError: string | null = null;
 
@@ -95,16 +97,77 @@ export class AlgorithmCollisionComponent
     this.currentY = this.yPosition;
     this.updateCalculations(); // Initialize formulas
 
+    this.requestedEngineFromUrl = this.resolveEngineFromUrl();
+    if (this.requestedEngineFromUrl === 'typescript') {
+      this.selectedEngine = 'typescript';
+    }
+
     try {
       await this.physicsMathService.init();
       this.wasmReady = this.physicsMathService.isWasmReady();
-      console.log('[CollisionComponent] ngOnInit -> wasmReady:', this.wasmReady, '| default engine:', this.selectedEngine);
+
+      if (this.requestedEngineFromUrl === 'wasm' && this.wasmReady) {
+        this.selectedEngine = 'wasm';
+        this.physicsMathService.resetEngineLogMarker();
+      }
+
+      console.log(
+        '[CollisionComponent] ngOnInit -> wasmReady:',
+        this.wasmReady,
+        '| requestedFromUrl:',
+        this.requestedEngineFromUrl ?? 'none',
+        '| preselected engine:',
+        this.selectedEngine
+      );
     } catch (err) {
       this.wasmReady = false;
       this.wasmError = err instanceof Error ? err.message : 'Unable to load Zig WASM binary';
       this.selectedEngine = 'typescript';
       console.warn('[CollisionComponent] ngOnInit -> WASM failed, locked to TypeScript:', this.wasmError);
     }
+  }
+
+  private resolveEngineFromUrl(): MathEngine | null {
+    let rawLang: string | null = null;
+
+    // 1. Check route params (e.g., /collision/:langName) and queryParams (?langName=WASM or ?langName=TS)
+    this.route.paramMap.pipe(take(1)).subscribe((params) => {
+      rawLang = params.get('langName');
+    });
+
+    if (!rawLang) {
+      this.route.queryParamMap.pipe(take(1)).subscribe((queryParams) => {
+        rawLang = queryParams.get('langName');
+      });
+    }
+
+    // 2. Fallback check against window location hash/search for deep-linked hash URLs (#/...?langName=WASM)
+    if (!rawLang && typeof window !== 'undefined') {
+      const hashQuery = window.location.hash.includes('?')
+        ? window.location.hash.split('?')[1]
+        : '';
+      const hashParams = new URLSearchParams(hashQuery);
+      const searchParams = new URLSearchParams(window.location.search);
+      rawLang = hashParams.get('langName') ?? searchParams.get('langName');
+    }
+
+    if (!rawLang) {
+      return null;
+    }
+
+    const normalized = rawLang.trim().toUpperCase();
+    if (normalized === 'WASM' || normalized === 'WEBASSEMBLY' || normalized === 'ZIG') {
+      console.log(`[CollisionComponent] URL param langName="${rawLang}" -> preselecting "wasm" (WebAssembly)`);
+      return 'wasm';
+    }
+
+    if (normalized === 'TS' || normalized === 'TYPESCRIPT' || normalized === 'JS') {
+      console.log(`[CollisionComponent] URL param langName="${rawLang}" -> preselecting "typescript" (TS)`);
+      return 'typescript';
+    }
+
+    console.warn(`[CollisionComponent] Unrecognized URL param langName="${rawLang}", defaulting to "typescript"`);
+    return 'typescript';
   }
 
   ngAfterViewInit(): void {

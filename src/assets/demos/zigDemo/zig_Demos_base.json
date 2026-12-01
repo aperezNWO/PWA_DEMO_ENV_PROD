@@ -22,5 +22,17 @@
        "field_6"          : "https://en.wikipedia.org/wiki/Fractal",
        "field_4"          : "{{baseUrlZigLang}}api/fractals/generate?kind=3&width=800&height=600&maxIterations=1000&zoom=1.0&centerX=0.0&centerY=0.0",
        "field_10"         : "f1295ee7-e5d7-4bf3-bfcc-a3c2b74136d8"
+   },
+   {
+	    	"id"              : 3,
+       "done"             : true,
+       "name"             : "Algorithm - Colission",
+       "description"      : "Algorithm - Colission",
+       "field_1"          : "v17, Canvas, Collision, Math.js",
+       "field_2"          : "./#/AlgorithmCollision?langName=WASM",
+       "field_3"          : "https://github.com/aperezNWO/ZIG_DEMO_001/blob/main/src/wasm_collision.zig",
+       "field_4"          : "./#/AlgorithmCollision?langName=WASM",
+       "field_6"          : "https://en.wikipedia.org/wiki/Collision" ,
+       "field_10"         : "3ea56cab-5f48-429f-bd55-28481ab5f376"
    }
 ]
