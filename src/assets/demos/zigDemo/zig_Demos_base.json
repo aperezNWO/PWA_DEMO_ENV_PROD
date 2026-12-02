@@ -31,7 +31,7 @@
        "field_1"          : "v17, Canvas, Collision, Math.js",
        "field_2"          : "./#/AlgorithmCollision?langName=WASM",
        "field_3"          : "https://github.com/aperezNWO/ZIG_DEMO_001/blob/main/src/wasm_collision.zig",
-       "field_4"          : "./#/AlgorithmCollision?langName=WASM",
+       "field_4"          : "{{baseUrlZigLang}}api/Algorithm/TestWasm",
        "field_6"          : "https://en.wikipedia.org/wiki/Collision" ,
        "field_10"         : "3ea56cab-5f48-429f-bd55-28481ab5f376"
    }
