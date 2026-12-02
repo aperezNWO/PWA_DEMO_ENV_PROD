@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796101223816,
+  "timestamp": 1796176622374,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -141,7 +141,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Demos_base.json": "54a2d63ed3360314360e552cc95b7b5f37223ed0",
     "/PWA_DEMO_ENV_PROD/assets/demos/swiftDemo/swift_Demos_base.json": "454dae4c2edf2c8ea4c7f57f8344f5f55842a865",
     "/PWA_DEMO_ENV_PROD/assets/demos/zigDemo/zig_Curriculum_base.json": "1c3f5944424f0842809a89ed845d8d8309302482",
-    "/PWA_DEMO_ENV_PROD/assets/demos/zigDemo/zig_Demos_base.json": "2f97127ffb38321978c855589b7304b3cae191f8",
+    "/PWA_DEMO_ENV_PROD/assets/demos/zigDemo/zig_Demos_base.json": "d9e31a45152bebd2649eb4e8d68e39f9a79ac835",
     "/PWA_DEMO_ENV_PROD/assets/icons/icon-128x128.png": "f912963bdc6d5a38d8f1dd0afbaab2ce8d657acb",
     "/PWA_DEMO_ENV_PROD/assets/icons/icon-144x144.png": "b155fd5f2fd5d2ea7760721063003c4cd95fd783",
     "/PWA_DEMO_ENV_PROD/assets/icons/icon-152x152.png": "eae6e0f0c8afb8aaae339e2a569b43e9238e5e6c",
