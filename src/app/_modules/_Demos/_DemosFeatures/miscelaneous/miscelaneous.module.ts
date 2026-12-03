@@ -3,7 +3,6 @@ import { ErrorHandler, NgModule     } from '@angular/core';
 import { CommonModule               } from '@angular/common';
 // CUSTOM MODULES
 import { SharedModule               } from 'src/app/_modules/shared/shared.module';
-import { ChatComponent              } from './chat/chat/chat.component';
 import { FractalDemoComponent       } from './fractalDemo/fractalDemo.component';
 import { VisionHUBComponent         } from './VisionHUB/vision-HUB.component';
 // THIRD PARTY
@@ -14,7 +13,6 @@ import { CustomErrorHandler         } from 'src/app/app.module';
 @NgModule({
   declarations: [
         VisionHUBComponent,
-        ChatComponent,
         FractalDemoComponent,
   ],
   imports: [
@@ -24,7 +22,6 @@ import { CustomErrorHandler         } from 'src/app/app.module';
   ],
   exports : [
         VisionHUBComponent,
-        ChatComponent,
         FractalDemoComponent,
   ],
   providers : [

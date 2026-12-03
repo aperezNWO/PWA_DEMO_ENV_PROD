@@ -18,7 +18,6 @@ import { SudokuComponent             } from './_modules/_Demos/_DemosFeatures/ga
 import { GameTetrisComponent         } from './_modules/_Demos/_DemosFeatures/games/game-tetris/game-tetris.component';
 import { GameTetrisAIComponent       } from './_modules/_Demos/_DemosFeatures/games/game-tetris-ai/game-tetris-ai.component';
 import { TicTacToeBoardAiComponent   } from './_modules/_Demos/_DemosFeatures/games/tic-tac-toe-board-ai/tic-tac-toe-board-ai.component';
-import { ChatComponent               } from './_modules/_Demos/_DemosFeatures/miscelaneous/chat/chat/chat.component';
 import { VisionHUBComponent          } from './_modules/_Demos/_DemosFeatures/miscelaneous/VisionHUB/vision-HUB.component';
 import { ContactformComponent        } from './_modules/about/contactform/contactform.component';
 import { IndexComponent              } from './_modules/about/index/index.component';
@@ -65,7 +64,6 @@ export const routes: _Route[] = [
   {  id: 0,  path: 'GamesTetris'           , component: GameTetrisComponent                 , caption: ' Games  - Tetris'                             , queryParams : '' },
   {  id: 0,  path: 'GamesTetrisAI'         , component: GameTetrisAIComponent               , caption: ' Games  - Tetris - A.I.'                      , queryParams : '' },
   {  id: 0,  path: 'RubikCube'             , component: RubikCubeComponent                  , caption: ' Games  - Rubik Cube'                         , queryParams : '' },
-  {  id: 0,  path: 'Chat'                  , component: ChatComponent                       , caption: ' MISCELLANEOUS - Chat Demo'                   , queryParams : '' },
   {  id: 0,  path: 'VisionHub'             , component: VisionHUBComponent                  , caption: ' MISCELLANEOUS - OCR / Computer Visiopn'      , queryParams : '' },
   {  id: 0,  path: 'FractalDemo'           , component: FractalDemoComponent                , caption: ' MISCELLANEOUS - Fractal Demo'                , queryParams : '' },
   {  id: 0,  path: 'LLMApiTesting'         , component: LLMApiTestingComponent              , caption: ' MISCELLANEOUS - LLM API TESTING'             , queryParams : '' },

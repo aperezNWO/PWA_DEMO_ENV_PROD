@@ -133,14 +133,14 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     this.route.queryParams.subscribe({
       next: (params) => {
         this.__languajeList = new Array();
-        this.__languajeList.push(new _languageName(0, '(.NET Core/C++ -> Expert                    ) ', true, "CPP"));
-        this.__languajeList.push(new _languageName(1, '(.NET Core/C++ -> Creative                  ) ', false, "CPP"));
-        this.__languajeList.push(new _languageName(2, '(.NET Core/C++ -> Min Max                   ) ', false, "CPP"));
-        this.__languajeList.push(new _languageName(3, '(.NET Core/C++ -> Random Player             ) ', false, "CPP"));
-        this.__languajeList.push(new _languageName(4, '(.NET Core/C++ -> Tensorflow / Python       ) ', false, "PY"));
-        this.__languajeList.push(new _languageName(5, '(cpp-httplib / C++ -> Tensorflow / Python   ) ', false, "CWS"));
-        this.__languajeList.push(new _languageName(this.LOCAL_HUMAN_VS_COMPUTER_MODE, '(Local TypeScript -> Human vs. Computer     ) ', false, "TS"));
-        this.__languajeList.push(new _languageName(this.ONLINE_TWO_PLAYER_MODE, '(Online Socket.io -> Human vs. Human (Chat) ) ', false, "ONLINE"));
+        this.__languajeList.push(new _languageName(0, '[A.I](.NET Core/C++ -> Expert                    ) ', true,  "CPP"));
+        this.__languajeList.push(new _languageName(1, '[A.I](.NET Core/C++ -> Creative                  ) ', false, "CPP"));
+        this.__languajeList.push(new _languageName(4, '[A.I](.NET Core/C++ -> Tensorflow / Python       ) ', false, "PY"));
+        this.__languajeList.push(new _languageName(5, '[A.I](cpp-httplib / C++ -> Tensorflow / Python   ) ', false, "CWS"));
+        this.__languajeList.push(new _languageName(this.LOCAL_HUMAN_VS_COMPUTER_MODE, '[OFFLINE](TypeScript -> Human vs. Computer     ) ', false, "TS"));
+        this.__languajeList.push(new _languageName(this.ONLINE_TWO_PLAYER_MODE,       '[ONLINE] (Socket.io -> Human vs. Human         ) ', false, "JS"));
+        this.__languajeList.push(new _languageName(2, '[SELF_PLAY](.NET Core/C++ -> Min Max                   ) ', false, "CPP"));
+        this.__languajeList.push(new _languageName(3, '[SELF_PLAY](.NET Core/C++ -> Random Player             ) ', false, "CPP"));
 
         const langName = params['langName'] ? params['langName'] : "";
 
