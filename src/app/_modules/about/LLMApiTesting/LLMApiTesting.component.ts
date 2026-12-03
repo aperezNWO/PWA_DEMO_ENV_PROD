@@ -1,7 +1,10 @@
 import { Component, signal        } from '@angular/core';
-import { Groq                     } from 'groq-sdk';
+import { ConfigService            } from '../../../_services/__Utils/ConfigService/config.service';
 import { BaseReferenceComponent   } from 'src/app/_components/base-reference/base-reference.component';
 import { PAGE_MISCELANEOUS_LLM_TESTING, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/_models/common';
+import { BackendService } from '../../../_services/BackendService/backend.service';
+import { ActivatedRoute } from '@angular/router';
+import { SpeechService } from '../../../_services/__Utils/SpeechService/speech.service';
 
 interface GroqModel {
   id: string;
@@ -20,7 +23,8 @@ interface GroqModel {
 })
 export class LLMApiTestingComponent  extends BaseReferenceComponent  {
   //
-  apiKey = signal<string>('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');
+  // kHQkRTmLZX8NBBUWFIG_vRPLUBBmItG7niDl1xM_FGT3PCigMK_9yTWwaLYmORlpVx-IPdUmUOIB2kQs9JHHxg
+  apiKey = signal<string>('');
   prompt         = signal<string>('Latest Stable C++ Version');
   responseStream = signal<string>('');
   isLoading      = signal<boolean>(false);
@@ -40,6 +44,17 @@ export class LLMApiTestingComponent  extends BaseReferenceComponent  {
   ];
 
   selectedModel = signal<string>(this.models[0].id);
+
+  constructor(
+      public override configService:  ConfigService,
+      public override backendService: BackendService,
+      public override route:          ActivatedRoute,
+      public override speechService:  SpeechService,
+  ) {
+      super(configService, backendService, route, speechService, PAGE_MISCELANEOUS_LLM_TESTING);
+
+      this.apiKey.set(`${this.configService.getConfigValue('LLM_API_KEY_GROK')}`);
+  }
 
   clearApiKey() {
     this.apiKey.set('');
