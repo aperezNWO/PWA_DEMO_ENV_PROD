@@ -37,10 +37,139 @@
         </label>
       }
       <br>
-      <button class="button_tictactoe" (click)="loadGame()" [disabled]="loading">
-        {{ loading ? 'Loading...' : (isLocalHumanVsComputer ? '🔄 New Game' : '🔁 Replay Game') }}
-      </button>
+      <!-- Online mode has its own panel below; this button only serves the other modes -->
+      @if (!isOnlineTwoPlayer) {
+        <button class="button_tictactoe" (click)="loadGame()" [disabled]="loading">
+          {{ loading ? 'Loading...' : (isLocalHumanVsComputer ? '🔄 New Game' : '🔁 Replay Game') }}
+        </button>
+      }
     </div>
+
+    <!-- ═══════════════════════════════════════════
+         ONLINE PANEL (lobby / waiting / match)
+         v21 work: every lobby.xxx() below is a signal read from TttLobbyService
+    ════════════════════════════════════════════ -->
+    @if (isOnlineTwoPlayer) {
+      <section class="online-panel">
+
+        <!-- One-line messages: seat taken, host left, opponent disconnected... -->
+        @if (lobby.notice()) {
+          <div class="notice">
+            <span>ℹ️ {{ lobby.notice() }}</span>
+            <button class="notice-close" (click)="lobby.clearNotice()" aria-label="Dismiss">✕</button>
+          </div>
+        }
+
+        <!-- LOBBY: nickname + create + pool of games -->
+        @if (lobby.phase() === 'NICKNAME' || lobby.phase() === 'LOBBY') {
+          <div class="lobby">
+            <label class="nick-field">
+              Nickname
+              <input type="text"
+                     maxlength="16"
+                     placeholder="Your nickname"
+                     autocomplete="off"
+                     [class.needs-nick]="!lobby.hasNickname()"
+                     [value]="lobby.nickname()"
+                     (input)="onNicknameInput($event)"
+                     (blur)="onNicknameBlur()">
+            </label>
+
+            @if (!lobby.hasNickname()) {
+              <p class="nick-hint">☝️ Type a nickname to enable Create and Join.</p>
+            } @else if (lobby.isSuggestedNick()) {
+              <p class="nick-hint suggested">Suggested nickname. Change it if you like, or just play.</p>
+            }
+
+            <div class="create-row">
+              <span>Create a game and play as</span>
+              <button class="button_tictactoe small"
+                      [disabled]="!lobby.hasNickname()"
+                      (click)="onCreateGame('X')">X</button>
+              <button class="button_tictactoe small"
+                      [disabled]="!lobby.hasNickname()"
+                      (click)="onCreateGame('O')">O</button>
+            </div>
+
+            <h3 class="list-title">Games ({{ lobby.lobbyGames().length }})</h3>
+
+            @if (lobby.lobbyGames().length === 0) {
+              <p class="muted">No games yet. Create the first one!</p>
+            }
+
+            <ul class="game-list">
+              @for (g of lobby.lobbyGames(); track g.id) {
+                <li class="game-item">
+                  <div class="game-main">
+                    @if (g.status === 'OPEN') {
+                      <strong>{{ g.hostNick }}</strong>
+                      <span class="muted">is waiting · plays {{ g.hostSymbol }}</span>
+                    } @else {
+                      <strong>{{ g.hostNick }}</strong>
+                      <span class="muted">vs</span>
+                      <strong>{{ g.guestNick }}</strong>
+                    }
+                  </div>
+
+                  <span class="badge"
+                        [class.badge-open]="g.status === 'OPEN'"
+                        [class.badge-playing]="g.status === 'PLAYING'"
+                        [class.badge-finished]="g.status === 'FINISHED'">
+                    {{ g.status === 'OPEN' ? 'Open' : (g.status === 'PLAYING' ? 'Playing' : 'Finished') }}
+                  </span>
+
+                  @if (g.status === 'OPEN') {
+                    <button class="button_tictactoe small"
+                            [disabled]="!lobby.hasNickname() || lobby.joining()"
+                            (click)="onJoinGame(g.id)">
+                      {{ lobby.joining() ? '...' : 'Join as ' + lobby.seatFor(g) }}
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <!-- WAITING: I host a game and nobody joined yet -->
+        @if (lobby.phase() === 'WAITING') {
+          <div class="waiting-card">
+            <p>⏳ Waiting for an opponent to join your game…</p>
+            <p class="muted">
+              <strong>{{ lobby.nickname() }}</strong> plays <strong>{{ lobby.mySymbol() }}</strong>
+            </p>
+            <button class="button_tictactoe secondary" (click)="onLeaveGame()">✕ Cancel game</button>
+          </div>
+        }
+
+        <!-- MATCH BAR + REMATCH / LEAVE -->
+        @if (lobby.phase() === 'PLAYING') {
+          <div class="match-bar">
+            <span><strong>{{ lobby.nickname() }}</strong> ({{ lobby.mySymbol() }})</span>
+            <span class="muted">vs</span>
+            <span><strong>{{ lobby.opponentNick() }}</strong></span>
+          </div>
+
+          @if (isOnlineFinished) {
+            <div class="rematch-box">
+              @if (lobby.rematchOffer()) {
+                <p>🔁 {{ lobby.opponentNick() }} wants a rematch!</p>
+              }
+              <button class="button_tictactoe"
+                      [disabled]="lobby.rematchPending()"
+                      (click)="onRematch()">
+                {{ lobby.rematchPending()
+                    ? 'Waiting for opponent…'
+                    : (lobby.rematchOffer() ? '✅ Accept rematch' : '🔁 Play again (same opponent)') }}
+              </button>
+              <button class="button_tictactoe secondary" (click)="onLeaveGame()">🏠 Back to lobby</button>
+            </div>
+          } @else {
+            <button class="button_tictactoe secondary small" (click)="onLeaveGame()">🚪 Leave game</button>
+          }
+        }
+      </section>
+    }
 
     <!-- Error -->
     @if (error) {
@@ -56,8 +185,8 @@
       </div>
     }
 
-    <!-- Board -->
-    @if (!loading && !error && gameHistory.length > 0) {
+    <!-- Board (online: only while a match is running) -->
+    @if (!loading && !error && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
       <div align="center" class="board">
         @for (cell of gameHistory[currentStep]; track $index; let i = $index) {
           <div
@@ -70,13 +199,22 @@
     }
 
     <!-- Game Info -->
-    @if (!loading && gameHistory.length > 0) {
+    @if (!loading && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
       <div class="game-info">
-        @if (!isLocalHumanVsComputer) {
+        @if (!isInteractiveMode) {
           <p><strong>Step {{ currentStep }} / {{ gameHistory.length - 1 }}</strong></p>
         }
         <p><strong>{{ this.winner }}</strong></p>
       </div>
+    }
+
+    <!-- Last moves of the online match -->
+    @if (isOnlineTwoPlayer && lobby.phase() === 'PLAYING' && onlineLog.length > 0) {
+      <ul class="online-log">
+        @for (line of onlineLog; track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
     }
   </div>
   <!-- TABLERO / FIN -->

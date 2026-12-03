@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy, inject } from '@angular/core'; // v21 work: inject() for the lobby service
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
@@ -7,7 +7,7 @@ import { BackendService } from 'src/app/_services/BackendService/backend.service
 import { ConfigService } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { SpeechService } from 'src/app/_services/__Utils/SpeechService/speech.service';
 import { TicTacToeEngine } from 'src/app/_engines/tictactoe.engine';
-import { ChatService } from 'src/app/_services/__Utils/ChatService/chat.service';
+import { TttLobbyService, TttSymbol } from 'src/app/_services/__Games/TttLobbyService/ttt-lobby.service';
 import { _environment } from 'src/environments/environment';
 import { PAGE_GAMES_TIC_TAC_TOE_AI, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/_models/common';
 
@@ -21,14 +21,6 @@ export interface TicTacToeResponse {
 }
 
 type CellSymbol = 'X' | 'O' | null;
-
-interface PlainTextGamePacket {
-  room: string;
-  senderId: string;
-  action: 'MOVE' | 'NEW_GAME';
-  symbol?: 'X' | 'O';
-  squareIndex?: number;
-}
 
 @Component({
   selector: 'app-tic-tac-toe-board-ai',
@@ -54,13 +46,13 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   aiMode = 3;
   temperature = 1.5;
 
-  // Online 2-player state (TTT|v1|... over ChatService)
-  public roomId = 'ttt-room-1';
-  public mySymbol: 'X' | 'O' = 'X';
+  // v21 work: the whole online session (nickname, game pool, seats, rematch) lives in a
+  // root service exposed as signals. The template reads them directly: lobby.phase(), lobby.lobbyGames()...
+  public readonly lobby = inject(TttLobbyService);
+
   public onlineLog: string[] = [];
 
-  private readonly clientId: string = 'ttt-' + Math.random().toString(36).substring(2, 9);
-  private chatSub?: Subscription;
+  private lobbySubs = new Subscription();
   private animationInterval: any;
 
   public __languajeList: any;
@@ -71,8 +63,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     public override route: ActivatedRoute,
     public override speechService: SpeechService,
     public override backendService: BackendService,
-    public ticTacToeEngine: TicTacToeEngine,
-    private chatService: ChatService
+    public ticTacToeEngine: TicTacToeEngine
   ) {
     super(
       configService,
@@ -86,9 +77,14 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   ngOnInit(): void {
     this.ticTacToeEngine.initialise();
 
-    this.chatSub = this.chatService.onNewMessage.subscribe((rawMsg: unknown) => {
-      this.handleIncomingChatMessage(rawMsg);
-    });
+    // Remote move from the opponent (already validated by the lobby: right game, right seat)
+    this.lobbySubs.add(
+      this.lobby.moveReceived.subscribe(m => this.onRemoteMove(m.symbol, m.square))
+    );
+    // Game start / rematch / leave: wipe the local board
+    this.lobbySubs.add(
+      this.lobby.boardReset.subscribe(() => this.resetOnlineBoard())
+    );
 
     this.queryParams();
   }
@@ -98,7 +94,16 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       clearInterval(this.animationInterval);
       this.animationInterval = null;
     }
-    this.chatSub?.unsubscribe();
+    this.lobbySubs.unsubscribe();
+    this.lobby.stop();   // tells the opponent we left and stops the timers
+  }
+
+  // Best effort: tell the opponent / pool when the tab is closed
+  @HostListener('window:beforeunload')
+  onBeforeUnload(): void {
+    if (this.isOnlineTwoPlayer) {
+      this.lobby.leaveGame(false);
+    }
   }
 
   public get isLocalHumanVsComputer(): boolean {
@@ -111,6 +116,17 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
   public get isInteractiveMode(): boolean {
     return this.isLocalHumanVsComputer || this.isOnlineTwoPlayer;
+  }
+
+  /** My symbol in the current online game (comes from the lobby seat assignment). */
+  public get mySymbol(): TttSymbol {
+    return this.lobby.mySymbol();
+  }
+
+  /** True once the online game has a winner or ended in a draw. */
+  public get isOnlineFinished(): boolean {
+    return this.isOnlineTwoPlayer &&
+      (this.ticTacToeEngine.winner !== null || this.ticTacToeEngine.isDraw);
   }
 
   queryParams(): void {
@@ -153,6 +169,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   loadGame() {
+    // Never re-initialise the engine under a running online game (it would desync the players).
+    // v21 work: lobby.current() is a signal, read it by calling it
+    if (this.isOnlineTwoPlayer && this.lobby.current()) {
+      return;
+    }
+
     this.error = '';
     this.currentStep = 0;
     this.winner = 'In Progress';
@@ -163,6 +185,11 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       this.animationInterval = null;
     }
 
+    // Leaving online mode: close/leave the game and stop the lobby timers
+    if (!this.isOnlineTwoPlayer) {
+      this.lobby.stop();
+    }
+
     if (this.isLocalHumanVsComputer) {
       this.loading = false;
       this.gameHistory = [this.getEngineBoardAsNumeric()];
@@ -171,18 +198,11 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
 
     if (this.isOnlineTwoPlayer) {
-      const activeRoom = this.roomId.trim() || 'ttt-room-1';
       this.loading = false;
+      this.onlineLog = [];
       this.gameHistory = [this.getEngineBoardAsNumeric()];
-      this.winner = `Online Turn: ${this.ticTacToeEngine.onlineCurrentTurn} | You: ${this.mySymbol}`;
-      this.status_message.set(this.winner);
-
-      this.sendPlainTextPacket({
-        room: activeRoom,
-        senderId: this.clientId,
-        action: 'NEW_GAME'
-      });
-      this.appendOnlineLog(`Started new online round in "${activeRoom}" as ${this.mySymbol}`);
+      this.syncOnlineEngineStatus();
+      this.lobby.start();   // subscribes to the chat and asks the hosts to announce their games
       return;
     }
 
@@ -228,40 +248,83 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       return;
     }
 
-    // Online 2-player mode
-    if (this.ticTacToeEngine.onlineCurrentTurn !== this.mySymbol) {
+    // ── Online 2-player mode ──
+    if (this.lobby.phase() !== 'PLAYING') {
+      return;   // no opponent seated yet
+    }
+
+    const mine = this.lobby.mySymbol();
+    if (this.ticTacToeEngine.onlineCurrentTurn !== mine) {
       this.winner = `Wait for opponent (${this.ticTacToeEngine.onlineCurrentTurn})`;
       this.status_message.set(this.winner);
       return;
     }
 
-    const applied = this.ticTacToeEngine.applyOnlineMove(index, this.mySymbol);
+    const applied = this.ticTacToeEngine.applyOnlineMove(index, mine);
     if (applied) {
       this.gameHistory = [this.getEngineBoardAsNumeric()];
       this.currentStep = 0;
       this.syncOnlineEngineStatus();
 
-      this.sendPlainTextPacket({
-        room: this.roomId.trim() || 'ttt-room-1',
-        senderId: this.clientId,
-        action: 'MOVE',
-        symbol: this.mySymbol,
-        squareIndex: index
-      });
-      this.appendOnlineLog(`You (${this.mySymbol}) -> sq ${index}`);
+      this.lobby.sendMove(mine, index);
+      this.appendOnlineLog(`You (${mine}) -> sq ${index}`);
+      this.afterOnlineMove();
     }
   }
 
-  public onOnlineRoomChange(newRoom: string): void {
-    this.roomId = newRoom;
+  // ── Online lobby handlers (called from the template) ──
+
+  public onNicknameInput(event: Event): void {
+    this.lobby.setNickname((event.target as HTMLInputElement).value);
   }
 
-  public onOnlineSymbolChange(symbol: 'X' | 'O'): void {
-    this.mySymbol = symbol;
-    if (this.isOnlineTwoPlayer && !this.ticTacToeEngine.winner && !this.ticTacToeEngine.isDraw) {
-      this.winner = `Online Turn: ${this.ticTacToeEngine.onlineCurrentTurn} | You: ${this.mySymbol}`;
-      this.status_message.set(this.winner);
+  public onNicknameBlur(): void {
+    this.lobby.restoreSuggestedIfEmpty();
+  }
+
+  public onCreateGame(symbol: TttSymbol): void {
+    this.lobby.createGame(symbol);
+  }
+
+  public onJoinGame(gameId: string): void {
+    this.lobby.joinGame(gameId);
+  }
+
+  public onLeaveGame(): void {
+    this.lobby.leaveGame();
+  }
+
+  public onRematch(): void {
+    this.lobby.requestRematch();
+  }
+
+  private onRemoteMove(symbol: TttSymbol, square: number): void {
+    if (!this.isOnlineTwoPlayer) return;
+
+    const applied = this.ticTacToeEngine.applyOnlineMove(square, symbol);
+    if (applied) {
+      this.gameHistory = [this.getEngineBoardAsNumeric()];
+      this.currentStep = 0;
+      this.syncOnlineEngineStatus();
+      this.appendOnlineLog(`${this.lobby.opponentNick() || 'Opponent'} (${symbol}) -> sq ${square}`);
+      this.afterOnlineMove();
     }
+  }
+
+  /** Only the host publishes FINISHED to the pool (the lobby ignores the call for guests). */
+  private afterOnlineMove(): void {
+    if (this.ticTacToeEngine.winner || this.ticTacToeEngine.isDraw) {
+      this.lobby.markFinished();
+    }
+  }
+
+  private resetOnlineBoard(): void {
+    if (!this.isOnlineTwoPlayer) return;
+    this.ticTacToeEngine.initialise();
+    this.gameHistory = [this.getEngineBoardAsNumeric()];
+    this.currentStep = 0;
+    this.onlineLog = [];
+    this.syncOnlineEngineStatus();
   }
 
   private getEngineBoardAsNumeric(): number[] {
@@ -291,8 +354,25 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   private syncOnlineEngineStatus(): void {
+    const phase = this.lobby.phase();
+
+    if (phase === 'NICKNAME' || phase === 'LOBBY') {
+      this.winner = 'Pick a nickname, then create or join a game';
+      this.status_message.set(this.winner);
+      return;
+    }
+    if (phase === 'WAITING') {
+      this.winner = 'Waiting for an opponent...';
+      this.status_message.set(this.winner);
+      return;
+    }
+
+    // phase === 'PLAYING'
     if (this.ticTacToeEngine.winner) {
-      this.winner = `Winner : ${this.ticTacToeEngine.winner}`;
+      const who = this.ticTacToeEngine.winner === this.lobby.mySymbol()
+        ? 'you'
+        : (this.lobby.opponentNick() || 'opponent');
+      this.winner = `Winner : ${this.ticTacToeEngine.winner} (${who})`;
       this.status_message.set(this.winner);
       return;
     }
@@ -302,109 +382,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       return;
     }
 
-    this.winner = `Online Turn: ${this.ticTacToeEngine.onlineCurrentTurn} | You: ${this.mySymbol}`;
+    this.winner = `Online Turn: ${this.ticTacToeEngine.onlineCurrentTurn} | You: ${this.lobby.mySymbol()}`;
     this.status_message.set(this.winner);
-  }
-
-  /**
-   * Formats a structured plain-text protocol line and sends it via ChatService.sendMessage().
-   * Format: TTT|v1|room=<room>|from=<senderId>|action=<MOVE|NEW_GAME>[|symbol=<X|O>|square=<0..8>]
-   */
-  private sendPlainTextPacket(packet: PlainTextGamePacket): void {
-    const parts = [
-      'TTT',
-      'v1',
-      `room=${packet.room}`,
-      `from=${packet.senderId}`,
-      `action=${packet.action}`
-    ];
-
-    if (packet.action === 'MOVE') {
-      if (packet.symbol) parts.push(`symbol=${packet.symbol}`);
-      if (typeof packet.squareIndex === 'number') parts.push(`square=${packet.squareIndex}`);
-    }
-
-    this.chatService.sendMessage(parts.join('|'));
-  }
-
-  /**
-   * Parses structured plain-text TTT protocol lines received from ChatService.onNewMessage.
-   */
-  private parsePlainTextPacket(raw: string): PlainTextGamePacket | null {
-    const trimmed = raw.trim();
-    if (!trimmed.startsWith('TTT|v1|')) {
-      return null;
-    }
-
-    const tokens = trimmed.split('|');
-    const kv: Record<string, string> = {};
-    for (let i = 2; i < tokens.length; i++) {
-      const eqIdx = tokens[i].indexOf('=');
-      if (eqIdx > 0) {
-        const key = tokens[i].slice(0, eqIdx).trim();
-        const val = tokens[i].slice(eqIdx + 1).trim();
-        kv[key] = val;
-      }
-    }
-
-    const room = kv['room'];
-    const senderId = kv['from'];
-    const action = kv['action'];
-
-    if (!room || !senderId || (action !== 'MOVE' && action !== 'NEW_GAME')) {
-      return null;
-    }
-
-    if (action === 'NEW_GAME') {
-      return { room, senderId, action: 'NEW_GAME' };
-    }
-
-    const symbol = kv['symbol'] === 'X' || kv['symbol'] === 'O' ? kv['symbol'] : undefined;
-    const squareIndex = Number(kv['square']);
-
-    if (!symbol || Number.isNaN(squareIndex) || squareIndex < 0 || squareIndex > 8) {
-      return null;
-    }
-
-    return {
-      room,
-      senderId,
-      action: 'MOVE',
-      symbol,
-      squareIndex
-    };
-  }
-
-  private handleIncomingChatMessage(rawMsg: unknown): void {
-    if (!this.isOnlineTwoPlayer || typeof rawMsg !== 'string') {
-      return;
-    }
-
-    const parsed = this.parsePlainTextPacket(rawMsg);
-    if (!parsed) return;
-    if (parsed.senderId === this.clientId) return;
-
-    const activeRoom = this.roomId.trim() || 'ttt-room-1';
-    if (parsed.room !== activeRoom) return;
-
-    if (parsed.action === 'NEW_GAME') {
-      this.ticTacToeEngine.initialise();
-      this.gameHistory = [this.getEngineBoardAsNumeric()];
-      this.currentStep = 0;
-      this.syncOnlineEngineStatus();
-      this.appendOnlineLog(`Opponent reset room "${parsed.room}"`);
-      return;
-    }
-
-    if (parsed.action === 'MOVE' && parsed.symbol && typeof parsed.squareIndex === 'number') {
-      const applied = this.ticTacToeEngine.applyOnlineMove(parsed.squareIndex, parsed.symbol);
-      if (applied) {
-        this.gameHistory = [this.getEngineBoardAsNumeric()];
-        this.currentStep = 0;
-        this.syncOnlineEngineStatus();
-        this.appendOnlineLog(`Opponent (${parsed.symbol}) -> sq ${parsed.squareIndex}`);
-      }
-    }
   }
 
   private appendOnlineLog(entry: string): void {
@@ -482,9 +461,10 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
     const canClickOnline =
       this.isOnlineTwoPlayer &&
+      this.lobby.phase() === 'PLAYING' &&
       !this.ticTacToeEngine.winner &&
       !this.ticTacToeEngine.isDraw &&
-      this.ticTacToeEngine.onlineCurrentTurn === this.mySymbol &&
+      this.ticTacToeEngine.onlineCurrentTurn === this.lobby.mySymbol() &&
       !cell;
 
     if (canClickLocal || canClickOnline) {

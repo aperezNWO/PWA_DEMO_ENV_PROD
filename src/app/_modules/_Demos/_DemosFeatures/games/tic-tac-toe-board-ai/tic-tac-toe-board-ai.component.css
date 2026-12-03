@@ -159,3 +159,256 @@ button:disabled {
   color: #555;
   font-style: italic;
 }
+
+/* ═══════════════════════════════════════════
+   ONLINE LOBBY (nickname / game pool / waiting / match)
+   Mobile-first: single column, 44px touch targets,
+   16px inputs so iOS does not zoom on focus.
+════════════════════════════════════════════ */
+.online-panel {
+  width: 100%;
+  max-width: 440px;
+  font-size: 14px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.online-panel *,
+.online-panel *::before,
+.online-panel *::after {
+  box-sizing: border-box;
+}
+
+.muted {
+  color: #666;
+  font-weight: normal;
+}
+
+/* Notice banner */
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: #fff8e1;
+  border: 1.5px solid #ffca28;
+  border-radius: 8px;
+  color: #6d4c00;
+  font-weight: 600;
+}
+
+.notice-close {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  background: transparent;
+  color: #6d4c00;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.notice-close:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* Lobby */
+.lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nick-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.nick-field input {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 16px;
+  border: 2px solid #999;
+  border-radius: 6px;
+}
+
+.nick-field input:focus {
+  outline: none;
+  border-color: #43a047;
+}
+
+/* Empty nickname: Create/Join stay disabled, so make the reason obvious */
+.nick-field input.needs-nick {
+  border-color: #ffca28;
+}
+
+.nick-hint {
+  margin: -4px 0 0;
+  color: #ffca28;
+  font-weight: 600;
+}
+
+/* Prefilled suggestion: informational, not a warning */
+.nick-hint.suggested {
+  color: inherit;
+  opacity: 0.8;
+  font-weight: normal;
+}
+
+.create-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.create-row span {
+  font-weight: 600;
+}
+
+.list-title {
+  margin: 8px 0 0;
+  color: inherit;               /* follow the page theme (dark background) */
+  font-size: 15px;
+}
+
+/* Game pool */
+.game-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fafafa;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+}
+
+.game-main {
+  flex: 1 1 140px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: baseline;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-open     { background: #e8f5e9; color: #1b5e20; border: 1px solid #66bb6a; }
+.badge-playing  { background: #e3f2fd; color: #0d47a1; border: 1px solid #64b5f6; }
+.badge-finished { background: #eeeeee; color: #555;    border: 1px solid #bdbdbd; }
+
+/* Compact / secondary buttons (reuse .button_tictactoe) */
+.button_tictactoe.small {
+  margin-top: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.button_tictactoe.secondary {
+  background-color: #757575;
+}
+
+.button_tictactoe.secondary:hover:not(:disabled) {
+  background-color: #616161;
+}
+
+/* Waiting for an opponent */
+.waiting-card {
+  padding: 16px;
+  text-align: center;
+  background: #e8f5e9;
+  border: 1.5px solid #66bb6a;
+  border-radius: 8px;
+  color: #1b5e20;
+  font-weight: 600;
+}
+
+.waiting-card p {
+  margin: 4px 0;
+}
+
+/* Match bar + rematch */
+.match-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  background: #e3f2fd;
+  border: 1.5px solid #64b5f6;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.rematch-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.rematch-box p {
+  margin: 0;
+  font-weight: 700;
+  color: #1b5e20;
+}
+
+.rematch-box .button_tictactoe {
+  margin-top: 0;
+  width: 100%;
+  max-width: 320px;
+  min-height: 44px;
+}
+
+.online-panel > .button_tictactoe {
+  display: block;
+  margin: 8px auto 0;
+}
+
+/* Last moves */
+.online-log {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.8;
+}
+
+@media (max-width: 480px) {
+  .game-container {
+    padding: 1rem 0.75rem;
+  }
+
+  .game-item .button_tictactoe.small {
+    flex: 1 1 100%;   /* Join button gets a full-width tap target on narrow screens */
+  }
+}
