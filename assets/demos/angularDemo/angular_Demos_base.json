@@ -119,20 +119,8 @@
         "field_6"          : "https://www.geeksforgeeks.org/sudoku-backtracking-7/" ,
         "field_10"         : "8c25ff6b-2568-411b-b366-cb5700b95b28"
     },
-     {
-		"id"               : 13,
-        "done"             : true,
-        "name"             : "Games - Hanoi Towers 2d",
-        "description"      : "Games - Hanoi Towers 2d",
-        "field_1"          : "v17, Recursion Algorithms, observable,",
-        "field_2"          : "./#/GamesHanoiAuto",
-        "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_engines/hanoi-engine.ts",
-        "field_4"          : "./#/GamesHanoiAuto",
-        "field_6"          : "https://en.wikipedia.org/wiki/Tower_of_Hanoi" ,
-        "field_10"         : "85fbe9be-c748-4754-bd71-daf1a40d3fb9"
-    },
-    {
-		"id"               : 14,
+   {
+	    	"id"               : 14,
         "done"             : true,
         "name"             : "Games - Hanoi Towers 3d",
         "description"      : "Games - Hanoi Towers 3d",
@@ -143,22 +131,10 @@
         "field_6"          : "https://www.npmjs.com/package/three-tween" ,
         "field_10"         : "7bd14d49-9fc4-4657-86b8-d16132a8c3e1"
     },
-    {
-		"id"               : 11,
+  {
+	    	"id"               : 12,
         "done"             : true,
         "name"             : "Games - Tic-Tac-Toe",
-        "description"      : "Min Max Algorithm",
-        "field_1"          : "v17, Min Max Algorithm, Tic-Tac-Toe",
-        "field_2"          : "./#/GamesTicTacToe",
-        "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/da2b88e912f3e771735a57454834d13f74c9bee8/src/app/_engines/tictactoe.engine.ts#L258",
-        "field_4"          : "./#/GamesTicTacToe",
-        "field_6"          : "https://en.m.wikipedia.org/wiki/Minimax"  ,
-        "field_10"         : "ac973e56-6f8e-4d0e-a7d9-3a8a415af70b"
-    },
-    {
-		"id"               : 12,
-        "done"             : true,
-        "name"             : "Games - Tic-Tac-Toe - AI",
         "description"      : "Genetic Algorithm",
         "field_1"          : "v17, Neural Networks, Tic-Tac-Toe, A.I. Genetic Algorithm",
         "field_2"          : "./#/GamesTicTacToeAI",
@@ -191,8 +167,8 @@
         "field_6"          : "https://en.wikipedia.org/wiki/Genetic_algorithm" ,
         "field_10"         : "7aff06eb-556e-422e-aef5-6fadc241f4fd"
     },
-        {
-		"id"               : 16,
+    {
+		    "id"               : 16,
         "done"             : true,
         "name"             : "Games - Rubik Cube",
         "description"      : "Games - Rubik Cube",
@@ -204,7 +180,7 @@
         "field_10"         : "25b39bbe-17b7-454d-9937-118a2b506982"
     },
     {
-		"id"               : 17,
+		    "id"               : 17,
         "done"             : true,
         "name"             : "Algorithms - Dijkstra",
         "description"      : "Algorithms - Shortest Path",

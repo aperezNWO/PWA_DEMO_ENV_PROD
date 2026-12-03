@@ -335,14 +335,12 @@
         "log_name"   : "PAGE_DEMOS_GAMES_INDEX",
         "page_name"  : "[DEMOS - GAMES]",
         "pages"      : [
-          { "id": 1, "url" : "/GamesSudoku"            , "text": "[GAMES - SUDOKU]"           },
-          { "id": 2, "url" : "/GamesHanoiAuto"         , "text": "[GAMES - HANOI 2d]"         },
-          { "id": 3, "url" : "/GamesHanoi3d"           , "text": "[GAMES - HANOI 3d]"         },
-          { "id": 4, "url" : "/GamesTicTacToe"         , "text": "[GAMES - TIC-TAC-TOE]"      },
-          { "id": 5, "url" : "/GamesTicTacToeAI"       , "text": "[GAMES - TIC-TAC-TOE - AI]" },
-          { "id": 6, "url" : "/GamesTetris"            , "text": "[GAMES - TETRIS]"           },
-          { "id": 7, "url" : "/GamesTetrisAI"          , "text": "[GAMES - TETRIS - AI]"      },
-          { "id": 8, "url" : "/RubikCube"              , "text": "[GAMES - RUBIK CUBE]"       }
+          { "id" : 1, "url" : "/GamesSudoku"                        , "text": "[GAMES - SUDOKU]"           },
+          { "id" : 2, "url" : "/GamesHanoi3d"                       , "text": "[GAMES - HANOI 3d]"         },
+          { "id" : 4, "url" : "/GamesTicTacToeAI"                   , "text": "[GAMES - TIC-TAC-TOE]"      },
+          { "id" : 5, "url" : "/GamesTetris"                        , "text": "[GAMES - TETRIS]"           },
+          { "id" : 6, "url" : "/GamesTetrisAI"                      , "text": "[GAMES - TETRIS - AI]"      },
+          { "id" : 7, "url" : "/RubikCube"                          , "text": "[GAMES - RUBIK CUBE]"       }
         ]
       },
       {
