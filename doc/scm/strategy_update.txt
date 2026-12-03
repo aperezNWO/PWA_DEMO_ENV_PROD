@@ -320,8 +320,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
        --[_] LLM + PAYPAL BUTTON + SOUND ON/OFF.
 
---[x]  Move llm testing to about  tech specs.
-
  --[_] Game Engine Federation.
 
         --[_] tic tac toe restful zig.
