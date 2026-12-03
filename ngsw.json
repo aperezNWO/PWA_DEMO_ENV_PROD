@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796280311428,
+  "timestamp": 1796281859689,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -19,7 +19,7 @@
         "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js",
         "/PWA_DEMO_ENV_PROD/favicon.ico",
         "/PWA_DEMO_ENV_PROD/index.html",
-        "/PWA_DEMO_ENV_PROD/main-E7ZADTRR.js",
+        "/PWA_DEMO_ENV_PROD/main-K2QHPOQW.js",
         "/PWA_DEMO_ENV_PROD/manifest.webmanifest",
         "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js",
         "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css"
@@ -113,8 +113,8 @@
   "dataGroups": [],
   "hashTable": {
     "/PWA_DEMO_ENV_PROD/assets/config/config.backup.json": "b38793e12aee63f3d9d4a472664584af1c4e76a2",
-    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "f6d0c091e0f19a6e07b10920a61b94a139fb5907",
-    "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "a97bb8506f8ae1a187abe51c41120de194e5673d",
+    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "02007bc0444fe9e012bf5d80a7fb55b95e28941a",
+    "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "bf819b7f0383cd4d78be8dea3d75a8fe3b2024f7",
     "/PWA_DEMO_ENV_PROD/assets/config/scm.json": "4a8728c8bd972af81187a4da622979133a8cf0c9",
     "/PWA_DEMO_ENV_PROD/assets/demos/aiDemo/ai_Curriculum_base.json": "35fc4abfab3b6513cfbe59156d384aeda355eafc",
     "/PWA_DEMO_ENV_PROD/assets/demos/angularDemo/angular_Curriculum_base.json": "930b1bb67aacd91a98c1613ff7fb92cce7367553",
@@ -134,7 +134,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/netCoreDemo/netcore_Curriculum_base.json": "989628b99da2028ff7ee8b8407d82420bf6b108a",
     "/PWA_DEMO_ENV_PROD/assets/demos/netCoreDemo/netcore_demos_base.json": "79b9b0b3c1eca67381c502844ad76084d8dd4c3e",
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Curriculum_base.json": "d9a5f04e6eb21310eab505a8c000ac28a6b050bb",
-    "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Demos_base.json": "e91e93cb55f14a6e168541815cea63af16590b9b",
+    "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Demos_base.json": "a56178e552834336ba6546c125d395b3f8a1bd42",
     "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Curriculum_base.json": "04d4d1ca0be5cca6fc524473c70e9eab58246d24",
     "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "8a6bbb93abfad92eadd68063d8431e6774d23bc4",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Curriculum_base.json": "41a5121544c5c4227848ec6d2f60dbb8e2dfa5c2",
@@ -191,8 +191,8 @@
     "/PWA_DEMO_ENV_PROD/chunk-PMOVCFET.js": "7b864cebddc9344ef37d7dedd6aaaccd963aa458",
     "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js": "f9a114e2c2299184dc44a9cf400cca6748d4f06f",
     "/PWA_DEMO_ENV_PROD/favicon.ico": "22f6a4a3bcaafafb0254e0f2fa4ceb89e505e8b2",
-    "/PWA_DEMO_ENV_PROD/index.html": "47e05700885a1a2ad6d067c1d49a319754e8ec1d",
-    "/PWA_DEMO_ENV_PROD/main-E7ZADTRR.js": "2ae59f1d7ba44279d209a51a6d8fb72570f18962",
+    "/PWA_DEMO_ENV_PROD/index.html": "d9861ba4da87014152f148f3bcedce885985369e",
+    "/PWA_DEMO_ENV_PROD/main-K2QHPOQW.js": "a4a3b73ee8ea953e8fd045c76db730e223024252",
     "/PWA_DEMO_ENV_PROD/manifest.webmanifest": "74d9408e9667c5dd0c7ab01c3c5b5d2e1ea5063a",
     "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js": "a5955bd090cb03ab54dd7dfcd8139ab0a8d8dd7f",
     "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css": "b4b303773c164ca15ba4f7f09c5ce83918d24668"
