@@ -342,6 +342,8 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
        --[_] DISABLE HANOI 2D.
 
-       --[_] MERGE CHAT/TICTACTOE2D (TWO MENU REFERENCES).
+       --[_] MERGE CHAT/TICTACTOE (TWO MENU REFERENCES).
+
+           --[_] MERGE  TICTACTOE A.I. ENGINE.
 
 ////////////////////////////////////////////////////////////////////////////////
