@@ -354,6 +354,8 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
            --[_] MATCH INDICATOR [O] - {0} WINS / [X] -{0} WINS.
 
+           --[_] OUT LOUD WINNER ANNOUCEMENT SEQUENTIAL PROBLEM.
+
            --[_] MOVE BOARD ABOVE BUTTONS.
 
            --[_] PROMPT INITIAL USER TO CLICK.
