@@ -220,7 +220,7 @@
         "pages"      : [
             { "id": 1, "url" : "/VisionHub"             , "text": "[MISCELLANEOUS - OCR]"                  , "queryParams" : "{ aiFeature : 'OCR' , langName : 'CPP' }"  },
             { "id": 2, "url" : "/VisionHub"             , "text": "[MISCELLANEOUS - COMPUTER VISION]"      , "queryParams" : "{ aiFeature : 'CV'  , langName : 'CPP' }"  },
-            { "id": 3, "url" : "/Chat"                  , "text": "[MISCELLANEOUS - CHAT]"               },
+            { "id": 3, "url" : "/LLMApiTesting"         , "text": "[MISCELLANEOUS - LLM TESTING]"        },
             { "id": 4, "url" : "/FractalDemo"           , "text": "[MISCELLANEOUS - FRACTAL DEMO]"       }
           ]
       },
@@ -293,20 +293,6 @@
           { "id" : 3, "url": "https://docs.opencv.org/4.x/d5/d10/tutorial_js_root.html"          , "text" : "[OpenCv / Javascript]"         , "routerLink" : "about:blank" , "queryParams" : ""},
           { "id" : 3, "url": "https://docs.opencv.org/4.x/d1/dfb/intro.html"                     , "text" : "[Open CV/ C++]"                , "routerLink" : "about:blank" , "queryParams" : ""},
           { "id" : 4, "url": "https://en.wikipedia.org/wiki/Computer_vision"                     , "text" : "[Computer Vision]"             , "routerLink" : "about:blank" , "queryParams" : ""}
-        ]
-      },
-      {
-        "log_name"   : "PAGE_MISCELANEOUS_CHAT",
-        "page_name"  : "[MISCELLANEOUS - CHAT]",
-        "pages"      : [
-          { "id": 1, "url" : "/#/"           , "text": "[Frontend]"     },
-          { "id": 2, "url" : "/#/"           , "text": "[Backend]"      },
-          { "id": 3, "url" : "/#/"           , "text": "[Libraries]"    }
-        ],
-        "pages_nested" : [
-          { "id" : 1, "url": "about:blank"                                              , "text" : "[Angular]"                    , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '415b3965-c5ef-4953-8484-080c34df691f' , pageName : 'PAGE_DEMOS_ANGULAR_JAVASCRIPT' }"},
-          { "id" : 2, "url": "about:blank"                                              , "text" : "[Node.Js/Javascript]"         , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '1996fa99-4e01-42eb-ac45-98e2918208d9' , pageName : 'PAGE_DEMOS_NODEJS_JAVASCRIPT'  }"},
-          { "id" : 3, "url": "https://socket.io/get-started/chat/"                      , "text" : "[socket.io]"                  , "routerLink" : "about:blank" , "queryParams" : ""}
         ]
       },
       {
@@ -391,24 +377,9 @@
             { "id" : 4, "url": "https://en.wikipedia.org/wiki/Tower_of_Hanoi"                  , "text" : "[Towers of Hanoi]"            , "routerLink" : "about:blank" , "queryParams" : "" }
           ]
       },
-      {
-        "log_name"   : "PAGE_GAMES_TIC_TAC_TOE",
-        "page_name"  : "[GAMES - TIC-TAC-TOE]",
-        "pages"      : [
-            { "id": 1, "url" : "/#/"           , "text": "[Frontend]"    },
-            { "id": 3, "url" : "/#/"           , "text": "[Libraries]"   },
-            { "id": 4, "url" : "/#/"           , "text": "[Topics]"      }
-          ],
-        "pages_nested" : [
-            { "id" : 1, "url": "about:blank"                                                   , "text" : "[Angular]"                    , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: 'ac973e56-6f8e-4d0e-a7d9-3a8a415af70b' , pageName : 'PAGE_DEMOS_ANGULAR_JAVASCRIPT' }"},
-            { "id" : 3, "url": "https://v17.angular.io/api/core/EventEmitter"                  , "text" : "[Angular v17 EventEmmiter]"   , "routerLink" : "about:blank" , "queryParams" : "" },
-            { "id" : 4, "url": "https://en.wikipedia.org/wiki/Tic-tac-toe"                     , "text" : "[Tic-Tac-Toe]"                , "routerLink" : "about:blank" , "queryParams" : "" },
-            { "id" : 4, "url": "https://en.wikipedia.org/wiki/Minimax"                         , "text" : "[Min Max Algorithm]"          , "routerLink" : "about:blank" , "queryParams" : "" }
-          ]
-      },
-      {
+     {
         "log_name"   : "PAGE_GAMES_TIC_TAC_TOE_AI",
-        "page_name"  : "[GAMES - TIC-TAC-TOE - AI]",
+        "page_name"  : "[GAMES - TIC-TAC-TOE]",
         "pages"      : [
             { "id": 1, "url" : "/#/"           , "text": "[Frontend]"    },
             { "id": 2, "url" : "/#/"           , "text": "[Backend]"     },
@@ -420,8 +391,9 @@
             { "id" : 2, "url": "about:blank"                                                   , "text" : "[PYTHON / DJANGO   ]"  , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '84b09d01-71ef-47e6-acd8-f0719d1a8949'  , pageName : 'PAGE_DEMOS_DJANGO_PYTHON'      }"},
             { "id" : 2, "url": "about:blank"                                                   , "text" : "[C++ / DLL Scource ]"  , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: 'b3ef5370-9841-46da-86bb-664c7880be6a'  , pageName : 'PAGE_DEMOS_NETCORE_CPP'        }"},
             { "id" : 2, "url": "about:blank"                                                   , "text" : "[C++ /.Net Core    ]"  , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '924c1431-2c6e-40a2-9664-f8191235d8a6'  , pageName : 'PAGE_DEMOS_NETCORE_CPP'        }"},
-            { "id" : 2, "url": "about:blank"                                                   , "text" : "[C++ / cpp-httplib ]"  , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '60189f7e-6d8d-4638-9e40-0f71fc3c1902'  , pageName : 'PAGE_DEMOS_CPP_WEB_SERVER'        }"},
+            { "id" : 2, "url": "about:blank"                                                   , "text" : "[C++ / cpp-httplib ]"  , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '60189f7e-6d8d-4638-9e40-0f71fc3c1902'  , pageName : 'PAGE_DEMOS_CPP_WEB_SERVER'     }"},
             { "id" : 3, "url": "https://www.tensorflow.org/?hl=es-419"                         , "text" : "[Tensorflow]"                  , "routerLink" : "about:blank" , "queryParams" : "" },
+            { "id" : 3, "url": "https://socket.io/get-started/chat/"                           , "text" : "[socket.io]"                   , "routerLink" : "about:blank" , "queryParams" : "" },
             { "id" : 4, "url": "about:blank"                                                   , "text" : "[Neural Networks]"             , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: 'fd6d21e0-e6b8-422c-93fd-67bf2e5c1094' , pageName : 'PAGE_CURRICULUM_AI' }"},
             { "id" : 4, "url": "https://en.wikipedia.org/wiki/Tic-tac-toe"                     , "text" : "[Tic-Tac-Toe]"                 , "routerLink" : "about:blank" , "queryParams" : "" }
           ]
