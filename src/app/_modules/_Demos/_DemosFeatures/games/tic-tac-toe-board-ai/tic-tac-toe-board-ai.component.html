@@ -5,9 +5,8 @@
   <hr>
   <!-- TABLERO / INICIO -->
   <div class="game-container">
-    <!-- Controls -->
+    <!-- Controls: Mode Dropdown & Creativity Slider -->
     <div class="controls">
-      <!-- AI Style Dropdown -->
       <label>
         Mode
         <select id="LanguageList"
@@ -23,7 +22,6 @@
         </select>
       </label>
       <br>
-      <!-- Temperature Slider -->
       @if (aiMode === 1) {
         <label>
           Creativity:
@@ -36,14 +34,41 @@
           {{ temperature.toFixed(1) }}
         </label>
       }
-      <br>
-      <!-- Online mode has its own panel below; this button only serves the other modes -->
-      @if (!isOnlineTwoPlayer) {
-        <button class="button_tictactoe" (click)="loadGame()" [disabled]="loading">
-          {{ loading ? 'Loading...' : (isLocalHumanVsComputer ? '🔄 New Game' : '🔁 Replay Game') }}
-        </button>
-      }
     </div>
+
+    <!-- Error -->
+    @if (error) {
+      <div class="error">
+        ⚠️ {{ error }}
+      </div>
+    }
+
+    <!-- Loading -->
+    @if (loading) {
+      <div class="loading">
+        🧠 AI is generating a game...
+      </div>
+    }
+
+    <!-- Board (placed below Mode dropdown and above buttons) -->
+    @if (!loading && !error && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
+      <div align="center" class="board" [class.my-turn-board]="isMyOnlineTurn">
+        @for (cell of gameHistory[currentStep]; track $index; let i = $index) {
+          <div
+            [class]="getCellClass(cell, i)"
+            (click)="onCellClick(i)">
+            {{ getCellSymbol(cell) }}
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Non-online Replay / New Game button -->
+    @if (!isOnlineTwoPlayer) {
+      <button class="button_tictactoe" (click)="loadGame()" [disabled]="loading">
+        {{ loading ? 'Loading...' : (isLocalHumanVsComputer ? '🔄 New Game' : '🔁 Replay Game') }}
+      </button>
+    }
 
     <!-- ═══════════════════════════════════════════
          ONLINE PANEL (lobby / waiting / match)
@@ -142,13 +167,19 @@
           </div>
         }
 
-        <!-- MATCH BAR + REMATCH / LEAVE -->
+        <!-- MATCH BAR + TURN ALERT + REMATCH / LEAVE -->
         @if (lobby.phase() === 'PLAYING') {
           <div class="match-bar">
             <span><strong>{{ lobby.nickname() }}</strong> ({{ lobby.mySymbol() }})</span>
             <span class="muted">vs</span>
             <span><strong>{{ lobby.opponentNick() }}</strong></span>
           </div>
+
+          @if (!isOnlineFinished) {
+            <div class="turn-alert" [class.turn-alert-active]="isMyOnlineTurn">
+              {{ onlineTurnBannerText }}
+            </div>
+          }
 
           @if (isOnlineFinished) {
             <div class="rematch-box">
@@ -171,33 +202,6 @@
       </section>
     }
 
-    <!-- Error -->
-    @if (error) {
-      <div class="error">
-        ⚠️ {{ error }}
-      </div>
-    }
-
-    <!-- Loading -->
-    @if (loading) {
-      <div class="loading">
-        🧠 AI is generating a game...
-      </div>
-    }
-
-    <!-- Board (online: only while a match is running) -->
-    @if (!loading && !error && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
-      <div align="center" class="board">
-        @for (cell of gameHistory[currentStep]; track $index; let i = $index) {
-          <div
-            [class]="getCellClass(cell, i)"
-            (click)="onCellClick(i)">
-            {{ getCellSymbol(cell) }}
-          </div>
-        }
-      </div>
-    }
-
     <!-- Game Info -->
     @if (!loading && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
       <div class="game-info">
@@ -208,13 +212,13 @@
       </div>
     }
 
-    <!-- Last moves of the online match -->
-    @if (isOnlineTwoPlayer && lobby.phase() === 'PLAYING' && onlineLog.length > 0) {
-      <ul class="online-log">
-        @for (line of onlineLog; track $index) {
-          <li>{{ line }}</li>
-        }
-      </ul>
+    <!-- Online scoreboard -->
+    @if (isOnlineTwoPlayer && lobby.phase() === 'PLAYING') {
+      <div class="online-scoreboard">
+        <span class="score-o">[O] - {{ oWins }} WINS</span>
+        <span class="score-divider">/</span>
+        <span class="score-x">[X] - {{ xWins }} WINS</span>
+      </div>
     }
   </div>
   <!-- TABLERO / FIN -->

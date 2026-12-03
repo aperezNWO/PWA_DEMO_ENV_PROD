@@ -1,4 +1,3 @@
-/* Full container – centers content horizontally and vertically */
 .game-container {
   display: flex;
   font-size: x-small;
@@ -46,6 +45,12 @@ h2 {
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   width: fit-content;             /* Shrink to content size */
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.board.my-turn-board {
+  border: 2px solid #43a047;
+  box-shadow: 0 0 14px rgba(67, 160, 71, 0.35);
 }
 
 /* Individual cell */
@@ -352,7 +357,7 @@ button:disabled {
   margin: 4px 0;
 }
 
-/* Match bar + rematch */
+/* Match bar + turn alert + rematch */
 .match-bar {
   display: flex;
   flex-wrap: wrap;
@@ -365,6 +370,26 @@ button:disabled {
   border: 1.5px solid #64b5f6;
   border-radius: 8px;
   font-size: 15px;
+}
+
+.turn-alert {
+  margin: 8px 0 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  background-color: #f5f5f5;
+  color: #546e7a;
+  border: 1.5px solid #cfd8dc;
+  transition: all 0.2s ease;
+}
+
+.turn-alert-active {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+  border-color: #43a047;
+  box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.22);
 }
 
 .rematch-box {
@@ -393,14 +418,35 @@ button:disabled {
   margin: 8px auto 0;
 }
 
-/* Last moves */
-.online-log {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  font-size: 12px;
-  color: inherit;
-  opacity: 0.8;
+/* Online scoreboard */
+.online-scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  background: #ffffff;
+  border: 1.5px solid #cfd8dc;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.score-o {
+  color: #c62828;
+}
+
+.score-x {
+  color: #1565c0;
+}
+
+.score-divider {
+  color: #78909c;
+  font-weight: 600;
 }
 
 @media (max-width: 480px) {

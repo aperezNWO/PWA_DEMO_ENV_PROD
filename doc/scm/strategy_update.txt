@@ -320,8 +320,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
        --[_] LLM + PAYPAL BUTTON + SOUND ON/OFF.
 
- --[_] RENAME DEMOSFEATURES FOLDER _FEATURES / MOVE ONE LEVEL.
-
  --[_] Game Engine Federation.
 
         --[_] unify tetris engine / add other language.
@@ -350,14 +348,21 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
        --[_] MERGE CHAT/TICTACTOE (TWO MENU REFERENCES).
 
-           --[_] MERGE  TICTACTOE A.I. ENGINE.
+           --[x] MERGE  TICTACTOE A.I. ENGINE.
 
-           --[_] MATCH INDICATOR [O] - {0} WINS / [X] -{0} WINS.
+           --[x] MATCH INDICATOR [O] - {0} WINS / [X] -{0} WINS.
 
-           --[_] OUT LOUD WINNER ANNOUCEMENT SEQUENTIAL PROBLEM.
+           --[x] OUT LOUD WINNER ANNOUCEMENT SEQUENTIAL PROBLEM.
+
+           --[x] PROMPT INITIAL USER TO CLICK.
+
+           --[x] CHAT SERVICE EXCEPTION HANDLING.
 
            --[_] MOVE BOARD ABOVE BUTTONS.
 
-           --[_] PROMPT INITIAL USER TO CLICK.
+
+ --[_] RENAME DEMOSFEATURES FOLDER _FEATURES / MOVE ONE LEVEL.
+
+ --[_] MOVE SERVICES TO __UTIL FOLDER.
 
 ////////////////////////////////////////////////////////////////////////////////

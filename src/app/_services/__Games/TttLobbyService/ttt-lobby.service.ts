@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core'; // v21 work: signal/computed/inject for all lobby state
+import { Injectable, computed, effect, inject, signal } from '@angular/core'; // v21 work: signal/computed/inject for all lobby state
 import { Subject, Subscription } from 'rxjs';
 import { ChatService } from 'src/app/_services/__Utils/ChatService/chat.service';
 
@@ -124,6 +124,7 @@ export class TttLobbyService {
   readonly boardReset   = new Subject<void>();
 
   // ── internals ────────────────────────────────────────────────────────────
+  private activeSession  = false;
   private chatSub?:        Subscription;
   private heartbeatTimer?: ReturnType<typeof setInterval>;
   private sweepTimer?:     ReturnType<typeof setInterval>;
@@ -131,22 +132,58 @@ export class TttLobbyService {
   private pendingJoinId  = '';
   private guestLastSeen  = 0;   // host side: last time the guest was heard from
 
+  constructor() {
+    effect(() => {
+      const errMsg = this.chat.connectionError();
+      if (this.activeSession && errMsg) {
+        this.notice.set(errMsg);
+      }
+    });
+  }
+
   // ============================================================
   // LIFECYCLE
   // ============================================================
 
   /** Start listening and ask the existing hosts to announce their games. */
   start(): void {
+    this.activeSession = true;
+
+    const initialErr = this.chat.connectionError();
+    if (initialErr) {
+      this.notice.set(initialErr);
+    }
+
     if (this.chatSub) return;
-    this.chatSub        = this.chat.onNewMessage.subscribe((raw: unknown) => this.onRaw(raw));
-    this.heartbeatTimer = setInterval(() => this.heartbeat(), HEARTBEAT_MS);
-    this.sweepTimer     = setInterval(() => this.sweep(), SWEEP_MS);
-    this.send('LOBBY_REQ', {});
+
+    try {
+      this.chatSub = this.chat.onNewMessage.subscribe({
+        next: (raw: unknown) => this.onRaw(raw),
+        error: (err: unknown) => {
+          console.error('[TttLobbyService] Chat stream error:', err);
+          this.notice.set('Online chat stream encountered an error.');
+        }
+      });
+
+      this.heartbeatTimer = setInterval(() => this.safeTick(() => this.heartbeat()), HEARTBEAT_MS);
+      this.sweepTimer     = setInterval(() => this.safeTick(() => this.sweep()), SWEEP_MS);
+      this.send('LOBBY_REQ', {});
+    } catch (err: any) {
+      console.error('[TttLobbyService] start() error:', err);
+      this.notice.set(
+        `Could not start online lobby${err?.message ? `: ${err.message}` : ''}.`
+      );
+    }
   }
 
   /** Leave any game, stop listening. Safe to call repeatedly. */
   stop(): void {
-    this.leaveGame(false);
+    this.activeSession = false;
+    try {
+      this.leaveGame(false);
+    } catch (err) {
+      console.error('[TttLobbyService] leaveGame during stop() failed:', err);
+    }
     this.chatSub?.unsubscribe();
     this.chatSub = undefined;
     if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = undefined; }
@@ -191,7 +228,9 @@ export class TttLobbyService {
     this.resetRematch();
     this.current.set(game);
     this.boardReset.next();
-    this.announce();
+    if (!this.announce()) {
+      this.notice.set('Game created locally, but sending to the lobby failed. Check server connection.');
+    }
   }
 
   /** Ask the host of `id` for the open seat. The host answers with ANNOUNCE (seated) or FULL. */
@@ -202,7 +241,13 @@ export class TttLobbyService {
     this.notice.set('');
     this.pendingJoinId = id;
     this.joining.set(true);
-    this.send('JOIN', { room: id, nick });
+
+    const sent = this.send('JOIN', { room: id, nick });
+    if (!sent) {
+      this.cancelJoin();
+      this.notice.set('Could not send join request. Check your online connection.');
+      return;
+    }
 
     this.joinTimer = setTimeout(() => {
       if (this.pendingJoinId !== id) return;
@@ -229,10 +274,14 @@ export class TttLobbyService {
     if (emitReset) this.boardReset.next();
   }
 
-  sendMove(symbol: TttSymbol, square: number): void {
+  sendMove(symbol: TttSymbol, square: number): boolean {
     const g = this.current();
-    if (!g || !g.guest) return;
-    this.send('MOVE', { room: g.id, symbol, square });
+    if (!g || !g.guest) return false;
+    const ok = this.send('MOVE', { room: g.id, symbol, square });
+    if (!ok) {
+      this.notice.set('Move could not be sent over Socket.io. Check your connection.');
+    }
+    return ok;
   }
 
   /** Host only: flag the game as finished so the pool shows it. */
@@ -247,7 +296,11 @@ export class TttLobbyService {
   requestRematch(): void {
     const g = this.current();
     if (!g || !g.guest) return;
-    this.send('REMATCH', { room: g.id });
+    const ok = this.send('REMATCH', { room: g.id });
+    if (!ok) {
+      this.notice.set('Could not send rematch request. Check your online connection.');
+      return;
+    }
     if (this.rematchOffer()) this.agreeRematch();   // opponent had already asked
     else                     this.rematchPending.set(true);
   }
@@ -258,13 +311,21 @@ export class TttLobbyService {
   // PROTOCOL: encode / decode
   // ============================================================
 
-  private send(action: TttAction, kv: Record<string, string | number | undefined>): void {
-    const parts = ['TTT', 'v2', `action=${action}`, `from=${this.clientId}`];
-    for (const [key, value] of Object.entries(kv)) {
-      if (value === undefined || value === '') continue;
-      parts.push(`${key}=${encodeURIComponent(String(value))}`);
+  private send(action: TttAction, kv: Record<string, string | number | undefined>): boolean {
+    try {
+      const parts = ['TTT', 'v2', `action=${action}`, `from=${this.clientId}`];
+      for (const [key, value] of Object.entries(kv)) {
+        if (value === undefined || value === '') continue;
+        parts.push(`${key}=${encodeURIComponent(String(value))}`);
+      }
+      return this.chat.sendMessage(parts.join('|')) !== false;
+    } catch (err: any) {
+      console.error(`[TttLobbyService] Failed to encode/send ${action}:`, err);
+      this.notice.set(
+        `Online send error (${action})${err?.message ? `: ${err.message}` : ''}.`
+      );
+      return false;
     }
-    this.chat.sendMessage(parts.join('|'));
   }
 
   private parse(raw: unknown): TttPacket | null {
@@ -292,33 +353,37 @@ export class TttLobbyService {
   // ============================================================
 
   private onRaw(raw: unknown): void {
-    const p = this.parse(raw);
-    if (!p) return;
+    try {
+      const p = this.parse(raw);
+      if (!p) return;
 
-    const mine = p.from === this.clientId;   // the server echoes our own packets back (io.emit)
+      const mine = p.from === this.clientId;   // the server echoes our own packets back (io.emit)
 
-    // Host side: any sign of life from the guest refreshes its timer
-    const g = this.current();
-    if (g && g.host === this.clientId && p.from === g.guest) this.guestLastSeen = Date.now();
+      // Host side: any sign of life from the guest refreshes its timer
+      const g = this.current();
+      if (g && g.host === this.clientId && p.from === g.guest) this.guestLastSeen = Date.now();
 
-    switch (p.action) {
-      case 'ANNOUNCE':  this.onAnnounce(p);              break;   // own echo is harmless
-      case 'LOBBY_REQ': if (!mine) this.announce();      break;
-      case 'JOIN':      if (!mine) this.onJoin(p);       break;
-      case 'FULL':      if (!mine) this.onFull(p);       break;
-      case 'MOVE':      if (!mine) this.onMove(p);       break;
-      case 'REMATCH':   if (!mine) this.onRematch(p);    break;
-      case 'PING':      /* only refreshes guestLastSeen above */ break;
-      case 'LEAVE':     if (!mine) this.onLeave(p);      break;
-      case 'CLOSE':     if (!mine) this.onClose(p);      break;
+      switch (p.action) {
+        case 'ANNOUNCE':  this.onAnnounce(p);              break;   // own echo is harmless
+        case 'LOBBY_REQ': if (!mine) this.announce();      break;
+        case 'JOIN':      if (!mine) this.onJoin(p);       break;
+        case 'FULL':      if (!mine) this.onFull(p);       break;
+        case 'MOVE':      if (!mine) this.onMove(p);       break;
+        case 'REMATCH':   if (!mine) this.onRematch(p);    break;
+        case 'PING':      /* only refreshes guestLastSeen above */ break;
+        case 'LEAVE':     if (!mine) this.onLeave(p);      break;
+        case 'CLOSE':     if (!mine) this.onClose(p);      break;
+      }
+    } catch (err) {
+      console.error('[TttLobbyService] Error processing incoming packet:', err);
     }
   }
 
   /** Publish the state of the game I host (no-op if I do not host one). */
-  private announce(): void {
+  private announce(): boolean {
     const g = this.current();
-    if (!g || g.host !== this.clientId) return;
-    this.send('ANNOUNCE', {
+    if (!g || g.host !== this.clientId) return false;
+    const ok = this.send('ANNOUNCE', {
       room:   g.id,
       nick:   g.hostNick,
       sym:    g.hostSymbol,
@@ -326,7 +391,10 @@ export class TttLobbyService {
       gnick:  g.guestNick,
       status: g.status
     });
-    this.upsert({ ...g, lastSeen: Date.now() });
+    if (ok) {
+      this.upsert({ ...g, lastSeen: Date.now() });
+    }
+    return ok;
   }
 
   private onAnnounce(p: TttPacket): void {
@@ -455,6 +523,14 @@ export class TttLobbyService {
   // ============================================================
   // TIMERS
   // ============================================================
+
+  private safeTick(fn: () => void): void {
+    try {
+      fn();
+    } catch (err) {
+      console.error('[TttLobbyService] Timer tick error:', err);
+    }
+  }
 
   private heartbeat(): void {
     const g = this.current();

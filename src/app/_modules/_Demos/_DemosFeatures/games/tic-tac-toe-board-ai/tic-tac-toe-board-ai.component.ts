@@ -50,7 +50,9 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   // root service exposed as signals. The template reads them directly: lobby.phase(), lobby.lobbyGames()...
   public readonly lobby = inject(TttLobbyService);
 
-  public onlineLog: string[] = [];
+  public xWins = 0;
+  public oWins = 0;
+  private scoreRecordedForRound = false;
 
   private lobbySubs = new Subscription();
   private animationInterval: any;
@@ -94,6 +96,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       clearInterval(this.animationInterval);
       this.animationInterval = null;
     }
+    this.resetScoreboard();
     this.lobbySubs.unsubscribe();
     this.lobby.stop();   // tells the opponent we left and stops the timers
   }
@@ -127,6 +130,31 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   public get isOnlineFinished(): boolean {
     return this.isOnlineTwoPlayer &&
       (this.ticTacToeEngine.winner !== null || this.ticTacToeEngine.isDraw);
+  }
+
+  /** True when it is the local user's turn to click a square in an active online match. */
+  public get isMyOnlineTurn(): boolean {
+    return this.isOnlineTwoPlayer &&
+      this.lobby.phase() === 'PLAYING' &&
+      !this.ticTacToeEngine.winner &&
+      !this.ticTacToeEngine.isDraw &&
+      this.ticTacToeEngine.onlineCurrentTurn === this.lobby.mySymbol();
+  }
+
+  /** Clear turn prompt displayed above the board during an online match. */
+  public get onlineTurnBannerText(): string {
+    if (!this.isOnlineTwoPlayer || this.lobby.phase() !== 'PLAYING') {
+      return '';
+    }
+    if (this.ticTacToeEngine.winner || this.ticTacToeEngine.isDraw) {
+      return this.winner;
+    }
+    if (this.isMyOnlineTurn) {
+      return this.ticTacToeEngine.squares.every((s) => s === null)
+        ? `🟢 YOUR TURN TO START — Click a square to play (${this.mySymbol})`
+        : `🟢 YOUR TURN — Click a square to play (${this.mySymbol})`;
+    }
+    return `⏳ Waiting for ${this.lobby.opponentNick() || 'opponent'} (${this.ticTacToeEngine.onlineCurrentTurn})…`;
   }
 
   queryParams(): void {
@@ -187,19 +215,20 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
     // Leaving online mode: close/leave the game and stop the lobby timers
     if (!this.isOnlineTwoPlayer) {
+      this.resetScoreboard();
       this.lobby.stop();
     }
 
     if (this.isLocalHumanVsComputer) {
       this.loading = false;
       this.gameHistory = [this.getEngineBoardAsNumeric()];
-      this.status_message.set('Your turn (X) vs. Computer (O)');
+      this.announceStatus('Your turn (X) vs. Computer (O)', false);
       return;
     }
 
     if (this.isOnlineTwoPlayer) {
       this.loading = false;
-      this.onlineLog = [];
+      this.resetScoreboard();
       this.gameHistory = [this.getEngineBoardAsNumeric()];
       this.syncOnlineEngineStatus();
       this.lobby.start();   // subscribes to the chat and asks the hosts to announce their games
@@ -264,10 +293,10 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     if (applied) {
       this.gameHistory = [this.getEngineBoardAsNumeric()];
       this.currentStep = 0;
+      this.recordOnlineWinIfAny();
       this.syncOnlineEngineStatus();
 
       this.lobby.sendMove(mine, index);
-      this.appendOnlineLog(`You (${mine}) -> sq ${index}`);
       this.afterOnlineMove();
     }
   }
@@ -291,6 +320,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   public onLeaveGame(): void {
+    this.resetScoreboard();
     this.lobby.leaveGame();
   }
 
@@ -305,8 +335,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     if (applied) {
       this.gameHistory = [this.getEngineBoardAsNumeric()];
       this.currentStep = 0;
+      this.recordOnlineWinIfAny();
       this.syncOnlineEngineStatus();
-      this.appendOnlineLog(`${this.lobby.opponentNick() || 'Opponent'} (${symbol}) -> sq ${square}`);
       this.afterOnlineMove();
     }
   }
@@ -318,13 +348,45 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
   }
 
+  private recordOnlineWinIfAny(): void {
+    if (this.scoreRecordedForRound) return;
+
+    if (this.ticTacToeEngine.winner === 'X') {
+      this.xWins++;
+      this.scoreRecordedForRound = true;
+    } else if (this.ticTacToeEngine.winner === 'O') {
+      this.oWins++;
+      this.scoreRecordedForRound = true;
+    }
+  }
+
+  private resetScoreboard(): void {
+    this.xWins = 0;
+    this.oWins = 0;
+    this.scoreRecordedForRound = false;
+  }
+
   private resetOnlineBoard(): void {
     if (!this.isOnlineTwoPlayer) return;
+    this.scoreRecordedForRound = false;
     this.ticTacToeEngine.initialise();
     this.gameHistory = [this.getEngineBoardAsNumeric()];
     this.currentStep = 0;
-    this.onlineLog = [];
     this.syncOnlineEngineStatus();
+  }
+
+  /**
+   * Updates `status_message` so reactive listeners re-fire even when consecutive
+   * rounds end with the exact same winner string.
+   */
+  private announceStatus(text: string, updateBoardLabel: boolean = true): void {
+    if (updateBoardLabel) {
+      this.winner = text;
+    }
+    this.status_message.set('');
+    queueMicrotask(() => {
+      this.status_message.set(text);
+    });
   }
 
   private getEngineBoardAsNumeric(): number[] {
@@ -335,17 +397,16 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     const engineMessage = this.ticTacToeEngine.message();
     if (this.ticTacToeEngine.winner === 'X') {
       this.winner = 'Winner : X (Player)';
-      this.status_message.set(engineMessage || this.winner);
+      this.announceStatus(engineMessage || this.winner, false);
       return;
     }
     if (this.ticTacToeEngine.winner === 'O') {
       this.winner = 'Winner : O (Computer)';
-      this.status_message.set(engineMessage || this.winner);
+      this.announceStatus(engineMessage || this.winner, false);
       return;
     }
     if (engineMessage === '[DRAW]') {
-      this.winner = 'Winner: Draw';
-      this.status_message.set(this.winner);
+      this.announceStatus('Winner: Draw');
       return;
     }
 
@@ -372,22 +433,16 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       const who = this.ticTacToeEngine.winner === this.lobby.mySymbol()
         ? 'you'
         : (this.lobby.opponentNick() || 'opponent');
-      this.winner = `Winner : ${this.ticTacToeEngine.winner} (${who})`;
-      this.status_message.set(this.winner);
+      this.announceStatus(`Winner : ${this.ticTacToeEngine.winner} (${who})`);
       return;
     }
     if (this.ticTacToeEngine.isDraw) {
-      this.winner = 'Winner: Draw';
-      this.status_message.set(this.winner);
+      this.announceStatus('Winner: Draw');
       return;
     }
 
     this.winner = `Online Turn: ${this.ticTacToeEngine.onlineCurrentTurn} | You: ${this.lobby.mySymbol()}`;
     this.status_message.set(this.winner);
-  }
-
-  private appendOnlineLog(entry: string): void {
-    this.onlineLog = [entry, ...this.onlineLog].slice(0, 5);
   }
 
   animateGame() {
@@ -459,13 +514,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       this.ticTacToeEngine.message() !== '[DRAW]' &&
       !cell;
 
-    const canClickOnline =
-      this.isOnlineTwoPlayer &&
-      this.lobby.phase() === 'PLAYING' &&
-      !this.ticTacToeEngine.winner &&
-      !this.ticTacToeEngine.isDraw &&
-      this.ticTacToeEngine.onlineCurrentTurn === this.lobby.mySymbol() &&
-      !cell;
+    const canClickOnline = this.isMyOnlineTurn && !cell;
 
     if (canClickLocal || canClickOnline) {
       base += ' clickable-cell';
@@ -515,15 +564,13 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
         }
       }
       this.ticTacToeEngine.winner = winningSymbol;
-      this.winner = `Winner : ${winningSymbol ?? ''}`;
-      this.status_message.set(this.winner);
+      this.announceStatus(`Winner : ${winningSymbol ?? ''}`);
       return this.winner;
     }
 
     if (engineRef.moveIndex >= engineRef.boardSurface) {
       this.ticTacToeEngine.winner = null;
-      this.winner = 'Winner: Draw';
-      this.status_message.set(this.winner);
+      this.announceStatus('Winner: Draw');
       return this.winner;
     }
 
