@@ -322,6 +322,10 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
  --[_] Game Engine Federation.
 
+        --[_] unify tetris engine / add other language.
+
+        --[_] unify hanoi engine / add other language.
+
         --[_] tic tac toe restful zig.
 
         --[_] tic tac toe webassembly zig.

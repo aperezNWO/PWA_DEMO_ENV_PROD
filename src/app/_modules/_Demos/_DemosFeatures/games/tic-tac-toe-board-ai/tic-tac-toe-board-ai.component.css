@@ -5,7 +5,6 @@
   flex-direction: column;
   align-items: center;           /* Center children horizontally */
   justify-content: flex-start;   /* Stack from top, but centered */
-  /*min-height: 80vh;*/              /* Occupy most of screen */
   padding: 2rem;
   margin: 0 auto;
   max-width: 600px;              /* Prevents stretching on large screens */
@@ -65,19 +64,27 @@ h2 {
   user-select: none;
 }
 
-.x-cell { 
-  background-color: #bbdefb; 
-  color: #1565c0; 
+.x-cell {
+  background-color: #bbdefb;
+  color: #1565c0;
 }
 
-.o-cell { 
-  background-color: #f8bbd0; 
-  color: #c62828; 
+.o-cell {
+  background-color: #f8bbd0;
+  color: #c62828;
 }
 
-.empty-cell { 
-  background-color: #f0f0f0; 
-  color: #ddd; 
+.empty-cell {
+  background-color: #f0f0f0;
+  color: #ddd;
+}
+
+.clickable-cell {
+  cursor: pointer;
+}
+
+.clickable-cell:hover {
+  filter: brightness(0.96);
 }
 
 /* Button styling */
@@ -127,9 +134,18 @@ button:disabled {
 /* Game info below board */
 .game-info {
   margin-top: 1rem;
+  padding: 0.65rem 1.25rem;
   font-size: 1.1rem;
-  color: #333;
-  font-weight: 500;
+  color: #1b5e20;
+  background-color: #e8f5e9;
+  border: 1.5px solid #66bb6a;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(27, 94, 32, 0.12);
+}
+
+.game-info p {
+  margin: 0.25rem 0;
 }
 
 /* Error & loading messages */
