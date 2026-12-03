@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796281859689,
+  "timestamp": 1796283251672,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -19,7 +19,7 @@
         "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js",
         "/PWA_DEMO_ENV_PROD/favicon.ico",
         "/PWA_DEMO_ENV_PROD/index.html",
-        "/PWA_DEMO_ENV_PROD/main-K2QHPOQW.js",
+        "/PWA_DEMO_ENV_PROD/main-55DK4DVN.js",
         "/PWA_DEMO_ENV_PROD/manifest.webmanifest",
         "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js",
         "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css"
@@ -113,7 +113,7 @@
   "dataGroups": [],
   "hashTable": {
     "/PWA_DEMO_ENV_PROD/assets/config/config.backup.json": "b38793e12aee63f3d9d4a472664584af1c4e76a2",
-    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "02007bc0444fe9e012bf5d80a7fb55b95e28941a",
+    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "d0a6c57774352204aab4f5cb9b4cc53d84a21fa4",
     "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "bf819b7f0383cd4d78be8dea3d75a8fe3b2024f7",
     "/PWA_DEMO_ENV_PROD/assets/config/scm.json": "4a8728c8bd972af81187a4da622979133a8cf0c9",
     "/PWA_DEMO_ENV_PROD/assets/demos/aiDemo/ai_Curriculum_base.json": "35fc4abfab3b6513cfbe59156d384aeda355eafc",
@@ -191,8 +191,8 @@
     "/PWA_DEMO_ENV_PROD/chunk-PMOVCFET.js": "7b864cebddc9344ef37d7dedd6aaaccd963aa458",
     "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js": "f9a114e2c2299184dc44a9cf400cca6748d4f06f",
     "/PWA_DEMO_ENV_PROD/favicon.ico": "22f6a4a3bcaafafb0254e0f2fa4ceb89e505e8b2",
-    "/PWA_DEMO_ENV_PROD/index.html": "d9861ba4da87014152f148f3bcedce885985369e",
-    "/PWA_DEMO_ENV_PROD/main-K2QHPOQW.js": "a4a3b73ee8ea953e8fd045c76db730e223024252",
+    "/PWA_DEMO_ENV_PROD/index.html": "d60be320093482b371f6cfbd5305aec78eaf3a8e",
+    "/PWA_DEMO_ENV_PROD/main-55DK4DVN.js": "db3a076380d898076fda3112b41ba11a041a5cb1",
     "/PWA_DEMO_ENV_PROD/manifest.webmanifest": "74d9408e9667c5dd0c7ab01c3c5b5d2e1ea5063a",
     "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js": "a5955bd090cb03ab54dd7dfcd8139ab0a8d8dd7f",
     "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css": "b4b303773c164ca15ba4f7f09c5ce83918d24668"
