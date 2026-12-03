@@ -314,6 +314,14 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
           --[_] c / c++ / [c++ + .net core] / rust / [rust + webassembly] / go / go GRPC - benchmark (c++ demos basis).
 
+--[_] ZED AGENT.
+
+       --[_] LLM + TIC TAC TOE + CHAT.
+
+       --[_] LLM + PAYPAL BUTTON + SOUND ON/OFF.
+
+--[x]  Move llm testing to about  tech specs.
+
  --[_] Game Engine Federation.
 
         --[_] tic tac toe restful zig.
@@ -323,10 +331,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
         --[_] service / engine.
 
         --[_] move to federation.
-
---[_]  Move llm testing to about  tech specs.
-
---[_]  game engine.
 
         --[_] A great way to structure this in your demo is to assign each game (or each variant of a game) to a different Wasm language so visitors can test client-side execution side by side.
 
@@ -338,8 +342,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
        --[_] RUST - TETRIS A.I. GENETIC ALGORITHM.
 
-       --[_] MCP + TIC TAC TOE + CHAT.
-
-       --[_] MCP + PAYPAL BUTTON + SOUND ON/OFF.
+       --[_] REMOVE HANOI 2D. MERGE CHAT/TICTACTOE2D.
 
 ////////////////////////////////////////////////////////////////////////////////
