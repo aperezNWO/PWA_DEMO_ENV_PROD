@@ -2,6 +2,13 @@ r///////////////////////////////////////////////////////////////////////////////
                         -- STRATEGY UPDATE --
 ////////////////////////////////////////////////////////////////////////////////
 
+Practical Advice on Sequencing
+Prioritize core showcase & architecture polish first: Finish unifying the remaining game engines (such as Tetris/Hanoi), standardize /health and About/Technical Specs metadata, and organize the Version 4.0 landing page around Domains, Collaborative Pipelines, and Engines/Wasm.
+
+Batch structural & hygiene tasks: Group folder moves, config-driven links/DeepWiki references, and CORS/security hardening into focused passes rather than mixing them into new feature work.
+
+Keep consulting & marketing focused on proven stories: Pick 2–3 complete end-to-end examples (e.g., high-performance C++/Wasm compute, multi-service pipeline integration, and SWEBOK-backed reliability) to anchor your domain proposals and short demo videos.
+
 ////////////////////////////////////////////////////////////////////////////////
 -- [_] SWEBOK SOFTWARE QUALITY CHECKLIST
 ////////////////////////////////////////////////////////////////////////////////
@@ -74,8 +81,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
     --[_] https://distrosea.com.
 
  --[_] [ZIG RESEARCH] I needed a C compiler on Windows for a Neovim plugin. The Zig compiler was, by far, the easiest way to get a C compiler compared to Mingw, Clang, MSVC, or GCC. Awesome stuf.
-
---[X] SHOW REFERENCES ==> LIBRAREIS ==> NAME V[X.X.X].
 
 --[_] update demos.
 
@@ -344,22 +349,7 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
        --[_] RUST - TETRIS A.I. GENETIC ALGORITHM.
 
-       --[_] DISABLE HANOI 2D.
-
-       --[_] MERGE CHAT/TICTACTOE (TWO MENU REFERENCES).
-
-           --[x] MERGE  TICTACTOE A.I. ENGINE.
-
-           --[x] MATCH INDICATOR [O] - {0} WINS / [X] -{0} WINS.
-
-           --[x] OUT LOUD WINNER ANNOUCEMENT SEQUENTIAL PROBLEM.
-
-           --[x] PROMPT INITIAL USER TO CLICK.
-
-           --[x] CHAT SERVICE EXCEPTION HANDLING.
-
-           --[_] MOVE BOARD ABOVE BUTTONS.
-
+       --[x] DISABLE HANOI 2D.
 
  --[_] RENAME DEMOSFEATURES FOLDER _FEATURES / MOVE ONE LEVEL.
 

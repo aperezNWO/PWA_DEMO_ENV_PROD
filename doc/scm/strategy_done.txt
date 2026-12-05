@@ -2,6 +2,22 @@
 // STRATEGY DONE
 /////////////////////////////////////////////////////////////////
 
+--[X] SHOW REFERENCES ==> LIBRAREIS ==> NAME V[X.X.X].
+
+--[x] MERGE CHAT/TICTACTOE (TWO MENU REFERENCES).
+
+      --[x] MERGE  TICTACTOE A.I. ENGINE.
+
+      --[x] MATCH INDICATOR [O] - {0} WINS / [X] -{0} WINS.
+
+      --[x] OUT LOUD WINNER ANNOUCEMENT SEQUENTIAL PROBLEM.
+
+      --[x] PROMPT INITIAL USER TO CLICK.
+
+      --[x] CHAT SERVICE EXCEPTION HANDLING.
+
+      --[x] MOVE BOARD ABOVE BUTTONS.
+
 --[x]  Move llm testing to about  tech specs.
 
 --[x]  monster.asp link.
