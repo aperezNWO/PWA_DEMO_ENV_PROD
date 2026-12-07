@@ -333,25 +333,26 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
         --[_] unify hanoi engine / add other language.
 
-        --[_] tic tac toe restful zig.
-
-        --[_] tic tac toe webassembly zig.
-
         --[_] service / engine.
 
         --[_] move to federation.
 
         --[_] A great way to structure this in your demo is to assign each game (or each variant of a game) to a different Wasm language so visitors can test client-side execution side by side.
 
-       --[x] Colission Demo.
-
-       --[x] ZIG CORS.
-
        --[_] Math Engine Federation.
 
        --[_] RUST - TETRIS A.I. GENETIC ALGORITHM.
 
-       --[x] DISABLE HANOI 2D.
+       --[_] tic tac toe webassembly.
+
+            --[_] zig, rust or go? ==> rust
+
+            --[_] tic tac human vs machine play a.i. (additional engine to typescript)
+
+            --[_] tic tac self play a.i. (neural network).
+
+            --[_] tic tac toe restful zig (federated).
+
 
  --[_] RENAME DEMOSFEATURES FOLDER _FEATURES / MOVE ONE LEVEL.
 

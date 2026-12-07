@@ -2,6 +2,12 @@
 // STRATEGY DONE
 /////////////////////////////////////////////////////////////////
 
+--[x] Colission Demo.
+
+--[x] ZIG CORS.
+
+--[x] DISABLE HANOI 2D.
+
 --[X] SHOW REFERENCES ==> LIBRAREIS ==> NAME V[X.X.X].
 
 --[x] MERGE CHAT/TICTACTOE (TWO MENU REFERENCES).
