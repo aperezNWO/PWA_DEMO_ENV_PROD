@@ -4,7 +4,6 @@ import { HomeWebComponent                } from './_modules/home/home-web/home-w
 import { PageNotFoundComponent           } from './_modules/home/page-not-found/page-not-found.component';
 import { ProgramDescriptionComponent     } from './_modules/about/programDescription/program-description.component';
 import { SCMComponent                    } from './_modules/about/scm/scm.component';
-import { CurriculumAngularComponent      } from './_modules/_Demos/_DemosCurriculum/curriculumAngular/curriculumAngular.component';
 import { AlgorithmCollisionComponent     } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm-collision/algorithm-collision.component';
 import { AlgorithmDijkstraComponent      } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm-dijkstra/algorithm-dijkstra.component';
 import { AlgorithmRegExComponent         } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm-reg-ex/algorithm-reg-ex.component';
@@ -26,10 +25,11 @@ import { PageUrlListComponent        } from './_components/page-url-list/page-ur
 import { GridParamComponent          } from './_components/grid-param/grid-param.component';
 import { LandingComponent            } from './_components/landing/landing.component';
 import { RubikCubeComponent          } from './_modules/_Demos/_DemosFeatures/games/rubik-cube/rubik-cube.component';
-import { inkLingComponent          } from './_modules/__Testing/LLM/InkLing/inkLing.component';
-import { TechnicalSpecsComponent   } from './_modules/about/technicalspecs/technical-specs.component';
-import { LinearRegressionComponent } from './_modules/_Demos/_DemosFeatures/_machineLearning/linear-regression/linear-regression.component';
-import { LLMApiTestingComponent    } from './_modules/about/LLMApiTesting/LLMApiTesting.component';
+import { inkLingComponent            } from './_modules/__Testing/LLM/InkLing/inkLing.component';
+import { TechnicalSpecsComponent     } from './_modules/about/technicalspecs/technical-specs.component';
+import { LinearRegressionComponent   } from './_modules/_Demos/_DemosFeatures/_machineLearning/linear-regression/linear-regression.component';
+import { LLMApiTestingComponent      } from './_modules/about/LLMApiTesting/LLMApiTesting.component';
+import { CurriculumAngularComponent  } from './_modules/_Curriculum/curriculumAngular.component'
 
 
 export interface _Route extends Route
