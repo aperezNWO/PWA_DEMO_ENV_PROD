@@ -38,9 +38,9 @@
     {
 		    "id"               : 3,
         "done"             : true,
-        "name"             : "CHAT DEMO",
-        "description"      : "CHAT DEMO",
-        "field_1"          : "NodeJs, codesandbox, Chat, Socket.io",
+        "name"             : "TICTACTOE/CHAT DEMO",
+        "description"      : "TICTACTOE/CHAT DEMO",
+        "field_1"          : "NodeJs, codesandbox, Chat, Socket.io, TicTacToe",
         "field_2"          : "./#/GamesTicTacToeAI?langName=JS",
         "field_3"          : "https://github.com/aperezNWO/cs_nodejs_ocr_/blob/main/index.js",
         "field_4"          : "{{baseUrlNodeJsOcr}}api/socket/diagnostics",
@@ -82,5 +82,5 @@
       "field_6"          : "https://en.wikipedia.org/wiki/Fractal",
       "field_4"          : "{{baseUrlNodeJsOcr}}api/fractal/leaf",
       "field_10"         : "fa1735e2-b0b9-4fbb-bbb4-d4ee2bdcf6bd"
-  }
+    }
 ]
