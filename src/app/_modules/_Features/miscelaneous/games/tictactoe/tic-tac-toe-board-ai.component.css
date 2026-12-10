@@ -19,8 +19,9 @@ h2 {
 
 .controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
   justify-content: center;
   margin-bottom: 1.5rem;
   width: 100%;
@@ -31,6 +32,59 @@ h2 {
   align-items: center;
   gap: 0.5rem;
   font-size: 14px;
+}
+
+/* Straight-line alignment between labels and dropdowns */
+.selector-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 440px;
+}
+
+.aligned-dropdown-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.55rem;
+  width: 100%;
+}
+
+.selector-label {
+  justify-content: flex-start;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.selector-control {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 14px;
+  border-radius: 4px;
+}
+
+.unlock-checkbox {
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.unlock-checkbox input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+.controls select:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background-color: #eceff1;
+  color: #263238;
 }
 
 /* Board wrapper – this is what centers the grid */

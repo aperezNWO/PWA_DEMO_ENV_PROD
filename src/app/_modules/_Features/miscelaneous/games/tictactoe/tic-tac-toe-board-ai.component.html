@@ -5,40 +5,38 @@
   <hr>
   <!-- TABLERO / INICIO -->
   <div class="game-container">
-    <!-- Controls: Nested Mode & Engine Dropdowns + Unlock Checkbox + Creativity Slider -->
+    <!-- Controls: Aligned Mode & Engine Dropdowns + Unlock Checkbox + Creativity Slider -->
     <div class="controls">
-      <div class="nested-list-row">
-        <div class="nested-selects">
-          <label>
-            Mode
-            <select
-              id="ModeCategoryList"
-              name="ModeCategoryList"
-              [value]="selectedModeCategory"
-              [disabled]="!engineSelectionEnabled"
-              (change)="onModeCategoryChange($event)">
-              @for (group of modeGroups; track group.id) {
-                <option [value]="group.id">{{ group.label }}</option>
-              }
-            </select>
-          </label>
+      <div class="selector-panel">
+        <div class="aligned-dropdown-grid">
+          <label for="ModeCategoryList" class="selector-label">Mode</label>
+          <select
+            id="ModeCategoryList"
+            name="ModeCategoryList"
+            class="selector-control"
+            [value]="selectedModeCategory"
+            [disabled]="!engineSelectionEnabled"
+            (change)="onModeCategoryChange($event)">
+            @for (group of modeGroups; track group.id) {
+              <option [value]="group.id">{{ group.label }}</option>
+            }
+          </select>
 
-          <label>
-            Engine
-            <select
-              id="LanguageList"
-              name="LanguajeList"
-              [value]="aiMode"
-              [disabled]="!engineSelectionEnabled"
-              (change)="onAiModeChange($event)"
-              #_languajeList>
-              @for (engine of activeEngines; track engine.modeId) {
-                <option [value]="engine.modeId">
-                  {{ engine.label }}
-                </option>
-              }
-            </select>
-          </label>
+          <label for="LanguageList" class="selector-label">Engine</label>
+          <select
+            id="LanguageList"
+            name="LanguajeList"
+            class="selector-control"
+            [value]="aiMode"
+            [disabled]="!engineSelectionEnabled"
+            (change)="onAiModeChange($event)"
+            #_languajeList>
+            @for (engine of activeEngines; track engine.modeId) {
+              <option [value]="engine.modeId">
+                {{ engine.label }}
+              </option>
+            }
+          </select>
         </div>
 
         <label class="unlock-checkbox">

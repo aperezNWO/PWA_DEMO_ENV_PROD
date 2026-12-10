@@ -28,7 +28,7 @@ export interface TicTacToeResponse {
   history: number[][];
 }
 
-export type GameModeCategory = 'AI_SELF_PLAY' | 'OFFLINE' | 'ONLINE';
+export type GameModeCategory = 'ONLINE' | 'OFFLINE' | 'AI_SELF_PLAY';
 
 export interface EngineOption {
   modeId: number;
@@ -72,12 +72,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   winner = 'In Progress';
   loading = true;
   error = '';
-  aiMode = 0;
+  aiMode = this.ONLINE_TWO_PLAYER_MODE;
   temperature = 1.5;
 
   // Disabled by default so casual/non-technical users keep the default engine
   public engineSelectionEnabled = false;
-  public selectedModeCategory: GameModeCategory = 'AI_SELF_PLAY';
+  public selectedModeCategory: GameModeCategory = 'ONLINE';
   public modeGroups: ModeGroupOption[] = [];
   public activeEngines: EngineOption[] = [];
 
@@ -194,14 +194,40 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
   private buildNestedList(activeModeId: number): void {
     this.__languajeList = [
+      new _languageName(this.ONLINE_TWO_PLAYER_MODE,       '[ONLINE] (Socket.io -> Human vs. Human         ) ', activeModeId === this.ONLINE_TWO_PLAYER_MODE, 'JS'),
+      new _languageName(this.LOCAL_HUMAN_VS_COMPUTER_MODE, '[OFFLINE](TypeScript -> Human vs. Computer     ) ', activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE, 'TS'),
       new _languageName(0, '[A.I/SELF_PLAY](.NET Core/C++ -> Expert                    ) ', activeModeId === 0, 'CPP'),
       new _languageName(4, '[A.I/SELF_PLAY](.NET Core/C++ -> Tensorflow / Python       ) ', activeModeId === 4, 'PY'),
       new _languageName(5, '[A.I/SELF_PLAY](cpp-httplib / C++ -> Tensorflow / Python   ) ', activeModeId === 5, 'CWS'),
-      new _languageName(this.LOCAL_HUMAN_VS_COMPUTER_MODE, '[OFFLINE](TypeScript -> Human vs. Computer     ) ', activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE, 'TS'),
-      new _languageName(this.ONLINE_TWO_PLAYER_MODE,       '[ONLINE] (Socket.io -> Human vs. Human         ) ', activeModeId === this.ONLINE_TWO_PLAYER_MODE, 'JS'),
     ];
 
     this.modeGroups = [
+      {
+        id: 'ONLINE',
+        label: '[ONLINE/Human vs. Human]',
+        defaultModeId: this.ONLINE_TWO_PLAYER_MODE,
+        engines: [
+          {
+            modeId: this.ONLINE_TWO_PLAYER_MODE,
+            label: 'Socket.io',
+            shortName: 'JS',
+            selected: activeModeId === this.ONLINE_TWO_PLAYER_MODE,
+          },
+        ],
+      },
+      {
+        id: 'OFFLINE',
+        label: '[Offline/Human vs. Computer]',
+        defaultModeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+        engines: [
+          {
+            modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+            label: 'Typescript',
+            shortName: 'TS',
+            selected: activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+          },
+        ],
+      },
       {
         id: 'AI_SELF_PLAY',
         label: '[AI/SELFPLAY]',
@@ -224,32 +250,6 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
             label: '[cpp-httplib / C++] -> Tensorflow/Python.',
             shortName: 'CWS',
             selected: activeModeId === 5,
-          },
-        ],
-      },
-      {
-        id: 'OFFLINE',
-        label: '[Offline/Human vs. Computer]',
-        defaultModeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
-        engines: [
-          {
-            modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
-            label: 'Typescript',
-            shortName: 'TS',
-            selected: activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE,
-          },
-        ],
-      },
-      {
-        id: 'ONLINE',
-        label: '[ONLINE/Human vs. Human]',
-        defaultModeId: this.ONLINE_TWO_PLAYER_MODE,
-        engines: [
-          {
-            modeId: this.ONLINE_TWO_PLAYER_MODE,
-            label: 'Socket.io',
-            shortName: 'JS',
-            selected: activeModeId === this.ONLINE_TWO_PLAYER_MODE,
           },
         ],
       },
@@ -304,17 +304,17 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   queryParams(): void {
     this.route.queryParams.subscribe({
       next: (params) => {
-        let initialMode = 0;
+        let initialMode = this.ONLINE_TWO_PLAYER_MODE;
         const langName = params['langName'] ? params['langName'] : '';
 
         if (langName !== '') {
           const normalized = langName.trim().toUpperCase();
           const mapping = [
+            { modeId: this.ONLINE_TWO_PLAYER_MODE, shortName: 'JS' },
+            { modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE, shortName: 'TS' },
             { modeId: 0, shortName: 'CPP' },
             { modeId: 4, shortName: 'PY' },
             { modeId: 5, shortName: 'CWS' },
-            { modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE, shortName: 'TS' },
-            { modeId: this.ONLINE_TWO_PLAYER_MODE, shortName: 'JS' },
           ];
           const found = mapping.find(entry => entry.shortName.toUpperCase() === normalized);
           if (found) {
