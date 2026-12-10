@@ -5,23 +5,51 @@
   <hr>
   <!-- TABLERO / INICIO -->
   <div class="game-container">
-    <!-- Controls: Mode Dropdown & Creativity Slider -->
+    <!-- Controls: Nested Mode & Engine Dropdowns + Unlock Checkbox + Creativity Slider -->
     <div class="controls">
-      <label>
-        Mode
-        <select id="LanguageList"
-          name="LanguajeList"
-          (change)="onAiModeChange($event)"
-          #_languajeList>
-          @for (_languageName of __languajeList; track _languageName._index) {
-            <option
-              [value]="_languageName._index"
-              [selected]="_languageName._selected">{{_languageName._value}}
-            </option>
-          }
-        </select>
-      </label>
-      <br>
+      <div class="nested-list-row">
+        <div class="nested-selects">
+          <label>
+            Mode
+            <select
+              id="ModeCategoryList"
+              name="ModeCategoryList"
+              [value]="selectedModeCategory"
+              [disabled]="!engineSelectionEnabled"
+              (change)="onModeCategoryChange($event)">
+              @for (group of modeGroups; track group.id) {
+                <option [value]="group.id">{{ group.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Engine
+            <select
+              id="LanguageList"
+              name="LanguajeList"
+              [value]="aiMode"
+              [disabled]="!engineSelectionEnabled"
+              (change)="onAiModeChange($event)"
+              #_languajeList>
+              @for (engine of activeEngines; track engine.modeId) {
+                <option [value]="engine.modeId">
+                  {{ engine.label }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <label class="unlock-checkbox">
+          <input
+            type="checkbox"
+            [checked]="engineSelectionEnabled"
+            (change)="onToggleEngineSelection($event)">
+          Change engine
+        </label>
+      </div>
+
       @if (aiMode === 1) {
         <label>
           Creativity:

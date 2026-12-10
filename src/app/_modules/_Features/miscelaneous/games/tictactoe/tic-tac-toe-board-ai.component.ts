@@ -1,15 +1,23 @@
 import { Component, HostListener, OnInit, OnDestroy, inject } from '@angular/core'; // v21 work: inject() for the lobby service
-import { ActivatedRoute } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { ActivatedRoute         } from '@angular/router';
+import { Subscription           } from 'rxjs';
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
-import { _languageName } from 'src/app/_models/entity.model';
-import { BackendService } from 'src/app/_services/BackendService/backend.service';
-import { ConfigService } from 'src/app/_services/__Utils/ConfigService/config.service';
-import { SpeechService } from 'src/app/_services/__Utils/SpeechService/speech.service';
-import { TicTacToeEngine } from 'src/app/_engines/tictactoe.engine';
-import { TttLobbyService, TttSymbol } from 'src/app/_services/__Games/TttLobbyService/ttt-lobby.service';
-import { _environment } from 'src/environments/environment';
-import { PAGE_GAMES_TIC_TAC_TOE_AI, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/_models/common';
+import { _languageName          } from 'src/app/_models/entity.model';
+import { BackendService         } from 'src/app/_services/BackendService/backend.service';
+import { ConfigService          } from 'src/app/_services/__Utils/ConfigService/config.service';
+import { SpeechService          } from 'src/app/_services/__Utils/SpeechService/speech.service';
+import { TicTacToeEngine        } from 'src/app/_engines/tictactoe.engine';
+import {
+           TttLobbyService
+         , TttSymbol            } from 'src/app/_services/__Games/TttLobbyService/ttt-lobby.service';
+import { _environment           } from 'src/environments/environment';
+import { CommonModule           } from '@angular/common';
+import { ReactiveFormsModule    } from '@angular/forms';
+import { SharedModule           } from '../../../../shared/shared.module';
+import {
+          PAGE_GAMES_TIC_TAC_TOE_AI
+        , PAGE_TITLE_LOG
+       , PAGE_TITLE_NO_SOUND   } from 'src/app/_models/common';
 
 export interface TicTacToeResponse {
   finalBoard: number[];
@@ -20,19 +28,40 @@ export interface TicTacToeResponse {
   history: number[][];
 }
 
+export type GameModeCategory = 'AI_SELF_PLAY' | 'OFFLINE' | 'ONLINE';
+
+export interface EngineOption {
+  modeId: number;
+  label: string;
+  shortName: string;
+  selected: boolean;
+}
+
+export interface ModeGroupOption {
+  id: GameModeCategory;
+  label: string;
+  defaultModeId: number;
+  engines: EngineOption[];
+}
+
 type CellSymbol = 'X' | 'O' | null;
 
 @Component({
   selector: 'app-tic-tac-toe-board-ai',
   templateUrl: './tic-tac-toe-board-ai.component.html',
   styleUrl: './tic-tac-toe-board-ai.component.css',
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
   providers: [
     {
       provide: PAGE_TITLE_LOG,
       useValue: PAGE_GAMES_TIC_TAC_TOE_AI
     },
   ],
-  standalone: false
+  standalone: true
 })
 export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
   public readonly LOCAL_HUMAN_VS_COMPUTER_MODE = 6;
@@ -43,8 +72,14 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   winner = 'In Progress';
   loading = true;
   error = '';
-  aiMode = 3;
+  aiMode = 0;
   temperature = 1.5;
+
+  // Disabled by default so casual/non-technical users keep the default engine
+  public engineSelectionEnabled = false;
+  public selectedModeCategory: GameModeCategory = 'AI_SELF_PLAY';
+  public modeGroups: ModeGroupOption[] = [];
+  public activeEngines: EngineOption[] = [];
 
   // v21 work: the whole online session (nickname, game pool, seats, rematch) lives in a
   // root service exposed as signals. The template reads them directly: lobby.phase(), lobby.lobbyGames()...
@@ -57,7 +92,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   private lobbySubs = new Subscription();
   private animationInterval: any;
 
-  public __languajeList: any;
+  public __languajeList: _languageName[] = [];
   public __generateSourceList: any;
 
   constructor(
@@ -157,34 +192,137 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     return `⏳ Waiting for ${this.lobby.opponentNick() || 'opponent'} (${this.ticTacToeEngine.onlineCurrentTurn})…`;
   }
 
+  private buildNestedList(activeModeId: number): void {
+    this.__languajeList = [
+      new _languageName(0, '[A.I/SELF_PLAY](.NET Core/C++ -> Expert                    ) ', activeModeId === 0, 'CPP'),
+      new _languageName(4, '[A.I/SELF_PLAY](.NET Core/C++ -> Tensorflow / Python       ) ', activeModeId === 4, 'PY'),
+      new _languageName(5, '[A.I/SELF_PLAY](cpp-httplib / C++ -> Tensorflow / Python   ) ', activeModeId === 5, 'CWS'),
+      new _languageName(this.LOCAL_HUMAN_VS_COMPUTER_MODE, '[OFFLINE](TypeScript -> Human vs. Computer     ) ', activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE, 'TS'),
+      new _languageName(this.ONLINE_TWO_PLAYER_MODE,       '[ONLINE] (Socket.io -> Human vs. Human         ) ', activeModeId === this.ONLINE_TWO_PLAYER_MODE, 'JS'),
+    ];
+
+    this.modeGroups = [
+      {
+        id: 'AI_SELF_PLAY',
+        label: '[AI/SELFPLAY]',
+        defaultModeId: 0,
+        engines: [
+          {
+            modeId: 0,
+            label: '[.NET Core/C++] -> Expert/Neural Network.',
+            shortName: 'CPP',
+            selected: activeModeId === 0,
+          },
+          {
+            modeId: 4,
+            label: '[.NET Core/C++] -> Tensorflow/Python.',
+            shortName: 'PY',
+            selected: activeModeId === 4,
+          },
+          {
+            modeId: 5,
+            label: '[cpp-httplib / C++] -> Tensorflow/Python.',
+            shortName: 'CWS',
+            selected: activeModeId === 5,
+          },
+        ],
+      },
+      {
+        id: 'OFFLINE',
+        label: '[Offline/Human vs. Computer]',
+        defaultModeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+        engines: [
+          {
+            modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+            label: 'Typescript',
+            shortName: 'TS',
+            selected: activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+          },
+        ],
+      },
+      {
+        id: 'ONLINE',
+        label: '[ONLINE/Human vs. Human]',
+        defaultModeId: this.ONLINE_TWO_PLAYER_MODE,
+        engines: [
+          {
+            modeId: this.ONLINE_TWO_PLAYER_MODE,
+            label: 'Socket.io',
+            shortName: 'JS',
+            selected: activeModeId === this.ONLINE_TWO_PLAYER_MODE,
+          },
+        ],
+      },
+    ];
+
+    this.applySelection(activeModeId);
+  }
+
+  private applySelection(modeId: number): void {
+    const matchedGroup =
+      this.modeGroups.find(group => group.engines.some(eng => eng.modeId === modeId)) ??
+      this.modeGroups[0];
+
+    this.selectedModeCategory = matchedGroup.id;
+    this.activeEngines = matchedGroup.engines.map(eng => ({
+      ...eng,
+      selected: eng.modeId === modeId,
+    }));
+    this.aiMode = modeId;
+
+    for (const item of this.__languajeList) {
+      item._selected = item._index === modeId;
+    }
+  }
+
+  public onToggleEngineSelection(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+    this.engineSelectionEnabled = event.target.checked;
+  }
+
+  public onModeCategoryChange(event: Event): void {
+    if (!this.engineSelectionEnabled || !(event.target instanceof HTMLSelectElement)) {
+      return;
+    }
+
+    const category = event.target.value as GameModeCategory;
+    const group = this.modeGroups.find(g => g.id === category);
+    if (!group) {
+      return;
+    }
+
+    // First engine in the selected mode group is selected by default
+    const firstEngine = group.engines[0];
+    if (firstEngine) {
+      this.applySelection(firstEngine.modeId);
+      this.loadGame();
+    }
+  }
+
   queryParams(): void {
     this.route.queryParams.subscribe({
       next: (params) => {
-        this.__languajeList = new Array();
-        this.__languajeList.push(new _languageName(0, '[A.I/SELF_PLAY](.NET Core/C++ -> Expert                    ) ', true,  "CPP"));
-        //this.__languajeList.push(new _languageName(1, '[A.I](.NET Core/C++ -> Creative                  ) ', false, "CPP"));
-        this.__languajeList.push(new _languageName(4, '[A.I/SELF_PLAY](.NET Core/C++ -> Tensorflow / Python       ) ', false, "PY"));
-        this.__languajeList.push(new _languageName(5, '[A.I/SELF_PLAY](cpp-httplib / C++ -> Tensorflow / Python   ) ', false, "CWS"));
-        this.__languajeList.push(new _languageName(this.LOCAL_HUMAN_VS_COMPUTER_MODE, '[OFFLINE](TypeScript -> Human vs. Computer     ) ', false, "TS"));
-        this.__languajeList.push(new _languageName(this.ONLINE_TWO_PLAYER_MODE,       '[ONLINE] (Socket.io -> Human vs. Human         ) ', false, "JS"));
-        //this.__languajeList.push(new _languageName(2, '[SELF_PLAY](.NET Core/C++ -> Min Max                   ) ', false, "CPP"));
-        //this.__languajeList.push(new _languageName(3, '[SELF_PLAY](.NET Core/C++ -> Random Player             ) ', false, "CPP"));
-
-        const langName = params['langName'] ? params['langName'] : "";
+        let initialMode = 0;
+        const langName = params['langName'] ? params['langName'] : '';
 
         if (langName !== '') {
           const normalized = langName.trim().toUpperCase();
-          for (let index = 0; index < this.__languajeList.length; index++) {
-            if (this.__languajeList[index]._shortName.toUpperCase() === normalized) {
-              this.__languajeList[index]._selected = true;
-              this.aiMode = this.__languajeList[index]._index;
-              break;
-            }
+          const mapping = [
+            { modeId: 0, shortName: 'CPP' },
+            { modeId: 4, shortName: 'PY' },
+            { modeId: 5, shortName: 'CWS' },
+            { modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE, shortName: 'TS' },
+            { modeId: this.ONLINE_TWO_PLAYER_MODE, shortName: 'JS' },
+          ];
+          const found = mapping.find(entry => entry.shortName.toUpperCase() === normalized);
+          if (found) {
+            initialMode = found.modeId;
           }
-        } else {
-          this.aiMode = 0;
         }
 
+        this.buildNestedList(initialMode);
         this.loadGame();
       },
       complete: () => {},
@@ -527,11 +665,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   onAiModeChange(event: Event): void {
-    const target = event.target;
-    if (target instanceof HTMLSelectElement) {
-      this.aiMode = Number(target.value);
-      this.loadGame();
+    if (!this.engineSelectionEnabled || !(event.target instanceof HTMLSelectElement)) {
+      return;
     }
+
+    this.applySelection(Number(event.target.value));
+    this.loadGame();
   }
 
   onTempChange(event: Event): void {
