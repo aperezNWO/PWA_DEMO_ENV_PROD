@@ -1,5 +1,5 @@
-import { 
-  Component, 
+import {
+  Component,
   OnInit,
   AfterViewInit,
   OnDestroy,
@@ -11,15 +11,18 @@ import {
   effect,         // v21 work: effect() for reactive side effects
   afterNextRender // v21 work: afterNextRender() replaces ngAfterViewInit + setTimeout()
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { BackendService } from 'src/app/_services/BackendService/backend.service';
-import { SpeechService } from 'src/app/_services/__Utils/SpeechService/speech.service';
+import { ActivatedRoute         } from '@angular/router';
+import { BackendService         } from 'src/app/_services/BackendService/backend.service';
+import { SpeechService          } from 'src/app/_services/__Utils/SpeechService/speech.service';
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
-import { ConfigService } from 'src/app/_services/__Utils/ConfigService/config.service';
+import { ConfigService          } from 'src/app/_services/__Utils/ConfigService/config.service';
+import { OrbitControls          } from 'three/examples/jsm/controls/OrbitControls.js';
+import { Tween, Easing, Group   } from '@tweenjs/tween.js';
+import { CommonModule           } from '@angular/common';
+import { ReactiveFormsModule    } from '@angular/forms';
+import { SharedModule           } from '../../../shared/shared.module';
 import { PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND, PAGE_GAMES_HANOI_3D } from 'src/app/_models/common';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import * as THREE from 'three';
-import { Tween, Easing, Group } from '@tweenjs/tween.js';
 
 // ============================================================
 // INTERFACES
@@ -69,8 +72,12 @@ const DEFAULT_CONFIG: HanoiSceneConfig = {
   templateUrl: './game-hanoi3d.component.html',
   styleUrl: './game-hanoi3d.component.css',
   providers: [{ provide: PAGE_TITLE_LOG, useValue: PAGE_GAMES_HANOI_3D }],
-  standalone: false // v21 work: standalone: false kept since this belongs to an NgModule
-})
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
+  standalone : true,})
 export class GameHanoi3dComponent extends BaseReferenceComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // v21 work: viewChild() signal-based DOM query

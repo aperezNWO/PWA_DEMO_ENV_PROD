@@ -12,11 +12,9 @@ import { ChartComponent                  } from './_modules/_Demos/_DemosFeature
 import { FilesGenerationCSVComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-csv/files-generation-csv.component';
 import { FilesGenerationPDFComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-pdf/files-generation-pdf.component';
 import { FilesGenerationXLSComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-xls/files-generation-xls.component';
-import { GameHanoi3dComponent        } from './_modules/_Demos/_DemosFeatures/games/game-hanoi3d/game-hanoi3d.component';
-import { SudokuComponent             } from './_modules/_Demos/_DemosFeatures/games/game-sudoku/game-sudoku.component';
-import { GameTetrisComponent         } from './_modules/_Demos/_DemosFeatures/games/game-tetris/game-tetris.component';
+import { GameHanoi3dComponent        } from './_modules/_Features/games/hanoi/game-hanoi3d.component';
+import { SudokuComponent             } from './_modules/_Features/games/sudoku/game-sudoku.component';
 import { GameTetrisAIComponent       } from './_modules/_Demos/_DemosFeatures/games/game-tetris-ai/game-tetris-ai.component';
-import { TicTacToeBoardAiComponent   } from './_modules/_Features/miscelaneous/games/tictactoe/tic-tac-toe-board-ai.component';
 import { VisionHUBComponent          } from './_modules/_Demos/_DemosFeatures/miscelaneous/VisionHUB/vision-HUB.component';
 import { ContactformComponent        } from './_modules/about/contactform/contactform.component';
 import { IndexComponent              } from './_modules/about/index/index.component';
@@ -24,12 +22,14 @@ import { FractalDemoComponent        } from './_modules/_Demos/_DemosFeatures/mi
 import { PageUrlListComponent        } from './_components/page-url-list/page-url-list.component';
 import { GridParamComponent          } from './_components/grid-param/grid-param.component';
 import { LandingComponent            } from './_components/landing/landing.component';
-import { RubikCubeComponent          } from './_modules/_Demos/_DemosFeatures/games/rubik-cube/rubik-cube.component';
+import { RubikCubeComponent          } from './_modules/_Features/games/rubik-cube/rubik-cube.component';
 import { inkLingComponent            } from './_modules/__Testing/LLM/InkLing/inkLing.component';
 import { TechnicalSpecsComponent     } from './_modules/about/technicalspecs/technical-specs.component';
-import { LinearRegressionComponent   } from './_modules/_Demos/_DemosFeatures/_machineLearning/linear-regression/linear-regression.component';
+import { LinearRegressionComponent   } from './_modules/_Features/machineLearning/linearRegression/linear-regression.component';
 import { LLMApiTestingComponent      } from './_modules/about/LLMApiTesting/LLMApiTesting.component';
 import { CurriculumAngularComponent  } from './_modules/_Curriculum/curriculumAngular.component'
+import { GameTetrisComponent         } from './_modules/_Features/games/tetris/game-tetris.component';
+import { TicTacToeBoardAiComponent   } from './_modules/_Features/games/tictactoe/tic-tac-toe-board-ai.component';
 
 
 export interface _Route extends Route

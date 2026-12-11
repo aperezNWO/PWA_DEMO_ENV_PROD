@@ -20,11 +20,11 @@ import {
 import { _environment           } from 'src/environments/environment';
 import { CommonModule           } from '@angular/common';
 import { ReactiveFormsModule    } from '@angular/forms';
-import { SharedModule           } from '../../../../shared/shared.module';
 import {
           PAGE_GAMES_TIC_TAC_TOE_AI
         , PAGE_TITLE_LOG
        , PAGE_TITLE_NO_SOUND   } from 'src/app/_models/common';
+import { SharedModule } from '../../../shared/shared.module';
 
 export interface TicTacToeResponse {
   finalBoard: number[];

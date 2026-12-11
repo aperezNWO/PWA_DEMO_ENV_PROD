@@ -1,11 +1,11 @@
 // ANGULAR CORE
 import { HttpClient              } from '@angular/common/http';
 import { ActivatedRoute          } from '@angular/router';
-import {  Component              
+import {  Component
         , HostListener
         , OnInit
         , OnDestroy
-        , signal                 
+        , signal
         , computed
         , effect
         , ChangeDetectorRef      } from '@angular/core';
@@ -26,6 +26,11 @@ import { interval, Subscription  } from 'rxjs';
 // COMPONENTS
 import { BaseReferenceComponent  } from 'src/app/_components/base-reference/base-reference.component';
 
+// MODULES
+import { CommonModule            } from '@angular/common';
+import { ReactiveFormsModule     } from '@angular/forms';
+import { SharedModule            } from '../../../shared/shared.module';
+
 // Define interfaces
 interface Position {
   x: number;
@@ -44,28 +49,33 @@ type ControlMode = 'MANUAL' | 'VOICE';
   selector: 'app-game-tetris',
   templateUrl: './game-tetris.component.html',
   styleUrl: './game-tetris.component.css',
-  standalone : false, 
-  providers:   [{ provide: PAGE_TITLE_LOG, useValue: PAGE_GAMES_TETRIS }],
+  providers: [{ provide: PAGE_TITLE_LOG, useValue: PAGE_GAMES_TETRIS }],
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
+  standalone : true,
 })
 export class GameTetrisComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
   // Constants
   private readonly BOARD_WIDTH = 10;
   private readonly BOARD_HEIGHT = 20;
   private readonly TICK_INTERVAL = 500;
-  
+
   // --- Signals ---
-  private board = signal<string[][]>([]);
-  private currentPiece = signal<Position[]>([]);
-  private currentColor = signal<string>('');
-  private lockedScore = signal<number>(0);
+  private board           = signal<string[][]>([]);
+  private currentPiece    = signal<Position[]>([]);
+  private currentColor    = signal<string>('');
+  private lockedScore     = signal<number>(0);
   private lockedIsPlaying = signal<boolean>(false);
-  private lockedGameOver = signal<boolean>(false);
-  private lockedIsMobile = signal<boolean>(false);
-  
+  private lockedGameOver  = signal<boolean>(false);
+  private lockedIsMobile  = signal<boolean>(false);
+
   // Input strategies and match status management primitives
-  readonly controlMode = signal<ControlMode>('MANUAL'); 
-  readonly hasStarted = signal<boolean>(false); 
-  
+  readonly controlMode = signal<ControlMode>('MANUAL');
+  readonly hasStarted  = signal<boolean>(false);
+
   // --- State Indicators ---
   private isListening = false; // Guard flag to prevent duplicate WebSpeech recognition instances
   private gameLoop$?: Subscription;
@@ -81,7 +91,7 @@ export class GameTetrisComponent extends BaseReferenceComponent implements OnIni
     });
     return boardCopy;
   });
-  
+
   readonly score     = computed(() => this.lockedScore());
   readonly isPlaying = computed(() => this.lockedIsPlaying());
   readonly gameOver  = computed(() => this.lockedGameOver());
@@ -97,20 +107,20 @@ export class GameTetrisComponent extends BaseReferenceComponent implements OnIni
     L: { shape: [[0, 0, 1], [1, 1, 1]], color: '#f0a000' }
   };
 
-  constructor(    private http: HttpClient, 
+  constructor(    private http: HttpClient,
                   private cd: ChangeDetectorRef,
                   public  override configService    : ConfigService,
                   public  override route            : ActivatedRoute,
                   public  override speechService    : SpeechService,
                   public  override backendService   : BackendService,
-                  public  tetrisService: TetrisService) 
-  { 
+                  public  tetrisService: TetrisService)
+  {
     super(configService, backendService, route, speechService, PAGE_TITLE_NO_SOUND);
-    
+
     effect(() => {
       if (this.gameOver()) {
         console.log('Game Over! Final score:', this.score());
-        this.stopVoiceRecognition(); 
+        this.stopVoiceRecognition();
       }
     });
 
@@ -148,7 +158,7 @@ export class GameTetrisComponent extends BaseReferenceComponent implements OnIni
 
         //
         console.log('command : ' + command);
-        
+
         //
         if (command.includes('left') || command.includes('izquierda')) {
           this.moveLeft();
@@ -163,11 +173,11 @@ export class GameTetrisComponent extends BaseReferenceComponent implements OnIni
         }
       }
     });
-  }  
- 
+  }
+
   ngOnInit() {
     this.lockedIsMobile.set(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
-    this.initBoard(); 
+    this.initBoard();
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -230,15 +240,15 @@ export class GameTetrisComponent extends BaseReferenceComponent implements OnIni
 
   startGame() {
     if (this.gameLoop$) this.gameLoop$.unsubscribe();
-    
+
     this.initBoard();
     this.lockedScore.set(0);
     this.lockedGameOver.set(false);
     this.lockedIsPlaying.set(true);
-    this.hasStarted.set(true); 
+    this.hasStarted.set(true);
     this.currentPiece.set([]);
     this.currentColor.set('');
-    
+
     this.spawnPiece();
 
     this.gameLoop$ = interval(this.TICK_INTERVAL).subscribe(() => {
@@ -261,14 +271,14 @@ export class GameTetrisComponent extends BaseReferenceComponent implements OnIni
     const pieces = Object.keys(this.TETROMINOS) as TetrominoType[];
     const randomPiece = pieces[Math.floor(Math.random() * pieces.length)];
     const piece = this.TETROMINOS[randomPiece];
-    
-    const newPiece = piece.shape.flatMap((row, y) => 
+
+    const newPiece = piece.shape.flatMap((row, y) =>
       row.map((cell, x) => cell ? { x: x + Math.floor(this.BOARD_WIDTH/2) - 1, y } : null)
     ).filter((pos): pos is Position => pos !== null);
-    
+
     this.currentPiece.set(newPiece);
     this.currentColor.set(piece.color);
-    
+
     if (this.checkCollision()) {
       this.lockedGameOver.set(true);
       this.lockedIsPlaying.set(false);
@@ -310,22 +320,22 @@ export class GameTetrisComponent extends BaseReferenceComponent implements OnIni
   rotate() {
     const currentPieces = this.currentPiece();
     if (!currentPieces.length) return;
-    
+
     const center = currentPieces[1] || currentPieces[0];
     const newPositions = currentPieces.map(pos => ({
       x: center.x - (pos.y - center.y),
       y: center.y + (pos.x - center.x)
     }));
-    
+
     if (this.isValidMove(newPositions)) this.currentPiece.set(newPositions);
   }
 
   private isValidMove(positions: Position[]): boolean {
     const currentBoard = this.board();
-    return positions.every(pos => 
-      pos.x >= 0 && 
+    return positions.every(pos =>
+      pos.x >= 0 &&
       pos.x < this.BOARD_WIDTH &&
-      pos.y >= 0 && 
+      pos.y >= 0 &&
       pos.y < this.BOARD_HEIGHT &&
       !currentBoard[pos.y]?.[pos.x]
     );

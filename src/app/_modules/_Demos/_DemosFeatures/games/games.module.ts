@@ -1,33 +1,33 @@
 import { ErrorHandler, NgModule    } from '@angular/core';
 import { CommonModule              } from '@angular/common';
-import { SharedModule              } from 'src/app/_modules/shared/shared.module';
-import { SudokuComponent           } from './game-sudoku/game-sudoku.component';
-import { GameHanoi3dComponent      } from './game-hanoi3d/game-hanoi3d.component';
+//import { SudokuComponent           } from './game-sudoku/game-sudoku.component';
+//import { GameHanoi3dComponent      } from './game-hanoi3d/game-hanoi3d.component';
 import { GameTetrisAIComponent     } from './game-tetris-ai/game-tetris-ai.component';
-import { GameTetrisComponent       } from './game-tetris/game-tetris.component';
+//import { GameTetrisComponent       } from './game-tetris/game-tetris.component';
 //import { TicTacToeBoardAiComponent } from './tic-tac-toe-board-ai/tic-tac-toe-board-ai.component';
-import { RubikCubeComponent        } from './rubik-cube/rubik-cube.component';
+//import { RubikCubeComponent        } from '../../../_Features/games/rubik-cube/rubik-cube.component';
 import { CustomErrorHandler        } from 'src/app/app.module';
+import { SharedModule } from '../../../shared/shared.module';
 @NgModule({
   declarations: [
-    SudokuComponent,
+    //SudokuComponent,
     //TicTacToeBoardAiComponent,
-    GameHanoi3dComponent,
-    GameTetrisComponent,
+    //GameHanoi3dComponent,
+    //GameTetrisComponent,
     GameTetrisAIComponent,
-    RubikCubeComponent,
+    //RubikCubeComponent,
   ],
   imports: [
     CommonModule,
     SharedModule,
   ],
   exports : [
-    SudokuComponent,
+    //SudokuComponent,
     //TicTacToeBoardAiComponent,
-    GameHanoi3dComponent,
-    GameTetrisComponent,
+    //GameHanoi3dComponent,
+    //GameTetrisComponent,
     GameTetrisAIComponent,
-    RubikCubeComponent,
+    //RubikCubeComponent,
   ],
   providers : [
             // Referenciamos la clase que definimos arriba

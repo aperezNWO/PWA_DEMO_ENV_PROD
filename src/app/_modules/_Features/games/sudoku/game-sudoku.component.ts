@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, effect } from '@angular/core';
 import { ViewChild, AfterViewInit          } from '@angular/core';
-import { FormBuilder, NgForm,              } from '@angular/forms';
+import { FormBuilder, NgForm, ReactiveFormsModule,              } from '@angular/forms';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { ActivatedRoute                    } from '@angular/router';
 import { Observable                        } from 'rxjs';
@@ -12,8 +12,8 @@ import { SpeechService                     } from 'src/app/_services/__Utils/Spe
 import { ConfigService                     } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { SudokuService                     } from 'src/app/_services/__Games/SudokuService/sudoku.service';
 import { PAGE_GAMES_SUDOKU, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/_models/common';
-
-
+import { CommonModule } from '@angular/common';
+import { SharedModule } from 'src/app/_modules/shared/shared.module';
 
 //
 @Component({
@@ -25,9 +25,14 @@ import { PAGE_GAMES_SUDOKU, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/
             provide: PAGE_TITLE_LOG,
             useValue: PAGE_GAMES_SUDOKU
         },
-    ],
-    standalone: false
-})
+  ],
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
+  standalone : true,
+ })
 //
 export class SudokuComponent extends BaseReferenceComponent implements OnInit, AfterViewInit {
   //

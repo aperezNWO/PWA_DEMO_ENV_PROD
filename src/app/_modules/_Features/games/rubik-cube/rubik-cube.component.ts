@@ -1,7 +1,10 @@
+import { CommonModule } from '@angular/common';
 import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
 import { PAGE_GAMES_RUBIK_CUBE, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND                      } from 'src/app/_models/common';
+import { SharedModule } from 'src/app/_modules/shared/shared.module';
 import { ConfigService } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { SpeechService } from 'src/app/_services/__Utils/SpeechService/speech.service';
 import { BackendService } from 'src/app/_services/BackendService/backend.service';
@@ -23,7 +26,12 @@ interface CubeMove {
               useValue: PAGE_GAMES_RUBIK_CUBE
           },
   ],
-  standalone: false
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
+  standalone : true,
 })
 export class RubikCubeComponent extends BaseReferenceComponent implements AfterViewInit, OnDestroy  {
   //
@@ -31,8 +39,8 @@ export class RubikCubeComponent extends BaseReferenceComponent implements AfterV
                   public  override configService    : ConfigService,
                   public  override route            : ActivatedRoute,
                   public  override speechService    : SpeechService,
-                  public  override backendService   : BackendService) 
-  { 
+                  public  override backendService   : BackendService)
+  {
       //
       super(configService,
             backendService,
@@ -41,14 +49,14 @@ export class RubikCubeComponent extends BaseReferenceComponent implements AfterV
             PAGE_TITLE_NO_SOUND,
       )
   }
-  
+
   @ViewChild('rendererContainer') rendererContainer!: ElementRef;
 
   private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
   private cubes: THREE.Mesh[] = [];
-  
+
   public isDragging        = false;
   public isAnimating       = false;
   public isClockwise       = true;
@@ -72,7 +80,7 @@ export class RubikCubeComponent extends BaseReferenceComponent implements AfterV
     const container = this.rendererContainer.nativeElement;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x0a0a0a);
-    
+
     this.camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
     // Move camera closer: Changed from (4, 4, 7) to (3, 3, 5)
     this.camera.position.set(3, 3, 5);
@@ -82,7 +90,7 @@ export class RubikCubeComponent extends BaseReferenceComponent implements AfterV
     this.renderer.setSize(container.clientWidth, container.clientHeight);
     this.renderer.setPixelRatio(window.devicePixelRatio);
     container.appendChild(this.renderer.domElement);
-    
+
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.8));
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
     dirLight.position.set(5, 5, 5);
@@ -122,9 +130,9 @@ export class RubikCubeComponent extends BaseReferenceComponent implements AfterV
       this.scene.add(group);
       const cubesInFace = this.cubes.filter(cube => Math.abs(cube.position[axis] - layer) < 0.1);
       cubesInFace.forEach(cube => group.attach(cube));
-      
+
       const targetRotation = clockwise ? -Math.PI / 2 : Math.PI / 2;
-      const duration = 200; 
+      const duration = 200;
       const startTime = performance.now();
 
       const animateMove = (now: number) => {
@@ -165,7 +173,7 @@ export class RubikCubeComponent extends BaseReferenceComponent implements AfterV
 
   public resetView(): void { this.scene.rotation.set(0, 0, 0); }
   public resetCube(): void { this.moveHistory = []; this.disposeCube(); this.createRubiksCube(); }
-  
+
   private disposeCube(): void {
     this.cubes.forEach(cube => {
       this.scene.remove(cube);
@@ -182,9 +190,9 @@ export class RubikCubeComponent extends BaseReferenceComponent implements AfterV
 
   private setupEventListeners(): void {
     const canvas = this.renderer.domElement;
-    canvas.addEventListener('pointerdown', (e) => { 
-      this.isDragging = true; 
-      this.previousPosition = { x: e.clientX, y: e.clientY }; 
+    canvas.addEventListener('pointerdown', (e) => {
+      this.isDragging = true;
+      this.previousPosition = { x: e.clientX, y: e.clientY };
     });
     canvas.addEventListener('pointermove', (e) => {
       if (!this.isDragging) return;
