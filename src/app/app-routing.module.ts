@@ -14,7 +14,7 @@ import { FilesGenerationPDFComponent } from './_modules/_Demos/_DemosFeatures/fi
 import { FilesGenerationXLSComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-xls/files-generation-xls.component';
 import { GameHanoi3dComponent        } from './_modules/_Features/games/hanoi/game-hanoi3d.component';
 import { SudokuComponent             } from './_modules/_Features/games/sudoku/game-sudoku.component';
-import { GameTetrisAIComponent       } from './_modules/_Demos/_DemosFeatures/games/game-tetris-ai/game-tetris-ai.component';
+import { GameTetrisAIComponent       } from './_modules/_Features/games/game-tetris-ai/game-tetris-ai.component';
 import { VisionHUBComponent          } from './_modules/_Features/miscelaneous/VisionHUB/vision-HUB.component';
 import { ContactformComponent        } from './_modules/about/contactform/contactform.component';
 import { IndexComponent              } from './_modules/about/index/index.component';

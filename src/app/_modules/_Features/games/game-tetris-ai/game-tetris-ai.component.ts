@@ -16,13 +16,16 @@ import { BackendService         } from 'src/app/_services/BackendService/backend
 import { SpeechService          } from 'src/app/_services/__Utils/SpeechService/speech.service';
 import { ConfigService          } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { TetrisService          } from 'src/app/_services/__Games/TetrisService/tetris.service';
-//   GLOBALS 
-import { 
-  PAGE_GAMES_TETRIS_AI, 
+//   GLOBALS
+import {
+  PAGE_GAMES_TETRIS_AI,
   PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND
 }                                 from 'src/app/_models/common';
 //   COMPONENTS
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
+import { CommonModule           } from '@angular/common';
+import { ReactiveFormsModule    } from '@angular/forms';
+import { SharedModule           } from 'src/app/_modules/shared/shared.module';
 
 
 
@@ -80,8 +83,13 @@ const DEFAULT_AI_WEIGHTS: AIWeights = { ...BALANCED_AI_WEIGHTS };
   selector:    'app-game-tetris',
   templateUrl: './game-tetris-ai.component.html',
   styleUrl:    './game-tetris-ai.component.css',
-  standalone:  false,
-  providers:   [{ provide: PAGE_TITLE_LOG, useValue: PAGE_GAMES_TETRIS_AI }],
+  standalone:  true,
+  providers: [{ provide: PAGE_TITLE_LOG, useValue: PAGE_GAMES_TETRIS_AI }],
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
 })
 export class GameTetrisAIComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
 
@@ -193,8 +201,8 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   }
 
   ngOnInit():    void {}
-  ngOnDestroy(): void { 
-    this._stopLoops(); 
+  ngOnDestroy(): void {
+    this._stopLoops();
     this._stopAnimation();
   }
 
@@ -259,7 +267,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   getRotationOrigin(): string {
     const piece = this.getPieceMatrix(this.currentPieceType);
     if (!piece.length) return 'center';
-    
+
     const centerX = (piece[0].length * 22) / 2;
     const centerY = (piece.length * 22) / 2;
     return `${centerX}px ${centerY}px`;
@@ -274,12 +282,12 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   getPieceLeftPx(): number {
     return (this.currentPieceX * 22) + 8;
   }
-  
+
   // ── Animation system ─────────────────────────────────────────────────────
 
   private _startAnimation(fromY: number, toY: number, rotationSteps: number, onComplete: () => void): void {
     this._stopAnimation();
-    
+
     this.animationStartY = fromY;
     this.animationTargetY = toY;
     this.animationStartTime = performance.now();
@@ -296,9 +304,9 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
       const duration = 150;
       const progress = Math.min(elapsed / duration, 1);
       const eased = progress * (2 - progress);
-      
+
       this.visualY = this.animationStartY + (this.animationTargetY - this.animationStartY) * eased;
-      
+
       if (this.pendingRotation > 0) {
         const rotationProgress = Math.min(progress * 1.5, 1);
         const rotationEased = rotationProgress * (2 - rotationProgress);
@@ -338,7 +346,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
   private _syncState(): void {
     const visual = this.board.map(r => [...r]);
-    
+
     this._state.set({
       boardMatrix: visual,
       score:       this.score_,
@@ -372,7 +380,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     if (this._canPlace(this.currentPiece, this.currentX, this.currentY + 1)) {
       const fromY = this.currentY;
       const toY = this.currentY + 1;
-      
+
       this._startAnimation(fromY, toY, 0, () => {
         this.currentY = toY;
         this._syncState();
@@ -444,12 +452,12 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     }
 
     const rotated = this._rotatePiece(this.currentPiece);
-    
+
     for (const dx of [0, -1, 1, -2, 2]) {
       if (this._canPlace(rotated, this.currentX + dx, this.currentY)) {
         this.currentPiece = rotated;
         this.visualPiece = rotated.map(r => [...r]);
-        
+
         this._startAnimation(this.currentY, this.currentY, 1, () => {
           this.currentX += dx;
           this.visualRotation = 0;
@@ -468,7 +476,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     while (this._canPlace(this.currentPiece, this.currentX, targetY + 1)) {
       targetY++;
     }
-    
+
     if (targetY === this.currentY) {
       this._lockPiece();
       return;
@@ -494,7 +502,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key)) {
       e.preventDefault();
     }
-    
+
     if (this.isAnimating && e.key !== 'ArrowUp') return;
 
     switch (e.key) {
@@ -642,7 +650,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     if (this.currentX === best.targetX && best.rotationsLeft === 0) {
       this._hardDrop();
     }
-    
+
     this._syncState();
   }
 
