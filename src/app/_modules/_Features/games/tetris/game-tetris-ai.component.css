@@ -340,17 +340,6 @@
   cursor: not-allowed;
 }
 
-.mobile-btn.hard-drop-btn {
-  grid-column: span 2;
-  background: var(--cyan);
-  color: #000;
-  font-weight: 800;
-}
-
-.mobile-btn.hard-drop-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
 /* ── INFO PANEL ── */
 .info {
   background:   var(--bg-2);

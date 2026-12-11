@@ -77,7 +77,6 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   readonly isGameReady = computed(() => this.isReadySignal());
 
   public isMobile = false;
-  public readonly showMobilePad = signal<boolean>(false);
 
   // Default to MANUAL + TS when no query params are present
   readonly selectedMode = signal<TetrisModeCategory>(TetrisModeCategory.MANUAL);
@@ -252,10 +251,6 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
       navigator.userAgent
     );
     this.isMobile = uaMobile || window.innerWidth <= 768;
-  }
-
-  public toggleMobilePad(): void {
-    this.showMobilePad.update((v) => !v);
   }
 
   public canManualControl(): boolean {
