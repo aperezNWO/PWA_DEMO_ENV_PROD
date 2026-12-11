@@ -6,20 +6,55 @@
 
   @if (isGameReady()) {
 
+    <!-- Mode & Nested Engine Selector -->
+    <div class="mode-engine-bar">
+      <div class="selector-group">
+        <label for="tetrisModeSelect">Mode</label>
+        <select
+          id="tetrisModeSelect"
+          [value]="selectedMode()"
+          (change)="onModeChange($event)">
+          @for (group of modeGroups; track group.id) {
+            <option [value]="group.id" [selected]="group.id === selectedMode()">
+              {{ group.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="selector-group">
+        <label for="tetrisEngineSelect">Engine</label>
+        <select
+          id="tetrisEngineSelect"
+          [value]="selectedEngine()"
+          (change)="onEngineChange($event)">
+          @for (eng of activeEngines(); track eng.code) {
+            <option [value]="eng.code" [disabled]="!eng.available" [selected]="eng.code === selectedEngine()">
+              {{ eng.label }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+
     <div class="tetris-container">
 
       <div class="board-section">
 
         <!-- Debug info -->
         <div class="debug-info" style="color: #0ff; font-size: 10px; margin-bottom: 5px;">
-          Board: {{ boardMatrix().length }} rows × {{ boardMatrix()[0]?.length || 0 }} cols
+          Board: {{ boardMatrix().length }} rows × {{ boardMatrix()[0]?.length || 0 }} cols · {{ selectedMode() }} / {{ selectedEngine() }}
         </div>
 
         <!-- BOARD AREA -->
         <div class="game-area">
-          
+
           <div class="board-wrapper">
-            
+
+            @if (lastScoreDelta() !== null) {
+              <div class="score-popup">+{{ lastScoreDelta() }}</div>
+            }
+
             <!-- Static board -->
             <div class="board">
               @if (!gameOver()) {
@@ -35,7 +70,7 @@
               }
 
               @for (row of boardMatrix(); track $index; let y = $index) {
-                <div class="board-row">
+                <div class="board-row" [class.row-clearing]="isRowClearing(y)">
                   @for (cell of row; track $index; let x = $index) {
                     <div class="cell"
                       [class.empty]="cell === 0"
@@ -45,7 +80,8 @@
                       [class.piece-4]="cell === 4"
                       [class.piece-5]="cell === 5"
                       [class.piece-6]="cell === 6"
-                      [class.piece-7]="cell === 7">
+                      [class.piece-7]="cell === 7"
+                      [class.cell-clearing]="isRowClearing(y)">
                     </div>
                   }
                 </div>
@@ -53,33 +89,35 @@
             </div>
 
             <!-- Falling piece -->
-            <div class="falling-piece"
-                 [style.top.px]="getPieceTopPx()"
-                 [style.left.px]="getPieceLeftPx()"
-                 [style.transform]="'rotate(' + currentPieceRotation + 'deg)'"
-                 [class.animating]="animating"
-                 [style.transform-origin]="getRotationOrigin()">
-              
-              @for (row of getPieceMatrix(currentPieceType); track $index; let py = $index) {
-                <div class="piece-row">
-                  @for (cell of row; track $index; let px = $index) {
-                    @if (cell) {
-                      <div class="cell piece-cell"
-                           [class.piece-1]="currentPieceType === 1"
-                           [class.piece-2]="currentPieceType === 2"
-                           [class.piece-3]="currentPieceType === 3"
-                           [class.piece-4]="currentPieceType === 4"
-                           [class.piece-5]="currentPieceType === 5"
-                           [class.piece-6]="currentPieceType === 6"
-                           [class.piece-7]="currentPieceType === 7">
-                      </div>
-                    } @else {
-                      <div class="cell piece-cell-empty"></div>
+            @if (!isResolvingRows() && currentPieceType > 0) {
+              <div class="falling-piece"
+                   [style.top.px]="getPieceTopPx()"
+                   [style.left.px]="getPieceLeftPx()"
+                   [style.transform]="'rotate(' + currentPieceRotation + 'deg)'"
+                   [class.animating]="animating"
+                   [style.transform-origin]="getRotationOrigin()">
+
+                @for (row of getPieceMatrix(currentPieceType); track $index; let py = $index) {
+                  <div class="piece-row">
+                    @for (cell of row; track $index; let px = $index) {
+                      @if (cell) {
+                        <div class="cell piece-cell"
+                             [class.piece-1]="currentPieceType === 1"
+                             [class.piece-2]="currentPieceType === 2"
+                             [class.piece-3]="currentPieceType === 3"
+                             [class.piece-4]="currentPieceType === 4"
+                             [class.piece-5]="currentPieceType === 5"
+                             [class.piece-6]="currentPieceType === 6"
+                             [class.piece-7]="currentPieceType === 7">
+                        </div>
+                      } @else {
+                        <div class="cell piece-cell-empty"></div>
+                      }
                     }
-                  }
-                </div>
-              }
-            </div>
+                  </div>
+                }
+              </div>
+            }
 
           </div>
 
@@ -87,7 +125,10 @@
 
         <!-- INFO PANEL -->
         <div class="info">
-          <div class="stat-row"><span class="stat-label">Score</span><span class="stat-value">{{ score() }}</span></div>
+          <div class="stat-row">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" [class.score-updated]="lastScoreDelta() !== null">{{ score() }}</span>
+          </div>
           <div class="stat-row"><span class="stat-label">Lines</span><span class="stat-value">{{ lines() }}</span></div>
           <div class="stat-row"><span class="stat-label">Level</span><span class="stat-value">{{ level() }}</span></div>
           <div class="stat-row"><span class="stat-label">Next</span> <span class="stat-value">{{ getPieceName(nextPiece()) }}</span></div>
@@ -95,44 +136,50 @@
           @if (gameOver()) {
             <div class="game-over">GAME OVER</div>
           }
-          
-          <div class="mode-indicator" [class]="currentMode()">
-            Mode: {{ currentMode() | titlecase }}
-          </div>
+
+          @if (isAiMode()) {
+            <div class="mode-indicator" [class]="currentMode()">
+              AI Strategy: {{ currentMode() | titlecase }}
+            </div>
+          } @else {
+            <div class="mode-indicator balanced">
+              Manual: ← → ↑ ↓ Space
+            </div>
+          }
         </div>
 
         <!-- CONTROLS -->
         <div class="controls">
           <button class="ctrl-btn" (click)="reset()">↺ Reset</button>
-          <button class="ctrl-btn"
-                  [class.active]="tetrisService.isAutoPlaying()"
-                  (click)="toggleAutoPlay()">
-            {{ tetrisService.isAutoPlaying() ? '⏹ Stop AI' : '▶ Start AI' }}
-          </button>
-          <button class="ctrl-btn" (click)="toggleAiPanel()">
-            {{ showAiPanel() ? '✕ Hide Config' : '⚙ AI Config' }}
-          </button>
+
+          @if (isAiMode()) {
+            <button class="ctrl-btn"
+                    [class.active]="tetrisService.isAutoPlaying()"
+                    (click)="toggleAutoPlay()">
+              {{ tetrisService.isAutoPlaying() ? '⏹ Stop AI' : '▶ Start AI' }}
+            </button>
+          }
         </div>
 
       </div>
 
       <!-- AI PANEL -->
-      @if (showAiPanel()) {
+      @if (isAiMode() && showAiPanel()) {
         <div class="ai-section">
           <h3 class="ai-title">⚙ AI Configuration</h3>
 
           <div class="mode-buttons">
-            <button class="ctrl-btn mode-btn" 
+            <button class="ctrl-btn mode-btn"
                     [class.active]="currentMode() === 'aggressive'"
                     (click)="loadAggressiveWeights()">
               🔥 Aggressive
             </button>
-            <button class="ctrl-btn mode-btn" 
+            <button class="ctrl-btn mode-btn"
                     [class.active]="currentMode() === 'balanced'"
                     (click)="loadBalancedWeights()">
               ⚖️ Balanced
             </button>
-            <button class="ctrl-btn mode-btn" 
+            <button class="ctrl-btn mode-btn"
                     [class.active]="currentMode() === 'survival'"
                     (click)="loadSurvivalWeights()">
               🛡️ Survival
@@ -140,7 +187,6 @@
           </div>
 
           <div class="ai-buttons">
-            <button class="ctrl-btn" (click)="trainAI()">Train New AI</button>
             <button class="ctrl-btn" (click)="loadAIWeights()">↺ Reset to Default</button>
           </div>
 
@@ -196,7 +242,7 @@
   } @else {
 
     <div class="loading-container">
-      <h2>🎮 Initialising Tetris AI…</h2>
+      <h2>🎮 Initialising Tetris…</h2>
       <p>Please wait while we load the game engine.</p>
       <div class="spinner"></div>
 
@@ -215,9 +261,9 @@
 
   <hr>
 
-          <hr />
-          <div align="right">
-            <a [routerLink]="'/PageUrlList'" [queryParams]="{pageName : 'PAGE_DEMOS_GAMES_INDEX'}" >[Back to Menu]</a>
-          </div>
+  <hr />
+  <div align="right">
+    <a [routerLink]="'/PageUrlList'" [queryParams]="{pageName : 'PAGE_DEMOS_GAMES_INDEX'}" >[Back to Menu]</a>
+  </div>
 
 </div>

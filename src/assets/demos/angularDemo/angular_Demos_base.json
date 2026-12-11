@@ -144,26 +144,14 @@
         "field_10"         : "e9ee9d64-65ad-49a3-8595-5479300b4264"
     },
     {
-		"id"               : 15,
+		    "id"               : 16,
         "done"             : true,
         "name"             : "Games - Tetris",
         "description"      : "Games - Tetris",
-        "field_1"          : "v17, Recursion Algorithms, observable,",
-        "field_2"          : "./#/GamesTetris",
-        "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/game-tetris/game-tetris.component.ts",
-        "field_4"          : "./#/GamesTetris",
-        "field_6"          : "https://en.wikipedia.org/wiki/Tetris" ,
-        "field_10"         : "67431c50-5240-4889-81df-84270075fed8"
-    },
-    {
-		"id"               : 16,
-        "done"             : true,
-        "name"             : "Games - Tetris A.I.",
-        "description"      : "Games - Tetris A.I.",
-        "field_1"          : "v17,  Genetic Algorithm",
-        "field_2"          : "./#/GamesTetrisAI",
+        "field_1"          : "v17,  Genetic Algorithm,  A.I.",
+        "field_2"          : "./#/GamesTetrisAI?mode=1&engine=TS",
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/game-tetris-ai/game-tetris-ai.component.ts",
-        "field_4"          : "./#/GamesTetrisAI",
+        "field_4"          : "./#/GamesTetrisAI?mode=1&engine=TS",
         "field_6"          : "https://en.wikipedia.org/wiki/Genetic_algorithm" ,
         "field_10"         : "7aff06eb-556e-422e-aef5-6fadc241f4fd"
     },

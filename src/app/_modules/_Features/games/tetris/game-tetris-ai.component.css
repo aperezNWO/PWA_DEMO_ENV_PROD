@@ -2,8 +2,8 @@
    TETRIS AI — Explicit Fixed Sizes
 ════════════════════════════════════════════ */
 
-* { 
-  box-sizing: border-box; 
+* {
+  box-sizing: border-box;
 }
 
 /* Force cell size everywhere */
@@ -33,6 +33,48 @@
   background: var(--bg);
   min-height: 100vh;
   padding: 0 8px 16px;
+}
+
+/* ── MODE & ENGINE SELECTOR BAR ── */
+.mode-engine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 12px auto 4px;
+  padding: 10px 14px;
+  max-width: 560px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.selector-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selector-group label {
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.selector-group select {
+  background: var(--bg-3);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.selector-group select option:disabled {
+  color: #666;
 }
 
 /* ── MAIN CONTAINER ── */
@@ -80,11 +122,44 @@
   padding: 8px;
   border-radius: 4px;
   box-shadow: 0 0 20px rgba(0,255,255,0.15);
-  
+
   /* EXPLICIT FIXED SIZE: 10 cells × 22px + 16px padding */
   width: 236px !important;  /* (22 * 10) + 16 = 236 */
   min-width: 236px !important;
   max-width: 236px !important;
+}
+
+/* Floating score gain indicator */
+.score-popup {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 255, 136, 0.2);
+  border: 1px solid #00ff88;
+  color: #00ff88;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.7);
+  pointer-events: none;
+  animation: scorePop 0.95s ease-out forwards;
+}
+
+@keyframes scorePop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1);
+  }
 }
 
 /* ── STATIC BOARD ── Explicit sizing */
@@ -103,6 +178,30 @@
   width: 220px !important;
   min-height: 22px !important;
   max-height: 22px !important;
+}
+
+/* Highlight completed rows right before they clear */
+.board-row.row-clearing {
+  position: relative;
+  z-index: 5;
+  animation: rowFlash 0.22s ease-in-out infinite alternate;
+}
+
+.cell.cell-clearing {
+  background-color: #ffffff !important;
+  border-color: #00ff88 !important;
+  box-shadow: 0 0 12px #00ff88, inset 0 0 8px #ffffff !important;
+}
+
+@keyframes rowFlash {
+  from {
+    filter: brightness(1.1);
+    transform: scaleY(1);
+  }
+  to {
+    filter: brightness(1.75);
+    transform: scaleY(1.06);
+  }
 }
 
 /* EXPLICIT CELL SIZES */
@@ -221,6 +320,11 @@
 
 .stat-label { color: var(--text-dim); }
 .stat-value { color: var(--cyan); font-weight: bold; }
+
+.stat-value.score-updated {
+  color: #00ff88;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.7);
+}
 
 .game-over {
   text-align:  center;

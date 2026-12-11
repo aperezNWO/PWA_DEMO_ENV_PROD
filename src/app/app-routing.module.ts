@@ -14,7 +14,7 @@ import { FilesGenerationPDFComponent } from './_modules/_Demos/_DemosFeatures/fi
 import { FilesGenerationXLSComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-xls/files-generation-xls.component';
 import { GameHanoi3dComponent        } from './_modules/_Features/games/hanoi/game-hanoi3d.component';
 import { SudokuComponent             } from './_modules/_Features/games/sudoku/game-sudoku.component';
-import { GameTetrisAIComponent       } from './_modules/_Features/games/game-tetris-ai/game-tetris-ai.component';
+import { GameTetrisAIComponent       } from './_modules/_Features/games/tetris/game-tetris-ai.component';
 import { VisionHUBComponent          } from './_modules/_Features/miscelaneous/VisionHUB/vision-HUB.component';
 import { ContactformComponent        } from './_modules/about/contactform/contactform.component';
 import { IndexComponent              } from './_modules/about/index/index.component';
@@ -28,7 +28,6 @@ import { TechnicalSpecsComponent     } from './_modules/about/technicalspecs/tec
 import { LinearRegressionComponent   } from './_modules/_Features/machineLearning/linearRegression/linear-regression.component';
 import { LLMApiTestingComponent      } from './_modules/about/LLMApiTesting/LLMApiTesting.component';
 import { CurriculumAngularComponent  } from './_modules/_Curriculum/curriculumAngular.component'
-import { GameTetrisComponent         } from './_modules/_Features/games/tetris/game-tetris.component';
 import { TicTacToeBoardAiComponent   } from './_modules/_Features/games/tictactoe/tic-tac-toe-board-ai.component';
 
 
@@ -61,8 +60,7 @@ export const routes: _Route[] = [
   {  id: 0,  path: 'GamesSudoku'           , component: SudokuComponent                     , caption: ' Games  - Sudoku'                             , queryParams : '' },
   {  id: 0,  path: 'GamesTicTacToeAI'      , component: TicTacToeBoardAiComponent           , caption: ' Games  - Tic-Tac-Toe'                        , queryParams : '' },
   {  id: 0,  path: 'GamesHanoi3d'          , component: GameHanoi3dComponent                , caption: ' Games  - Hanoi 3d'                           , queryParams : '' },
-  {  id: 0,  path: 'GamesTetris'           , component: GameTetrisComponent                 , caption: ' Games  - Tetris'                             , queryParams : '' },
-  {  id: 0,  path: 'GamesTetrisAI'         , component: GameTetrisAIComponent               , caption: ' Games  - Tetris - A.I.'                      , queryParams : '' },
+  {  id: 0,  path: 'GamesTetrisAI'         , component: GameTetrisAIComponent               , caption: ' Games  - Tetris'                             , queryParams : '' },
   {  id: 0,  path: 'RubikCube'             , component: RubikCubeComponent                  , caption: ' Games  - Rubik Cube'                         , queryParams : '' },
   {  id: 0,  path: 'VisionHub'             , component: VisionHUBComponent                  , caption: ' MISCELLANEOUS - OCR / Computer Visiopn'      , queryParams : '' },
   {  id: 0,  path: 'FractalDemo'           , component: FractalDemoComponent                , caption: ' MISCELLANEOUS - Fractal Demo'                , queryParams : '' },
