@@ -5,7 +5,7 @@
         "name"             : "Neural Network",
         "description"      : "Neural Network",
         "field_1"          : "Neural Network",
-        "field_2"          : "./#/GamesTicTacToeAI?langName=CPP",
+        "field_2"          : "./#/GamesTicTacToeAI?mode=3&engine=CPP",
         "field_3"          : "https://github.com/aperezNWO/CPP_GCC_TENSORFLOW/blob/88562d65d2797daf55bce4ce6ba7606c46985614/src/_tensorflow_cpp/include/tictactoe.h#L686",
         "field_4"          : "{{baseUrlNetCoreCPPEntry}}api/tictactoe/play?aiMode=1",
         "field_6"          : "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)",
