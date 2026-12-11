@@ -337,6 +337,12 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
  --[_] Game Engine Federation.
 
+        --[_] A great way to structure this in your demo is to assign each game (or each variant of a game) to a different Wasm language so visitors can test client-side execution side by side.
+
+       --[_] Math Engine Federation.
+
+            --[_] WASM COLLISION EXAMPLE.
+
        --[_] tic tac toe webassembly.
 
             --[_] zig, rust or go? ==> rust
@@ -345,20 +351,14 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
                 --[_] tic tac toe  (federated).
 
+        --[_] unify hanoi engine / add other language.
+
         --[_] unify tetris engine / add other language.
 
               --[_] RUST - TETRIS A.I. GENETIC ALGORITHM.
 
-        --[_] unify hanoi engine / add other language.
+              --[_] service / engine.
 
-        --[_] service / engine.
-
-        --[_] move to federation.
-
-        --[_] A great way to structure this in your demo is to assign each game (or each variant of a game) to a different Wasm language so visitors can test client-side execution side by side.
-
-       --[_] Math Engine Federation.
-
-            --[_] WASM COLLISION EXAMPLE.
+              --[_] move to federation.
 
 ////////////////////////////////////////////////////////////////////////////////
