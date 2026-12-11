@@ -296,6 +296,61 @@
   to { filter: brightness(1.3); transform: scale(1.02); }
 }
 
+/* ── MOBILE MANUAL PAD ── */
+.mobile-controls {
+  display: none;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+  width: 100%;
+  max-width: 280px;
+}
+
+@media (max-width: 768px) {
+  .mobile-controls.auto-mobile {
+    display: grid;
+  }
+}
+
+.mobile-btn {
+  padding: 13px 10px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  font-family: inherit;
+  background: var(--bg-3);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  border-radius: var(--radius);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.mobile-btn:hover:not(:disabled) {
+  background: var(--cyan);
+  color: #000;
+}
+
+.mobile-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.mobile-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mobile-btn.hard-drop-btn {
+  grid-column: span 2;
+  background: var(--cyan);
+  color: #000;
+  font-weight: 800;
+}
+
+.mobile-btn.hard-drop-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
 /* ── INFO PANEL ── */
 .info {
   background:   var(--bg-2);

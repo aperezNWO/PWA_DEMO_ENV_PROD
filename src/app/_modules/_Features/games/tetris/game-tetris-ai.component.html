@@ -123,6 +123,20 @@
 
         </div>
 
+        <!-- MANUAL MOBILE CONTROLS -->
+        @if (isManualMode() && !gameOver()) {
+          <div
+            class="mobile-controls auto-mobile"
+            role="group"
+            aria-label="Manual Tetris Mobile Controls">
+            <button type="button" class="mobile-btn" [disabled]="!canManualControl()" (click)="moveLeft()">◀ Left</button>
+            <button type="button" class="mobile-btn" [disabled]="!canManualControl()" (click)="moveRight()">Right ▶</button>
+            <button type="button" class="mobile-btn" [disabled]="!canManualControl()" (click)="rotate()">↻ Rotate</button>
+            <button type="button" class="mobile-btn" [disabled]="!canManualControl()" (click)="moveDown()">▼ Soft Drop</button>
+            <button type="button" class="mobile-btn hard-drop-btn" [disabled]="!canManualControl()" (click)="hardDrop()">⚡ Hard Drop</button>
+          </div>
+        }
+
         <!-- INFO PANEL -->
         <div class="info">
           <div class="stat-row">
@@ -150,10 +164,10 @@
 
         <!-- CONTROLS -->
         <div class="controls">
-          <button class="ctrl-btn" (click)="reset()">↺ Reset</button>
+          <button type="button" class="ctrl-btn" (click)="reset()">↺ Reset</button>
 
           @if (isAiMode()) {
-            <button class="ctrl-btn"
+            <button type="button" class="ctrl-btn"
                     [class.active]="tetrisService.isAutoPlaying()"
                     (click)="toggleAutoPlay()">
               {{ tetrisService.isAutoPlaying() ? '⏹ Stop AI' : '▶ Start AI' }}
@@ -169,17 +183,17 @@
           <h3 class="ai-title">⚙ AI Configuration</h3>
 
           <div class="mode-buttons">
-            <button class="ctrl-btn mode-btn"
+            <button type="button" class="ctrl-btn mode-btn"
                     [class.active]="currentMode() === 'aggressive'"
                     (click)="loadAggressiveWeights()">
               🔥 Aggressive
             </button>
-            <button class="ctrl-btn mode-btn"
+            <button type="button" class="ctrl-btn mode-btn"
                     [class.active]="currentMode() === 'balanced'"
                     (click)="loadBalancedWeights()">
               ⚖️ Balanced
             </button>
-            <button class="ctrl-btn mode-btn"
+            <button type="button" class="ctrl-btn mode-btn"
                     [class.active]="currentMode() === 'survival'"
                     (click)="loadSurvivalWeights()">
               🛡️ Survival
@@ -187,7 +201,7 @@
           </div>
 
           <div class="ai-buttons">
-            <button class="ctrl-btn" (click)="loadAIWeights()">↺ Reset to Default</button>
+            <button type="button" class="ctrl-btn" (click)="loadAIWeights()">↺ Reset to Default</button>
           </div>
 
           <div class="weights">
@@ -223,7 +237,7 @@
                      (change)="setBumpinessWeight(+$any($event.target).value)">
             </label>
 
-            <button class="ctrl-btn" style="width:100%;margin-top:8px;" (click)="updateAIWeights()">
+            <button type="button" class="ctrl-btn" style="width:100%;margin-top:8px;" (click)="updateAIWeights()">
               Apply Weights
             </button>
           </div>
@@ -247,7 +261,7 @@
       <div class="spinner"></div>
 
       @if (!initializationAttempted()) {
-        <button class="ctrl-btn" (click)="initializeGame()">Retry</button>
+        <button type="button" class="ctrl-btn" (click)="initializeGame()">Retry</button>
       }
 
       @if (initializationAttempted()) {

@@ -76,6 +76,9 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   readonly initializationAttempted = signal<boolean>(false);
   readonly isGameReady = computed(() => this.isReadySignal());
 
+  public isMobile = false;
+  public readonly showMobilePad = signal<boolean>(false);
+
   // Default to MANUAL + TS when no query params are present
   readonly selectedMode = signal<TetrisModeCategory>(TetrisModeCategory.MANUAL);
   readonly selectedEngine = signal<TetrisEngineCode>(TetrisEngineCode.TS);
@@ -215,11 +218,13 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     });
 
     afterNextRender(() => {
+      this.detectMobileViewport();
       this.initializeGame();
     });
   }
 
   ngOnInit(): void {
+    this.detectMobileViewport();
     this.queryParams();
   }
 
@@ -231,6 +236,64 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     if (this.tetrisService.isAutoPlaying()) {
       this.tetrisService.stopAutoPlay();
     }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.detectMobileViewport();
+  }
+
+  private detectMobileViewport(): void {
+    if (typeof window === 'undefined') {
+      this.isMobile = false;
+      return;
+    }
+    const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    );
+    this.isMobile = uaMobile || window.innerWidth <= 768;
+  }
+
+  public toggleMobilePad(): void {
+    this.showMobilePad.update((v) => !v);
+  }
+
+  public canManualControl(): boolean {
+    return (
+      this.isGameReady() &&
+      this.isManualMode() &&
+      !this.gameOver() &&
+      !this.isResolvingRows()
+    );
+  }
+
+  public moveLeft(): void {
+    if (!this.canManualControl() || this.isAnimating) return;
+    if (this.tetrisEngine.moveLeft()) {
+      this._syncState();
+    }
+  }
+
+  public moveRight(): void {
+    if (!this.canManualControl() || this.isAnimating) return;
+    if (this.tetrisEngine.moveRight()) {
+      this._syncState();
+    }
+  }
+
+  public rotate(): void {
+    if (!this.canManualControl()) return;
+    this._tryRotate();
+  }
+
+  public moveDown(): void {
+    if (!this.canManualControl() || this.isAnimating) return;
+    this._tryMoveDown();
+  }
+
+  public hardDrop(): void {
+    if (!this.canManualControl() || this.isAnimating) return;
+    this._hardDrop();
   }
 
   private hasValue(val: unknown): boolean {
@@ -650,23 +713,19 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
     switch (e.key) {
       case 'ArrowLeft':
-        if (this.tetrisEngine.moveLeft()) {
-          this._syncState();
-        }
+        this.moveLeft();
         break;
       case 'ArrowRight':
-        if (this.tetrisEngine.moveRight()) {
-          this._syncState();
-        }
+        this.moveRight();
         break;
       case 'ArrowDown':
-        this._tryMoveDown();
+        this.moveDown();
         break;
       case 'ArrowUp':
-        this._tryRotate();
+        this.rotate();
         break;
       case ' ':
-        this._hardDrop();
+        this.hardDrop();
         break;
     }
   }
