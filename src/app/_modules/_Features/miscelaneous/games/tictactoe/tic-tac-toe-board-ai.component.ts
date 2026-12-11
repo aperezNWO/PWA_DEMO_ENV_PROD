@@ -63,10 +63,9 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   loading = true;
   error = '';
   aiMode: TicTacToeModeId = TicTacToeModeId.ONLINE_TWO_PLAYER;
-  temperature = 1.5;
+  // Creativity slider removed: the backend still receives this value, now fixed
+  private readonly temperature = 1.5;
 
-  // Disabled by default so casual/non-technical users keep the default engine
-  public engineSelectionEnabled = false;
   public selectedModeCategory: GameModeCategory = GameModeCategory.ONLINE;
   public modeGroups: ModeGroupOption[] = [];
   public activeEngines: EngineOption[] = [];
@@ -80,6 +79,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   private scoreRecordedForRound = false;
 
   private lobbySubs = new Subscription();
+  private querySub?: Subscription;
   private animationInterval: any;
 
   public __languajeList: _languageName[] = [];
@@ -122,6 +122,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       this.animationInterval = null;
     }
     this.resetScoreboard();
+    this.querySub?.unsubscribe();
     this.lobbySubs.unsubscribe();
     this.lobby.stop();   // tells the opponent we left and stops the timers
   }
@@ -309,15 +310,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
   }
 
-  public onToggleEngineSelection(event: Event): void {
-    if (!(event.target instanceof HTMLInputElement)) {
-      return;
-    }
-    this.engineSelectionEnabled = event.target.checked;
-  }
-
   public onModeCategoryChange(event: Event): void {
-    if (!this.engineSelectionEnabled || !(event.target instanceof HTMLSelectElement)) {
+    if (!(event.target instanceof HTMLSelectElement)) {
       return;
     }
 
@@ -447,7 +441,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   queryParams(): void {
-    this.route.queryParams.subscribe({
+    this.querySub?.unsubscribe();
+    this.querySub = this.route.queryParams.subscribe({
       next: (params) => {
         const effective = this.getEffectiveQueryParams(params);
         const initialMode = this.resolveModeIdFromQuery(effective.mode, effective.engine);
@@ -794,19 +789,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   onAiModeChange(event: Event): void {
-    if (!this.engineSelectionEnabled || !(event.target instanceof HTMLSelectElement)) {
+    if (!(event.target instanceof HTMLSelectElement)) {
       return;
     }
 
     this.applySelection(Number(event.target.value) as TicTacToeModeId);
     this.loadGame();
-  }
-
-  onTempChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input) {
-      this.temperature = parseFloat(input.value);
-    }
   }
 
   getCurrentWinner(): string {

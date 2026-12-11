@@ -5,20 +5,21 @@
   <hr>
   <!-- TABLERO / INICIO -->
   <div class="game-container">
-    <!-- Controls: Aligned Mode & Engine Dropdowns + Unlock Checkbox + Creativity Slider -->
+    <!-- Controls: Mode & Engine dropdowns (always enabled) -->
     <div class="controls">
       <div class="selector-panel">
         <div class="aligned-dropdown-grid">
           <label for="ModeCategoryList" class="selector-label">Mode</label>
+          <!-- Selection is driven by [selected] on each <option>, NOT by [value] on the <select>.
+               A [value] binding on the <select> is applied BEFORE the @for creates its options, so on first
+               render (e.g. an externally supplied ?mode=3&engine=PY) the browser fell back to option 1. -->
           <select
             id="ModeCategoryList"
             name="ModeCategoryList"
             class="selector-control"
-            [value]="selectedModeCategory"
-            [disabled]="!engineSelectionEnabled"
             (change)="onModeCategoryChange($event)">
             @for (group of modeGroups; track group.id) {
-              <option [value]="group.id">{{ group.label }}</option>
+              <option [value]="group.id" [selected]="group.id === selectedModeCategory">{{ group.label }}</option>
             }
           </select>
 
@@ -27,39 +28,16 @@
             id="LanguageList"
             name="LanguajeList"
             class="selector-control"
-            [value]="aiMode"
-            [disabled]="!engineSelectionEnabled"
             (change)="onAiModeChange($event)"
             #_languajeList>
             @for (engine of activeEngines; track engine.modeId) {
-              <option [value]="engine.modeId">
+              <option [value]="engine.modeId" [selected]="engine.modeId === aiMode">
                 {{ engine.label }}
               </option>
             }
           </select>
         </div>
-
-        <label class="unlock-checkbox">
-          <input
-            type="checkbox"
-            [checked]="engineSelectionEnabled"
-            (change)="onToggleEngineSelection($event)">
-          Change engine
-        </label>
       </div>
-
-      @if (aiMode === TicTacToeModeId.AI_TENSORFLOW_DOTNET) {
-        <label>
-          Creativity:
-          <input
-            type="range"
-            min="0.1" max="2.0" step="0.1"
-            [value]="temperature"
-            (input)="onTempChange($event)"
-          >
-          {{ temperature.toFixed(1) }}
-        </label>
-      }
     </div>
 
     <!-- Error -->
