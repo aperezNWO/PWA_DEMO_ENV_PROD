@@ -137,9 +137,9 @@
         "name"             : "Games - Tic-Tac-Toe",
         "description"      : "Genetic Algorithm",
         "field_1"          : "v17, Neural Networks, Tic-Tac-Toe, A.I. Genetic Algorithm",
-        "field_2"          : "./#/GamesTicTacToeAI&mode=2&engine=TS",
+        "field_2"          : "./#/GamesTicTacToeAI?mode=2&engine=TS",
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/da2b88e912f3e771735a57454834d13f74c9bee8/src/app/_modules/_Demos/_DemosFeatures/games/tic-tac-toe-board-ai/tic-tac-toe-board-ai.component.ts#L58",
-        "field_4"          : "./#/GamesTicTacToeAI&mode=2&engine=TS",
+        "field_4"          : "./#/GamesTicTacToeAI?mode=2&engine=TS",
         "field_6"          : "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"  ,
         "field_10"         : "e9ee9d64-65ad-49a3-8595-5479300b4264"
     },
