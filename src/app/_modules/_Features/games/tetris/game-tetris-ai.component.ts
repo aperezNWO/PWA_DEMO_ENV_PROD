@@ -250,7 +250,11 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
       navigator.userAgent
     );
-    this.isMobile = uaMobile || window.innerWidth <= 768;
+    const isTouchDevice =
+      (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
+      window.matchMedia?.('(pointer: coarse)').matches === true;
+
+    this.isMobile = uaMobile || isTouchDevice || window.innerWidth <= 1024;
   }
 
   public canManualControl(): boolean {

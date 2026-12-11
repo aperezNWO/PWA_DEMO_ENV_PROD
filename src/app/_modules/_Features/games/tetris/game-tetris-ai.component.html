@@ -126,7 +126,8 @@
         <!-- MANUAL MOBILE CONTROLS -->
         @if (isManualMode() && !gameOver()) {
           <div
-            class="mobile-controls auto-mobile"
+            class="mobile-controls"
+            [class.is-visible]="isMobile"
             role="group"
             aria-label="Manual Tetris Mobile Controls">
             <button type="button" class="mobile-btn" [disabled]="!canManualControl()" (click)="moveLeft()">◀ Left</button>

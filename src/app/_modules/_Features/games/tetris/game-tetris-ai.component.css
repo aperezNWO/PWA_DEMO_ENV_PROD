@@ -306,8 +306,12 @@
   max-width: 280px;
 }
 
-@media (max-width: 768px) {
-  .mobile-controls.auto-mobile {
+.mobile-controls.is-visible {
+  display: grid;
+}
+
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  .mobile-controls {
     display: grid;
   }
 }
