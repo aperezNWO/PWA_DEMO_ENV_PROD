@@ -337,7 +337,17 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
  --[_] Game Engine Federation.
 
+       --[_] tic tac toe webassembly.
+
+            --[_] zig, rust or go? ==> rust
+
+                --[_] (A.I. SELF PLAY SINGLE SCEEN) ==> SELECT ENGINE OPTION.
+
+                --[_] tic tac toe  (federated).
+
         --[_] unify tetris engine / add other language.
+
+              --[_] RUST - TETRIS A.I. GENETIC ALGORITHM.
 
         --[_] unify hanoi engine / add other language.
 
@@ -349,14 +359,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
        --[_] Math Engine Federation.
 
-       --[_] RUST - TETRIS A.I. GENETIC ALGORITHM.
-
-       --[_] tic tac toe webassembly.
-
-            --[_] zig, rust or go? ==> rust
-
-                --[_] (A.I. SELF PLAY SINGLE SCEEN) ==> SELECT ENGINE OPTION.
-
-                --[_] tic tac toe  (federated).
+            --[_] WASM COLLISION EXAMPLE.
 
 ////////////////////////////////////////////////////////////////////////////////
