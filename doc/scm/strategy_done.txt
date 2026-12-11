@@ -2,6 +2,8 @@
 // STRATEGY DONE
 /////////////////////////////////////////////////////////////////
 
+--[x] tictac toe query param error ask claude.
+
 --[x] Colission Demo.
 
 --[x] ZIG CORS.
