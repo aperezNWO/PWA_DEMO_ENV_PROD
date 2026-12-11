@@ -41,7 +41,7 @@
         "name"             : "TICTACTOE/CHAT DEMO",
         "description"      : "TICTACTOE/CHAT DEMO",
         "field_1"          : "NodeJs, codesandbox, Chat, Socket.io, TicTacToe",
-        "field_2"          : "./#/GamesTicTacToeAI?langName=JS",
+        "field_2"          : "./#/GamesTicTacToeAI?mode=1&engine=JS",
         "field_3"          : "https://github.com/aperezNWO/cs_nodejs_ocr_/blob/main/index.js",
         "field_4"          : "{{baseUrlNodeJsOcr}}api/socket/diagnostics",
         "field_6"          : "https://socket.io/",

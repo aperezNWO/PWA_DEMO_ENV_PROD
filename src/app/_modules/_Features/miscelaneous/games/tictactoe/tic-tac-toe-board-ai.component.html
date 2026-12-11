@@ -48,7 +48,7 @@
         </label>
       </div>
 
-      @if (aiMode === 1) {
+      @if (aiMode === TicTacToeModeId.AI_TENSORFLOW_DOTNET) {
         <label>
           Creativity:
           <input
@@ -76,9 +76,16 @@
       </div>
     }
 
+    <!-- Local Human vs. Computer turn alert -->
+    @if (isMyLocalTurn && gameHistory.length > 0) {
+      <div class="turn-alert turn-alert-active">
+        {{ localTurnBannerText }}
+      </div>
+    }
+
     <!-- Board (placed below Mode dropdown and above buttons) -->
     @if (!loading && !error && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
-      <div align="center" class="board" [class.my-turn-board]="isMyOnlineTurn">
+      <div align="center" class="board" [class.my-turn-board]="isMyOnlineTurn || isMyLocalTurn">
         @for (cell of gameHistory[currentStep]; track $index; let i = $index) {
           <div
             [class]="getCellClass(cell, i)"

@@ -1,21 +1,62 @@
 import { Injectable, signal } from "@angular/core";
 
+// ═══════════════════════════════════════════
+// CONSOLIDATED ENUMERATIONS & ENGINE TYPES
+// ═══════════════════════════════════════════
+export enum TicTacToeModeId {
+  AI_EXPERT_NEURAL = 0,
+  AI_TENSORFLOW_DOTNET = 4,
+  AI_TENSORFLOW_CPP_WS = 5,
+  LOCAL_HUMAN_VS_COMPUTER = 6,
+  ONLINE_TWO_PLAYER = 7,
+}
+
+export enum GameModeCategory {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+  AI_SELF_PLAY = 'AI_SELF_PLAY',
+}
+
+export enum EngineCode {
+  JS = 'JS',
+  TS = 'TS',
+  CPP = 'CPP',
+  PY = 'PY',
+  CWS = 'CWS',
+}
+
+export interface EngineOption {
+  modeId: TicTacToeModeId;
+  label: string;
+  shortName: EngineCode;
+  selected: boolean;
+}
+
+export interface ModeGroupOption {
+  id: GameModeCategory;
+  label: string;
+  defaultModeId: TicTacToeModeId;
+  engines: EngineOption[];
+}
+
+export type CellSymbol = 'X' | 'O' | null;
+
 @Injectable({
   providedIn: 'root'
 })
 export class TicTacToeEngine {
   public readonly COMPUTER: number = 1;
   public readonly HUMAN: number = 2;
-  public readonly COMPUTERMOVE: ('X' | 'O' | null) = 'O';
-  public readonly HUMANMOVE: ('X' | 'O' | null) = 'X';
+  public readonly COMPUTERMOVE: CellSymbol = 'O';
+  public readonly HUMANMOVE: CellSymbol = 'X';
   private readonly SIDE: number = 3;
   private readonly boardSurface: number = (this.SIDE * this.SIDE);
   private whoseTurn: number = this.HUMAN;
   private moveIndex: number = 0;
-  private board: ('X' | 'O' | null)[][] = [];
-  public winner: ('X' | 'O' | null) = null;
+  private board: CellSymbol[][] = [];
+  public winner: CellSymbol = null;
   public isDraw: boolean = false;
-  public squares: ('X' | 'O' | null)[] = Array(this.boardSurface).fill(null);
+  public squares: CellSymbol[] = Array(this.boardSurface).fill(null);
   public message = signal<string>('');
 
   // Online 2-player state
@@ -30,7 +71,7 @@ export class TicTacToeEngine {
     this.board = [];
 
     for (let i = 0; i < this.SIDE; i++) {
-      const row: ('X' | 'O' | null)[] = [];
+      const row: CellSymbol[] = [];
       for (let j = 0; j < this.SIDE; j++) {
         row.push(null);
       }
@@ -59,7 +100,7 @@ export class TicTacToeEngine {
     this.message.set(`[PLAYER ${symbol} WON]`);
   }
 
-  rowCrossed(board: ('X' | 'O' | null)[][]) {
+  rowCrossed(board: CellSymbol[][]) {
     for (let i = 0; i < this.SIDE; i++) {
       if (
         board[i][0] == board[i][1] &&
@@ -71,7 +112,7 @@ export class TicTacToeEngine {
     return false;
   }
 
-  columnCrossed(board: ('X' | 'O' | null)[][]) {
+  columnCrossed(board: CellSymbol[][]) {
     for (let i = 0; i < this.SIDE; i++) {
       if (
         board[0][i] == board[1][i] &&
@@ -83,7 +124,7 @@ export class TicTacToeEngine {
     return false;
   }
 
-  diagonalCrossed(board: ('X' | 'O' | null)[][]) {
+  diagonalCrossed(board: CellSymbol[][]) {
     if (
       board[0][0] == board[1][1] &&
       board[1][1] == board[2][2] &&
@@ -99,7 +140,7 @@ export class TicTacToeEngine {
     return false;
   }
 
-  gameOver(board: ('X' | 'O' | null)[][]) {
+  gameOver(board: CellSymbol[][]) {
     return (
       this.rowCrossed(board) ||
       this.columnCrossed(board) ||
@@ -107,7 +148,7 @@ export class TicTacToeEngine {
     );
   }
 
-  minimax(board: ('X' | 'O' | null)[][], depth: number, isAI: boolean): number | undefined {
+  minimax(board: CellSymbol[][], depth: number, isAI: boolean): number | undefined {
     let score: number | undefined = 0;
     let bestScore: number | undefined = 0;
 
@@ -153,7 +194,7 @@ export class TicTacToeEngine {
     }
   }
 
-  bestMove(board: ('X' | 'O' | null)[][], moveIndex: number): number {
+  bestMove(board: CellSymbol[][], moveIndex: number): number {
     let x = -1;
     let y = -1;
     let score: number | undefined = 0;
@@ -176,7 +217,7 @@ export class TicTacToeEngine {
     return ((x * 3) + y);
   }
 
-  public doPlay(p_whoseTurn: number, p_Move: ('X' | 'O' | null), p_n: number): void {
+  public doPlay(p_whoseTurn: number, p_Move: CellSymbol, p_n: number): void {
     this.whoseTurn = p_whoseTurn;
 
     let n: number = 0;

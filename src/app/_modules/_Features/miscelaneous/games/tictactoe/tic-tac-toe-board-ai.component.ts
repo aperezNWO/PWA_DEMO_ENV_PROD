@@ -6,7 +6,14 @@ import { _languageName          } from 'src/app/_models/entity.model';
 import { BackendService         } from 'src/app/_services/BackendService/backend.service';
 import { ConfigService          } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { SpeechService          } from 'src/app/_services/__Utils/SpeechService/speech.service';
-import { TicTacToeEngine        } from 'src/app/_engines/tictactoe.engine';
+import {
+           TicTacToeEngine
+         , TicTacToeModeId
+         , GameModeCategory
+         , EngineCode
+         , EngineOption
+         , ModeGroupOption
+         , CellSymbol           } from 'src/app/_engines/tictactoe.engine';
 import {
            TttLobbyService
          , TttSymbol            } from 'src/app/_services/__Games/TttLobbyService/ttt-lobby.service';
@@ -28,24 +35,6 @@ export interface TicTacToeResponse {
   history: number[][];
 }
 
-export type GameModeCategory = 'ONLINE' | 'OFFLINE' | 'AI_SELF_PLAY';
-
-export interface EngineOption {
-  modeId: number;
-  label: string;
-  shortName: string;
-  selected: boolean;
-}
-
-export interface ModeGroupOption {
-  id: GameModeCategory;
-  label: string;
-  defaultModeId: number;
-  engines: EngineOption[];
-}
-
-type CellSymbol = 'X' | 'O' | null;
-
 @Component({
   selector: 'app-tic-tac-toe-board-ai',
   templateUrl: './tic-tac-toe-board-ai.component.html',
@@ -64,20 +53,21 @@ type CellSymbol = 'X' | 'O' | null;
   standalone: true
 })
 export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
-  public readonly LOCAL_HUMAN_VS_COMPUTER_MODE = 6;
-  public readonly ONLINE_TWO_PLAYER_MODE = 7;
+  public readonly TicTacToeModeId = TicTacToeModeId;
+  public readonly LOCAL_HUMAN_VS_COMPUTER_MODE = TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER;
+  public readonly ONLINE_TWO_PLAYER_MODE = TicTacToeModeId.ONLINE_TWO_PLAYER;
 
   gameHistory: number[][] = [];
   currentStep = 0;
   winner = 'In Progress';
   loading = true;
   error = '';
-  aiMode = this.ONLINE_TWO_PLAYER_MODE;
+  aiMode: TicTacToeModeId = TicTacToeModeId.ONLINE_TWO_PLAYER;
   temperature = 1.5;
 
   // Disabled by default so casual/non-technical users keep the default engine
   public engineSelectionEnabled = false;
-  public selectedModeCategory: GameModeCategory = 'ONLINE';
+  public selectedModeCategory: GameModeCategory = GameModeCategory.ONLINE;
   public modeGroups: ModeGroupOption[] = [];
   public activeEngines: EngineOption[] = [];
 
@@ -145,15 +135,34 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   public get isLocalHumanVsComputer(): boolean {
-    return this.aiMode === this.LOCAL_HUMAN_VS_COMPUTER_MODE;
+    return this.aiMode === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER;
   }
 
   public get isOnlineTwoPlayer(): boolean {
-    return this.aiMode === this.ONLINE_TWO_PLAYER_MODE;
+    return this.aiMode === TicTacToeModeId.ONLINE_TWO_PLAYER;
   }
 
   public get isInteractiveMode(): boolean {
     return this.isLocalHumanVsComputer || this.isOnlineTwoPlayer;
+  }
+
+  /** True when a local Human vs. Computer game is active and awaiting the player's move. */
+  public get isMyLocalTurn(): boolean {
+    return this.isLocalHumanVsComputer &&
+      !this.loading &&
+      !this.error &&
+      !this.ticTacToeEngine.winner &&
+      this.ticTacToeEngine.message() !== '[DRAW]';
+  }
+
+  /** Clear turn prompt displayed during a local Human vs. Computer match. */
+  public get localTurnBannerText(): string {
+    if (!this.isMyLocalTurn) {
+      return '';
+    }
+    return this.ticTacToeEngine.squares.every((s) => s === null)
+      ? '🟢 YOUR TURN TO START — Click a square to play (X)'
+      : '🟢 YOUR TURN — Click a square to play (X)';
   }
 
   /** My symbol in the current online game (comes from the lobby seat assignment). */
@@ -192,64 +201,89 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     return `⏳ Waiting for ${this.lobby.opponentNick() || 'opponent'} (${this.ticTacToeEngine.onlineCurrentTurn})…`;
   }
 
-  private buildNestedList(activeModeId: number): void {
+  private buildNestedList(activeModeId: TicTacToeModeId): void {
     this.__languajeList = [
-      new _languageName(this.ONLINE_TWO_PLAYER_MODE,       '[ONLINE] (Socket.io -> Human vs. Human         ) ', activeModeId === this.ONLINE_TWO_PLAYER_MODE, 'JS'),
-      new _languageName(this.LOCAL_HUMAN_VS_COMPUTER_MODE, '[OFFLINE](TypeScript -> Human vs. Computer     ) ', activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE, 'TS'),
-      new _languageName(0, '[A.I/SELF_PLAY](.NET Core/C++ -> Expert                    ) ', activeModeId === 0, 'CPP'),
-      new _languageName(4, '[A.I/SELF_PLAY](.NET Core/C++ -> Tensorflow / Python       ) ', activeModeId === 4, 'PY'),
-      new _languageName(5, '[A.I/SELF_PLAY](cpp-httplib / C++ -> Tensorflow / Python   ) ', activeModeId === 5, 'CWS'),
+      new _languageName(
+        TicTacToeModeId.ONLINE_TWO_PLAYER,
+        '[ONLINE] (Socket.io -> Human vs. Human         ) ',
+        activeModeId === TicTacToeModeId.ONLINE_TWO_PLAYER,
+        EngineCode.JS
+      ),
+      new _languageName(
+        TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
+        '[OFFLINE](TypeScript -> Human vs. Computer     ) ',
+        activeModeId === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
+        EngineCode.TS
+      ),
+      new _languageName(
+        TicTacToeModeId.AI_EXPERT_NEURAL,
+        '[A.I/SELF_PLAY](.NET Core/C++ -> Expert                    ) ',
+        activeModeId === TicTacToeModeId.AI_EXPERT_NEURAL,
+        EngineCode.CPP
+      ),
+      new _languageName(
+        TicTacToeModeId.AI_TENSORFLOW_DOTNET,
+        '[A.I/SELF_PLAY](.NET Core/C++ -> Tensorflow / Python       ) ',
+        activeModeId === TicTacToeModeId.AI_TENSORFLOW_DOTNET,
+        EngineCode.PY
+      ),
+      new _languageName(
+        TicTacToeModeId.AI_TENSORFLOW_CPP_WS,
+        '[A.I/SELF_PLAY](cpp-httplib / C++ -> Tensorflow / Python   ) ',
+        activeModeId === TicTacToeModeId.AI_TENSORFLOW_CPP_WS,
+        EngineCode.CWS
+      ),
     ];
 
     this.modeGroups = [
       {
-        id: 'ONLINE',
+        id: GameModeCategory.ONLINE,
         label: '[ONLINE/Human vs. Human]',
-        defaultModeId: this.ONLINE_TWO_PLAYER_MODE,
+        defaultModeId: TicTacToeModeId.ONLINE_TWO_PLAYER,
         engines: [
           {
-            modeId: this.ONLINE_TWO_PLAYER_MODE,
+            modeId: TicTacToeModeId.ONLINE_TWO_PLAYER,
             label: 'Socket.io',
-            shortName: 'JS',
-            selected: activeModeId === this.ONLINE_TWO_PLAYER_MODE,
+            shortName: EngineCode.JS,
+            selected: activeModeId === TicTacToeModeId.ONLINE_TWO_PLAYER,
           },
         ],
       },
       {
-        id: 'OFFLINE',
+        id: GameModeCategory.OFFLINE,
         label: '[Offline/Human vs. Computer]',
-        defaultModeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+        defaultModeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
         engines: [
           {
-            modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+            modeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
             label: 'Typescript',
-            shortName: 'TS',
-            selected: activeModeId === this.LOCAL_HUMAN_VS_COMPUTER_MODE,
+            shortName: EngineCode.TS,
+            selected: activeModeId === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
           },
         ],
       },
       {
-        id: 'AI_SELF_PLAY',
+        id: GameModeCategory.AI_SELF_PLAY,
         label: '[AI/SELFPLAY]',
-        defaultModeId: 0,
+        defaultModeId: TicTacToeModeId.AI_EXPERT_NEURAL,
         engines: [
           {
-            modeId: 0,
+            modeId: TicTacToeModeId.AI_EXPERT_NEURAL,
             label: '[.NET Core/C++] -> Expert/Neural Network.',
-            shortName: 'CPP',
-            selected: activeModeId === 0,
+            shortName: EngineCode.CPP,
+            selected: activeModeId === TicTacToeModeId.AI_EXPERT_NEURAL,
           },
           {
-            modeId: 4,
+            modeId: TicTacToeModeId.AI_TENSORFLOW_DOTNET,
             label: '[.NET Core/C++] -> Tensorflow/Python.',
-            shortName: 'PY',
-            selected: activeModeId === 4,
+            shortName: EngineCode.PY,
+            selected: activeModeId === TicTacToeModeId.AI_TENSORFLOW_DOTNET,
           },
           {
-            modeId: 5,
+            modeId: TicTacToeModeId.AI_TENSORFLOW_CPP_WS,
             label: '[cpp-httplib / C++] -> Tensorflow/Python.',
-            shortName: 'CWS',
-            selected: activeModeId === 5,
+            shortName: EngineCode.CWS,
+            selected: activeModeId === TicTacToeModeId.AI_TENSORFLOW_CPP_WS,
           },
         ],
       },
@@ -258,7 +292,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     this.applySelection(activeModeId);
   }
 
-  private applySelection(modeId: number): void {
+  private applySelection(modeId: TicTacToeModeId): void {
     const matchedGroup =
       this.modeGroups.find(group => group.engines.some(eng => eng.modeId === modeId)) ??
       this.modeGroups[0];
@@ -301,27 +335,122 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
   }
 
+  private hasValue(val: unknown): boolean {
+    return val !== undefined && val !== null && String(val).trim() !== '';
+  }
+
+  private parseModeParam(rawMode: unknown): GameModeCategory | null {
+    if (!this.hasValue(rawMode)) {
+      return null;
+    }
+
+    const normalized = String(rawMode).trim().toUpperCase();
+    switch (normalized) {
+      case '1':
+      case GameModeCategory.ONLINE:
+      case 'REMOTE':
+        return GameModeCategory.ONLINE;
+      case '2':
+      case GameModeCategory.OFFLINE:
+      case 'LOCAL':
+        return GameModeCategory.OFFLINE;
+      case '3':
+      case GameModeCategory.AI_SELF_PLAY:
+      case 'AI_SELFPLAY':
+      case 'SELFPLAY':
+        return GameModeCategory.AI_SELF_PLAY;
+      default:
+        return null;
+    }
+  }
+
+  private resolveModeIdFromQuery(rawMode: unknown, rawEngine: unknown): TicTacToeModeId {
+    // If no query params are found, default to mode 1 (ONLINE / Human vs. Human)
+    if (!this.hasValue(rawMode) && !this.hasValue(rawEngine)) {
+      return TicTacToeModeId.ONLINE_TWO_PLAYER;
+    }
+
+    const parsedCategory = this.parseModeParam(rawMode);
+    const normalizedEngine = this.hasValue(rawEngine) ? String(rawEngine).trim().toUpperCase() : '';
+
+    const engineCatalog: Array<{
+      category: GameModeCategory;
+      modeId: TicTacToeModeId;
+      shortName: EngineCode;
+    }> = [
+      { category: GameModeCategory.ONLINE, modeId: TicTacToeModeId.ONLINE_TWO_PLAYER, shortName: EngineCode.JS },
+      { category: GameModeCategory.OFFLINE, modeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER, shortName: EngineCode.TS },
+      { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_EXPERT_NEURAL, shortName: EngineCode.CPP },
+      { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_TENSORFLOW_DOTNET, shortName: EngineCode.PY },
+      { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_TENSORFLOW_CPP_WS, shortName: EngineCode.CWS },
+    ];
+
+    const defaultModeIds: Record<GameModeCategory, TicTacToeModeId> = {
+      [GameModeCategory.ONLINE]: TicTacToeModeId.ONLINE_TWO_PLAYER,
+      [GameModeCategory.OFFLINE]: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
+      [GameModeCategory.AI_SELF_PLAY]: TicTacToeModeId.AI_EXPERT_NEURAL,
+    };
+
+    if (parsedCategory && normalizedEngine) {
+      const matchInCategory = engineCatalog.find(
+        entry => entry.category === parsedCategory && entry.shortName === normalizedEngine
+      );
+      if (matchInCategory) {
+        return matchInCategory.modeId;
+      }
+      return defaultModeIds[parsedCategory];
+    }
+
+    if (parsedCategory) {
+      return defaultModeIds[parsedCategory];
+    }
+
+    if (normalizedEngine) {
+      const matchAnyCategory = engineCatalog.find(entry => entry.shortName === normalizedEngine);
+      if (matchAnyCategory) {
+        return matchAnyCategory.modeId;
+      }
+    }
+
+    return TicTacToeModeId.ONLINE_TWO_PLAYER;
+  }
+
+  private getEffectiveQueryParams(params: Record<string, unknown>): { mode: unknown; engine: unknown } {
+    let mode = params['mode'];
+    let engine = params['engine'];
+
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash || '';
+      const hashQueryIndex = hash.indexOf('?');
+      if (hashQueryIndex !== -1) {
+        const hashParams = new URLSearchParams(hash.slice(hashQueryIndex + 1));
+        if (!this.hasValue(mode)) {
+          mode = hashParams.get('mode') ?? mode;
+        }
+        if (!this.hasValue(engine)) {
+          engine = hashParams.get('engine') ?? engine;
+        }
+      }
+
+      if (window.location.search) {
+        const searchParams = new URLSearchParams(window.location.search);
+        if (!this.hasValue(mode)) {
+          mode = searchParams.get('mode') ?? mode;
+        }
+        if (!this.hasValue(engine)) {
+          engine = searchParams.get('engine') ?? engine;
+        }
+      }
+    }
+
+    return { mode, engine };
+  }
+
   queryParams(): void {
     this.route.queryParams.subscribe({
       next: (params) => {
-        let initialMode = this.ONLINE_TWO_PLAYER_MODE;
-        const langName = params['langName'] ? params['langName'] : '';
-
-        if (langName !== '') {
-          const normalized = langName.trim().toUpperCase();
-          const mapping = [
-            { modeId: this.ONLINE_TWO_PLAYER_MODE, shortName: 'JS' },
-            { modeId: this.LOCAL_HUMAN_VS_COMPUTER_MODE, shortName: 'TS' },
-            { modeId: 0, shortName: 'CPP' },
-            { modeId: 4, shortName: 'PY' },
-            { modeId: 5, shortName: 'CWS' },
-          ];
-          const found = mapping.find(entry => entry.shortName.toUpperCase() === normalized);
-          if (found) {
-            initialMode = found.modeId;
-          }
-        }
-
+        const effective = this.getEffectiveQueryParams(params);
+        const initialMode = this.resolveModeIdFromQuery(effective.mode, effective.engine);
         this.buildNestedList(initialMode);
         this.loadGame();
       },
@@ -360,7 +489,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     if (this.isLocalHumanVsComputer) {
       this.loading = false;
       this.gameHistory = [this.getEngineBoardAsNumeric()];
-      this.announceStatus('Your turn (X) vs. Computer (O)', false);
+      this.announceStatus('🟢 YOUR TURN TO START — Click a square to play (X)', false);
       return;
     }
 
@@ -376,7 +505,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     this.loading = true;
     let url = '';
 
-    if (this.aiMode == 5) {
+    if (this.aiMode === TicTacToeModeId.AI_TENSORFLOW_CPP_WS) {
       url = `${this.getConfigValue('baseUrlCppWSTensorflow')}api/tictactoe/play?aiMode=${this.aiMode - 1}&temperature=${this.temperature}`;
     } else {
       url = `${this.getConfigValue('baseUrlNetCoreCPPEntry')}api/tictactoe/play?aiMode=${this.aiMode}&temperature=${this.temperature}`;
@@ -549,7 +678,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
 
     this.winner = 'In Progress';
-    this.status_message.set('Your turn (X) vs. Computer (O)');
+    this.status_message.set('🟢 YOUR TURN — Click a square to play (X)');
   }
 
   private syncOnlineEngineStatus(): void {
@@ -669,7 +798,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       return;
     }
 
-    this.applySelection(Number(event.target.value));
+    this.applySelection(Number(event.target.value) as TicTacToeModeId);
     this.loadGame();
   }
 
