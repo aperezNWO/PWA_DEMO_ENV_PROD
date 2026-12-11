@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796956644102,
+  "timestamp": 1796957003229,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -119,7 +119,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/aiDemo/ai_Curriculum_base.json": "35fc4abfab3b6513cfbe59156d384aeda355eafc",
     "/PWA_DEMO_ENV_PROD/assets/demos/angularDemo/angular_Curriculum_base.json": "930b1bb67aacd91a98c1613ff7fb92cce7367553",
     "/PWA_DEMO_ENV_PROD/assets/demos/angularDemo/angular_Curriculum_base_.json": "32dcdb681d4d3c915b92cc72d1159e09d6201b9c",
-    "/PWA_DEMO_ENV_PROD/assets/demos/angularDemo/angular_Demos_base.json": "975c28c91224cb15e85ebeb3de513230e7866405",
+    "/PWA_DEMO_ENV_PROD/assets/demos/angularDemo/angular_Demos_base.json": "76a2cf6d533e91220afce32338552092234163ab",
     "/PWA_DEMO_ENV_PROD/assets/demos/cppDemo/cpp_Curriculum_base.json": "0e5133ca8dc03be725eb7874fd68251413735a6a",
     "/PWA_DEMO_ENV_PROD/assets/demos/cppDemo/cpp_Demos_base.json": "4362995be1566790bcd542648a6cb608507e8e00",
     "/PWA_DEMO_ENV_PROD/assets/demos/cppWebServerDemo/cppWebServer_Demos_base.json": "83c5b62fb5c4a0d9d1d8c3fe291a8cd26c0dc9b8",
