@@ -26,7 +26,10 @@ import { FractalType
         , FractalParams,
         DEFAULT_FRACTAL_PARAMS
         , FractalBenchmark
-        , FractalSliceScore } from '../../../../../_engines/fractal.engine';
+        , FractalSliceScore  } from '../../../../_engines/fractal.engine';
+import { CommonModule        } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { SharedModule        } from 'src/app/_modules/shared/shared.module';
 
 Chart.register(...registerables);
 
@@ -36,7 +39,12 @@ Chart.register(...registerables);
   templateUrl: './fractalDemo.component.html',
   styleUrl: './fractalDemo.component.css',
   providers: [{ provide: PAGE_TITLE_LOG, useValue: PAGE_MISCELANEOUS_FRACTAL_DEMO }],
-  standalone: false
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
+  standalone: true
 })
 export class FractalDemoComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
 

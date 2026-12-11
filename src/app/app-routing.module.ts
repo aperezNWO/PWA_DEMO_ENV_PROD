@@ -15,10 +15,10 @@ import { FilesGenerationXLSComponent } from './_modules/_Demos/_DemosFeatures/fi
 import { GameHanoi3dComponent        } from './_modules/_Features/games/hanoi/game-hanoi3d.component';
 import { SudokuComponent             } from './_modules/_Features/games/sudoku/game-sudoku.component';
 import { GameTetrisAIComponent       } from './_modules/_Demos/_DemosFeatures/games/game-tetris-ai/game-tetris-ai.component';
-import { VisionHUBComponent          } from './_modules/_Demos/_DemosFeatures/miscelaneous/VisionHUB/vision-HUB.component';
+import { VisionHUBComponent          } from './_modules/_Features/miscelaneous/VisionHUB/vision-HUB.component';
 import { ContactformComponent        } from './_modules/about/contactform/contactform.component';
 import { IndexComponent              } from './_modules/about/index/index.component';
-import { FractalDemoComponent        } from './_modules/_Demos/_DemosFeatures/miscelaneous/fractalDemo/fractalDemo.component';
+import { FractalDemoComponent        } from './_modules/_Features/miscelaneous/fractalDemo/fractalDemo.component';
 import { PageUrlListComponent        } from './_components/page-url-list/page-url-list.component';
 import { GridParamComponent          } from './_components/grid-param/grid-param.component';
 import { LandingComponent            } from './_components/landing/landing.component';

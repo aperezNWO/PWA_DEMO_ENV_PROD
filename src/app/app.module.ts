@@ -14,7 +14,6 @@ import { SharedModule          } from './_modules/shared/shared.module';
 import { FileGenerationModule  } from './_modules/_Demos/_DemosFeatures/files-generation/file-generation.module';
 import { GamesModule           } from './_modules/_Demos/_DemosFeatures/games/games.module';
 import { AlgorithmModule       } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm.module';
-import { MiscelaneousModule    } from './_modules/_Demos/_DemosFeatures/miscelaneous/miscelaneous.module';
 import { AboutModule           } from './_modules/about/about.module';
 import { NavComponent          } from './_modules/home/nav/nav.component';
 import { PageNotFoundComponent } from './_modules/home/page-not-found/page-not-found.component';
@@ -33,6 +32,7 @@ import { BackendService         } from './_services/BackendService/backend.servi
 import { NgbModule     } from '@ng-bootstrap/ng-bootstrap';
 import { tap, finalize } from 'rxjs';
 import { inkLingComponent } from './_modules/__Testing/LLM/InkLing/inkLing.component';
+import { NgxSignaturePadModule                         } from '@eve-sama/ngx-signature-pad';
 /**
  * 1. GLOBAL HTTP INTERCEPTOR (Functional Style)
  * Captures all network traffic and logs it.
@@ -72,10 +72,10 @@ export const loggingInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>,
 export class CustomErrorHandler implements ErrorHandler {
     private backendService = inject(BackendService);
 
-    handleError(_error: Error): void { 
-      console.error("[RUNTIME ERROR]:\n", _error); 
+    handleError(_error: Error): void {
+      console.error("[RUNTIME ERROR]:\n", _error);
       this.backendService.SetLog("[RUNTIME ERROR]", _error.message, LogType.Error);
-    } 
+    }
 }
 
 /**
@@ -91,6 +91,7 @@ export class CustomErrorHandler implements ErrorHandler {
     inkLingComponent,
   ],
   imports: [
+    NgxSignaturePadModule,
     BrowserModule,
     BrowserAnimationsModule,
     CommonModule,
@@ -102,7 +103,6 @@ export class CustomErrorHandler implements ErrorHandler {
     FileGenerationModule,
     GamesModule,
     AlgorithmModule,
-    MiscelaneousModule,
     AboutModule,
     SpeechPanelComponent,  // Standalone
     BaseSortableHeader,    // Standalone
@@ -117,7 +117,7 @@ export class CustomErrorHandler implements ErrorHandler {
     CurrencyPipe,
     { provide: LocationStrategy, useClass: HashLocationStrategy },
     { provide: ErrorHandler, useClass: CustomErrorHandler },
-    
+
     // Modern HttpClient configuration with the functional interceptor
     provideHttpClient(
       withInterceptors([loggingInterceptor])

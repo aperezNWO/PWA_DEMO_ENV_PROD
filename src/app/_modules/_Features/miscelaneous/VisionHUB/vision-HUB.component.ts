@@ -16,8 +16,11 @@ import { PAGE_MISCELANEOUS_VISION_HUB, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } fro
 import { BaseReferenceComponent                        } from 'src/app/_components/base-reference/base-reference.component';
 
 // Librariesa
-import { NgxSignaturePadComponent, NgxSignatureOptions } from '@eve-sama/ngx-signature-pad';
+import { NgxSignaturePadComponent, NgxSignatureOptions, NgxSignaturePadModule } from '@eve-sama/ngx-signature-pad';
 import { firstValueFrom, Subscription                  } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { SharedModule } from '../../../shared/shared.module';
 
 // Basic numeric enum
 enum aiFeature {
@@ -64,7 +67,13 @@ langName  =
   templateUrl: './vision-HUB.component.html',
   styleUrl: './vision-HUB.component.css',
   providers: [{ provide: PAGE_TITLE_LOG, useValue: PAGE_MISCELANEOUS_VISION_HUB }],
-  standalone: false
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+      NgxSignaturePadModule,
+  ],
+  standalone: true,
 })
 export class VisionHUBComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
 
