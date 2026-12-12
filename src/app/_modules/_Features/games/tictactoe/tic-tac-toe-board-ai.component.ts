@@ -66,6 +66,14 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   // Creativity slider removed: the backend still receives this value, now fixed
   private readonly temperature = 1.5;
 
+  // AI / Self-Play Game Loop state
+  public gameLoopEnabled = false;
+  public selfPlayXWins = 0;
+  public selfPlayOWins = 0;
+  public loopCountdownSeconds: number | null = null;
+  private loopCountdownInterval: ReturnType<typeof setInterval> | null = null;
+  private roundWinRecorded = false;
+
   public selectedModeCategory: GameModeCategory = GameModeCategory.ONLINE;
   public modeGroups: ModeGroupOption[] = [];
   public activeEngines: EngineOption[] = [];
@@ -117,6 +125,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   ngOnDestroy(): void {
+    this.clearLoopCountdown();
     if (this.animationInterval) {
       clearInterval(this.animationInterval);
       this.animationInterval = null;
@@ -143,8 +152,91 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     return this.aiMode === TicTacToeModeId.ONLINE_TWO_PLAYER;
   }
 
+  public get isAiSelfPlayMode(): boolean {
+    return !this.isOnlineTwoPlayer && !this.isLocalHumanVsComputer;
+  }
+
   public get isInteractiveMode(): boolean {
     return this.isLocalHumanVsComputer || this.isOnlineTwoPlayer;
+  }
+
+  private resetSelfPlayState(statusText: string): void {
+    this.clearLoopCountdown();
+    if (this.animationInterval) {
+      clearInterval(this.animationInterval);
+      this.animationInterval = null;
+    }
+
+    this.selfPlayXWins = 0;
+    this.selfPlayOWins = 0;
+    this.roundWinRecorded = false;
+    this.currentStep = 0;
+    this.error = '';
+    this.loading = false;
+    this.winner = statusText;
+
+    this.ticTacToeEngine.initialise();
+    this.gameHistory = [this.getEngineBoardAsNumeric()];
+    this.status_message.set(this.winner);
+  }
+
+  public onStartSelfPlay(): void {
+    this.clearLoopCountdown();
+    this.roundWinRecorded = false;
+    this.loadGame();
+  }
+
+  public onResetSelfPlay(): void {
+    this.resetSelfPlayState('Press Start to play');
+  }
+
+  public onToggleGameLoop(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.gameLoopEnabled = checked;
+
+    if (!checked) {
+      this.clearLoopCountdown();
+      return;
+    }
+
+    if (
+      this.isAiSelfPlayMode &&
+      !this.loading &&
+      !this.error &&
+      this.animationInterval === null &&
+      this.gameHistory.length > 0 &&
+      this.winner !== 'Press Start to play' &&
+      this.winner !== 'Engine changed — Press Start to play'
+    ) {
+      this.startLoopCountdown(3);
+    }
+  }
+
+  private startLoopCountdown(seconds: number): void {
+    this.clearLoopCountdown();
+    let remaining = seconds;
+    this.loopCountdownSeconds = remaining;
+
+    this.loopCountdownInterval = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        this.loopCountdownSeconds = remaining;
+      } else {
+        this.clearLoopCountdown();
+        if (this.gameLoopEnabled && this.isAiSelfPlayMode) {
+          this.roundWinRecorded = false;
+          this.loadGame();
+        }
+      }
+    }, 1000);
+  }
+
+  private clearLoopCountdown(): void {
+    if (this.loopCountdownInterval !== null) {
+      clearInterval(this.loopCountdownInterval);
+      this.loopCountdownInterval = null;
+    }
+    this.loopCountdownSeconds = null;
   }
 
   /** True when a local Human vs. Computer game is active and awaiting the player's move. */
@@ -305,6 +397,13 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }));
     this.aiMode = modeId;
 
+    if (!this.isAiSelfPlayMode) {
+      this.clearLoopCountdown();
+      this.gameLoopEnabled = false;
+      this.selfPlayXWins = 0;
+      this.selfPlayOWins = 0;
+    }
+
     for (const item of this.__languajeList) {
       item._selected = item._index === modeId;
     }
@@ -324,7 +423,14 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     // First engine in the selected mode group is selected by default
     const firstEngine = group.engines[0];
     if (firstEngine) {
+      this.clearLoopCountdown();
       this.applySelection(firstEngine.modeId);
+
+      if (this.isAiSelfPlayMode) {
+        this.resetSelfPlayState('Press Start to play');
+        return;
+      }
+
       this.loadGame();
     }
   }
@@ -447,6 +553,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
         const effective = this.getEffectiveQueryParams(params);
         const initialMode = this.resolveModeIdFromQuery(effective.mode, effective.engine);
         this.buildNestedList(initialMode);
+
+        if (this.isAiSelfPlayMode) {
+          this.resetSelfPlayState('Press Start to play');
+          return;
+        }
+
         this.loadGame();
       },
       complete: () => {},
@@ -465,6 +577,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       return;
     }
 
+    this.clearLoopCountdown();
+    this.roundWinRecorded = false;
     this.error = '';
     this.currentStep = 0;
     this.winner = 'In Progress';
@@ -707,7 +821,22 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     this.status_message.set(this.winner);
   }
 
+  private recordSelfPlayOutcomeIfNeeded(): void {
+    if (!this.isAiSelfPlayMode || !this.gameLoopEnabled || this.roundWinRecorded) {
+      return;
+    }
+    if (this.ticTacToeEngine.winner === 'X') {
+      this.selfPlayXWins++;
+      this.roundWinRecorded = true;
+    } else if (this.ticTacToeEngine.winner === 'O') {
+      this.selfPlayOWins++;
+      this.roundWinRecorded = true;
+    }
+  }
+
   animateGame() {
+    this.clearLoopCountdown();
+    this.roundWinRecorded = false;
     this.currentStep = 0;
     this.winner = 'In Progress';
     this.syncEngineWithHistoryStep(0);
@@ -715,6 +844,15 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
     if (this.animationInterval) {
       clearInterval(this.animationInterval);
+    }
+
+    if (this.gameHistory.length <= 1) {
+      this.animationInterval = null;
+      this.recordSelfPlayOutcomeIfNeeded();
+      if (this.isAiSelfPlayMode && this.gameLoopEnabled) {
+        this.startLoopCountdown(3);
+      }
+      return;
     }
 
     this.animationInterval = setInterval(() => {
@@ -725,6 +863,10 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       } else {
         clearInterval(this.animationInterval);
         this.animationInterval = null;
+        this.recordSelfPlayOutcomeIfNeeded();
+        if (this.isAiSelfPlayMode && this.gameLoopEnabled) {
+          this.startLoopCountdown(3);
+        }
       }
     }, 800);
   }
@@ -794,6 +936,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
 
     this.applySelection(Number(event.target.value) as TicTacToeModeId);
+
+    if (this.isAiSelfPlayMode) {
+      this.resetSelfPlayState('Engine changed — Press Start to play');
+      return;
+    }
+
     this.loadGame();
   }
 
