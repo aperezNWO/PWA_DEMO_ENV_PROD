@@ -78,6 +78,13 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
   public isMobile = false;
 
+  // AI Game Loop & High Score state
+  readonly gameLoopEnabled = signal<boolean>(false);
+  readonly highScore = signal<number>(0);
+  readonly loopCountdown = signal<number | null>(null);
+  private loopCountdownTimerId: ReturnType<typeof setInterval> | null = null;
+  private wasAutoPlayingBeforeGameOver = false;
+
   // Default to MANUAL + TS when no query params are present
   readonly selectedMode = signal<TetrisModeCategory>(TetrisModeCategory.MANUAL);
   readonly selectedEngine = signal<TetrisEngineCode>(TetrisEngineCode.TS);
@@ -208,10 +215,15 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
     effect(() => {
       if (this.gameOver()) {
+        const autoWasRunning = this.tetrisService.isAutoPlaying();
         this._stopLoops();
         this._stopAnimation();
-        if (this.tetrisService.isAutoPlaying()) {
+        if (autoWasRunning) {
           this.tetrisService.stopAutoPlay();
+        }
+        if (this.isAiMode() && this.gameLoopEnabled()) {
+          this.wasAutoPlayingBeforeGameOver = autoWasRunning;
+          this._startLoopCountdown(3);
         }
       }
     });
@@ -229,12 +241,56 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
   ngOnDestroy(): void {
     this.querySub$?.unsubscribe();
+    this._clearLoopCountdown();
     this._stopLoops();
     this._stopAnimation();
     this._clearRowHighlightTimers();
     if (this.tetrisService.isAutoPlaying()) {
       this.tetrisService.stopAutoPlay();
     }
+  }
+
+  public onToggleGameLoop(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.gameLoopEnabled.set(checked);
+    if (!checked) {
+      this._clearLoopCountdown();
+    } else if (this.isAiMode()) {
+      this.highScore.update((prev) => Math.max(prev, this.score()));
+      if (this.gameOver()) {
+        this._startLoopCountdown(3);
+      }
+    }
+  }
+
+  private _startLoopCountdown(seconds: number): void {
+    this._clearLoopCountdown();
+    let remaining = seconds;
+    this.loopCountdown.set(remaining);
+
+    this.loopCountdownTimerId = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        this.loopCountdown.set(remaining);
+      } else {
+        this._clearLoopCountdown();
+        const resumeAuto = this.wasAutoPlayingBeforeGameOver;
+        this.wasAutoPlayingBeforeGameOver = false;
+        this.reset({ preserveHighScore: true });
+        if (resumeAuto && this.isAiMode()) {
+          this.tetrisService.startAutoPlay();
+          this._startAiLoops();
+        }
+      }
+    }, 1000);
+  }
+
+  private _clearLoopCountdown(): void {
+    if (this.loopCountdownTimerId !== null) {
+      clearInterval(this.loopCountdownTimerId);
+      this.loopCountdownTimerId = null;
+    }
+    this.loopCountdown.set(null);
   }
 
   @HostListener('window:resize')
@@ -378,6 +434,8 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
         if (resolvedMode === TetrisModeCategory.MANUAL) {
           this._showAiPanel.set(false);
+          this.gameLoopEnabled.set(false);
+          this._clearLoopCountdown();
         }
 
         if (this.isGameReady() && modeChanged) {
@@ -389,9 +447,11 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
   initializeGame(): void {
     try {
+      this._clearLoopCountdown();
       this._clearRowHighlightTimers();
       this.clearingRows.set([]);
       this.lastScoreDelta.set(null);
+      this.highScore.set(0);
       this.tetrisEngine.reset();
       this._resetVisualState();
       this._syncState();
@@ -447,6 +507,8 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
     if (mode === TetrisModeCategory.MANUAL) {
       this._showAiPanel.set(false);
+      this.gameLoopEnabled.set(false);
+      this._clearLoopCountdown();
     }
 
     this.reset();
@@ -591,9 +653,13 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   }
 
   private _syncState(): void {
+    const currentScore = this.tetrisEngine.score;
+    if (this.isAiMode() && this.gameLoopEnabled()) {
+      this.highScore.update((prev) => Math.max(prev, currentScore));
+    }
     this._state.set({
       boardMatrix: this.tetrisEngine.board.map((r) => [...r]),
-      score: this.tetrisEngine.score,
+      score: currentScore,
       lines: this.tetrisEngine.lines,
       level: this.tetrisEngine.level,
       nextPiece: this.tetrisEngine.nextPieceType,
@@ -729,12 +795,18 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     }
   }
 
-  reset(): void {
+  reset(options?: { preserveHighScore?: boolean }): void {
+    this._clearLoopCountdown();
     this._stopLoops();
     this._stopAnimation();
     this._clearRowHighlightTimers();
     this.clearingRows.set([]);
     this.lastScoreDelta.set(null);
+
+    if (!options?.preserveHighScore) {
+      this.highScore.set(0);
+      this.wasAutoPlayingBeforeGameOver = false;
+    }
 
     if (this.tetrisService.isAutoPlaying()) {
       this.tetrisService.stopAutoPlay();
@@ -750,10 +822,12 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     if (!this.isAiMode()) return;
 
     if (this.tetrisService.isAutoPlaying()) {
+      this.wasAutoPlayingBeforeGameOver = false;
+      this._clearLoopCountdown();
       this._stopLoops();
       this.tetrisService.stopAutoPlay();
     } else {
-      if (this.gameOver()) this.reset();
+      if (this.gameOver()) this.reset({ preserveHighScore: this.gameLoopEnabled() });
       this.tetrisService.startAutoPlay();
       this._startAiLoops();
     }

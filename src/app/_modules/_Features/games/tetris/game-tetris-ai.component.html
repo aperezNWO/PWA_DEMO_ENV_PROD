@@ -143,9 +143,21 @@
             <span class="stat-label">Score</span>
             <span class="stat-value" [class.score-updated]="lastScoreDelta() !== null">{{ score() }}</span>
           </div>
+          @if (isAiMode() && gameLoopEnabled()) {
+            <div class="stat-row">
+              <span class="stat-label">High Score</span>
+              <span class="stat-value">{{ highScore() }}</span>
+            </div>
+          }
           <div class="stat-row"><span class="stat-label">Lines</span><span class="stat-value">{{ lines() }}</span></div>
           <div class="stat-row"><span class="stat-label">Level</span><span class="stat-value">{{ level() }}</span></div>
           <div class="stat-row"><span class="stat-label">Next</span> <span class="stat-value">{{ getPieceName(nextPiece()) }}</span></div>
+
+          @if (isAiMode() && gameLoopEnabled() && loopCountdown() !== null) {
+            <div class="mode-indicator balanced">
+              next game begins in {{ loopCountdown() }} secs
+            </div>
+          }
 
           @if (gameOver()) {
             <div class="game-over">GAME OVER</div>
@@ -167,6 +179,14 @@
           <button type="button" class="ctrl-btn" (click)="reset()">↺ Reset</button>
 
           @if (isAiMode()) {
+            <label class="ctrl-btn" style="display: inline-flex; align-items: center; gap: 6px;">
+              <input
+                type="checkbox"
+                [checked]="gameLoopEnabled()"
+                (change)="onToggleGameLoop($event)">
+              Game Loop
+            </label>
+
             <button type="button" class="ctrl-btn"
                     [class.active]="tetrisService.isAutoPlaying()"
                     (click)="toggleAutoPlay()">
