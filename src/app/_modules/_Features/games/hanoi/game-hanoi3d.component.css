@@ -1,44 +1,37 @@
 /* ═══════════════════════════════════════════
    HANOI 3D — Component Styles
-   Mobile-first responsive layout
+   Aligned with SPA shell & footer visibility
 ════════════════════════════════════════════ */
 
 :host {
   --accent:      #f0a000;
   --danger:      #c0392b;
-  --surface:     #1e1e1e;
-  --surface-2:   #2a2a2a;
-  --surface-3:   #333333;
-  --border:      #3a3a3a;
-  --text:        #e8e0d0;
-  --text-muted:  #888880;
+  --surface-2:   rgba(20, 38, 62, 0.72);
+  --surface-3:   rgba(30, 54, 86, 0.85);
+  --border:      rgba(100, 181, 246, 0.25);
+  --text:        inherit;
+  --text-muted:  rgba(220, 235, 250, 0.75);
   --radius:      6px;
   --panel-width: 270px;
-  --toolbar-h:   56px;        /* mobile bottom toolbar height */
-  font-family:   'Courier New', Courier, monospace;
-  color:         var(--text);
   display:       block;
 }
 
-/* ── PAGE WRAPPER ── */
+/* ── PAGE WRAPPER (transparent to inherit SPA background & footer flow) ── */
 .hanoi-page {
-  background: var(--surface);
-  min-height: 100vh;
-  /* leave room for the fixed mobile toolbar */
-  padding: 0 8px calc(var(--toolbar-h) + 16px);
+  background: transparent;
+  padding: 0 8px 12px;
   box-sizing: border-box;
 }
 
 /* ── HEADER ── */
 .hanoi-header {
-  padding: 10px 0 6px;
+  padding: 8px 0 6px;
 }
 
 .hanoi-title {
-  margin: 0 0 4px;
-  /* scale down on very small screens */
-  font-size: clamp(1rem, 4vw, 1.35rem);
-  letter-spacing: 0.06em;
+  margin: 0;
+  font-size: clamp(1rem, 3.5vw, 1.3rem);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -46,20 +39,50 @@
   color: var(--accent);
 }
 
+/* ── STATUS BARS BELOW GAME PAD ── */
+.status-bars-below {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.live-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: clamp(0.75rem, 2.4vw, 0.84rem);
+  box-sizing: border-box;
+}
+
+.live-status-bar.solved {
+  border-color: #2ecc71;
+  border-left-color: #2ecc71;
+}
+
 .stats-row {
   display: flex;
   gap: 6px;
   justify-content: center;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .stat-badge {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 2px 8px;
-  font-size: clamp(0.65rem, 2.5vw, 0.78rem);
+  padding: 3px 9px;
+  font-size: clamp(0.7rem, 2.3vw, 0.8rem);
   color: var(--text-muted);
 }
 
@@ -84,13 +107,10 @@
   transition: width 0.4s ease;
 }
 
-/* ── MAIN LAYOUT ──
-   Mobile: single column, canvas on top, panel below.
-   Desktop (≥ 700px): side-by-side row.
-────────────────────────────────────────────── */
+/* ── MAIN LAYOUT ── */
 .hanoi-layout {
   display: flex;
-  flex-direction: column;       /* mobile: stack vertically */
+  flex-direction: column;
   gap: 10px;
   justify-content: center;
   align-items: center;
@@ -99,7 +119,7 @@
 
 @media (min-width: 700px) {
   .hanoi-layout {
-    flex-direction: row;        /* desktop: side by side */
+    flex-direction: row;
     align-items: flex-start;
   }
 }
@@ -107,20 +127,18 @@
 /* ── CANVAS WRAP ── */
 .canvas-wrap {
   position: relative;
-  width: 100%;                  /* fill the column on mobile */
+  width: 100%;
   max-width: 600px;
 }
 
-/* The THREE.js container: fluid width, fixed aspect ratio via padding trick */
 .renderer-container {
   width: 100%;
-  /* 4:3 aspect on mobile; overridden by JS resize */
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
+  max-height: 360px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
   background: #111;
-  /* touch-action: none lets OrbitControls handle all touch events cleanly */
   touch-action: none;
 }
 
@@ -130,77 +148,24 @@
   height: 100% !important;
 }
 
-/* ── OVERLAYS ── */
-.solved-overlay,
-.start-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(3px);
-  border-radius: var(--radius);
-  z-index: 10;
-}
-
-.overlay-card {
-  background: var(--surface-2);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: clamp(16px, 5vw, 28px) clamp(16px, 6vw, 36px);
-  text-align: center;
-  box-shadow: 0 0 32px rgba(240, 160, 0, 0.2);
-  max-width: min(260px, 80vw);
-}
-
-.overlay-icon {
-  font-size: clamp(1.6rem, 6vw, 2.4rem);
-  margin-bottom: 8px;
-}
-
-.overlay-card h3 {
-  margin: 0 0 8px;
-  font-size: clamp(0.9rem, 3.5vw, 1.1rem);
-  color: var(--accent);
-  letter-spacing: 0.04em;
-}
-
-.overlay-card p {
-  margin: 0 0 6px;
-  font-size: clamp(0.72rem, 2.5vw, 0.82rem);
-  color: var(--text-muted);
-  line-height: 1.5;
-}
-
-.hint {
-  font-size: clamp(0.65rem, 2vw, 0.74rem) !important;
-  color: #666 !important;
-  font-style: italic;
-}
-
-/* ── CONTROLS PANEL ──
-   Mobile: full width below the canvas.
-   Desktop: fixed-width sidebar beside the canvas.
-────────────────────────────────────────────── */
+/* ── CONTROLS PANEL ── */
 .controls-panel {
-  width: 100%;                  /* mobile: full width */
+  width: 100%;
   max-width: 600px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px;
   text-align: left;
-  max-height: 55vh;             /* scrollable on mobile */
+  max-height: 360px;
   overflow-y: auto;
   box-sizing: border-box;
 }
 
 @media (min-width: 700px) {
   .controls-panel {
-    width: var(--panel-width);  /* desktop: fixed sidebar width */
+    width: var(--panel-width);
     max-width: var(--panel-width);
-    max-height: 480px;
     flex-shrink: 0;
   }
 }
@@ -232,9 +197,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: clamp(0.72rem, 2.5vw, 0.78rem);
-  margin-bottom: 8px;           /* slightly taller tap targets on mobile */
-  color: var(--text);
+  font-size: clamp(0.74rem, 2.4vw, 0.8rem);
+  margin-bottom: 8px;
 }
 
 .ctrl-row span {
@@ -252,19 +216,17 @@
   flex: 1;
   accent-color: var(--accent);
   cursor: pointer;
-  /* taller hit area — important for touch */
   height: 20px;
   min-width: 80px;
 }
 
-/* Color picker rows */
 .ctrl-color-row {
   justify-content: space-between;
 }
 
 .ctrl-color-row input[type="color"] {
   width: 40px;
-  height: 28px;                 /* larger tap target on mobile */
+  height: 28px;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: none;
@@ -272,47 +234,17 @@
   padding: 0;
 }
 
-/* ── TOOLBAR ──
-   Mobile: fixed to the bottom of the viewport so it's always reachable.
-   Desktop: static flow position, centered.
-────────────────────────────────────────────── */
+/* ── TOOLBAR (stays in document flow so footer is never covered) ── */
 .hanoi-toolbar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
   display: flex;
-  gap: 6px;
+  gap: 8px;
   justify-content: center;
-  flex-wrap: nowrap;
-  overflow-x: auto;             /* scroll if buttons overflow on tiny screens */
-  background: var(--surface-2);
-  border-top: 1px solid var(--border);
-  padding: 8px 10px;
-  height: var(--toolbar-h);
-  align-items: center;
+  flex-wrap: wrap;
+  padding: 6px 4px;
   box-sizing: border-box;
-  /* hide scrollbar but keep scrollability */
-  scrollbar-width: none;
-}
-
-.hanoi-toolbar::-webkit-scrollbar { display: none; }
-
-@media (min-width: 700px) {
-  .hanoi-toolbar {
-    position: static;           /* desktop: back in normal flow */
-    background: transparent;
-    border-top: none;
-    padding: 4px 0;
-    height: auto;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .hanoi-page {
-    padding-bottom: 16px;       /* restore normal padding on desktop */
-  }
 }
 
 /* ── BUTTONS ── */
@@ -320,29 +252,19 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  /* mobile: taller tap target (min 44px) */
-  padding: 10px 14px;
+  padding: 8px 13px;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  font-size: clamp(0.72rem, 2.5vw, 0.8rem);
-  font-family: inherit;
+  font-size: clamp(0.74rem, 2.4vw, 0.82rem);
   cursor: pointer;
   text-decoration: none;
   transition: opacity 0.15s, transform 0.1s;
   white-space: nowrap;
-  min-height: 40px;
-  -webkit-tap-highlight-color: transparent; /* remove tap flash on iOS */
+  min-height: 36px;
 }
 
-@media (min-width: 700px) {
-  .btn {
-    padding: 6px 14px;
-    min-height: auto;
-  }
-}
-
-.btn:hover   { opacity: 0.85; transform: translateY(-1px); }
-.btn:active  { transform: translateY(0); opacity: 0.7; }
+.btn:hover   { opacity: 0.88; transform: translateY(-1px); }
+.btn:active  { transform: translateY(0); opacity: 0.75; }
 
 .btn-primary {
   background: var(--accent);
@@ -351,16 +273,10 @@
   font-weight: bold;
 }
 
-.btn-start {
-  font-size: clamp(0.85rem, 3vw, 0.95rem);
-  padding: 10px 22px;
-  margin-top: 10px;
-}
-
 .btn-secondary {
   background: var(--surface-3);
-  color: var(--text);
-  border-color: var(--border);
+  color: #eef6ff;
+  border-color: rgba(100, 181, 246, 0.35);
 }
 
 .btn-danger,
@@ -368,47 +284,39 @@
   background: var(--danger);
   color: #fff;
   border-color: var(--danger);
-  font-family: inherit;
-  font-size: clamp(0.72rem, 2.5vw, 0.8rem);
+  font-size: clamp(0.74rem, 2.4vw, 0.82rem);
   border-radius: var(--radius);
-  padding: 10px 14px;
+  padding: 8px 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
+  min-height: 36px;
   white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (min-width: 700px) {
-  .btn-danger,
-  .reset-button {
-    padding: 6px 14px;
-    min-height: auto;
-  }
 }
 
 .btn-ghost {
-  background: transparent;
-  color: var(--text-muted);
-  border-color: var(--border);
+  background: rgba(25, 48, 78, 0.9);
+  color: #eef6ff;
+  border-color: rgba(100, 181, 246, 0.45);
+  font-weight: 500;
 }
 
-.btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+.btn-ghost:hover {
+  background: rgba(38, 72, 116, 0.95);
+  color: #ffffff;
+  border-color: var(--accent);
+}
 
 /* ── SCROLLBAR (panel) ── */
 .controls-panel::-webkit-scrollbar       { width: 4px; }
-.controls-panel::-webkit-scrollbar-track { background: var(--surface-2); }
+.controls-panel::-webkit-scrollbar-track { background: transparent; }
 .controls-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
-/* ── LINKS ── */
+/* ── LINKS & DIVIDERS ── */
 a {
-  color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
-
-a:hover { color: var(--accent); }
 
 hr {
   border: none;
