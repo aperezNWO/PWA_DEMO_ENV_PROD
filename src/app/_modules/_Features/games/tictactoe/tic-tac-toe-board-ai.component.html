@@ -237,16 +237,6 @@
       </section>
     }
 
-    <!-- Game Info -->
-    @if (!loading && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
-      <div class="game-info">
-        @if (!isInteractiveMode) {
-          <p><strong>Step {{ currentStep }} / {{ gameHistory.length - 1 }}</strong></p>
-        }
-        <p><strong>{{ this.winner }}</strong></p>
-      </div>
-    }
-
     <!-- AI / Self-Play Game Loop scoreboard -->
     @if (isAiSelfPlayMode && gameLoopEnabled) {
       <div class="online-scoreboard">
@@ -262,6 +252,16 @@
         <span class="score-o">[O] - {{ oWins }} WINS</span>
         <span class="score-divider">/</span>
         <span class="score-x">[X] - {{ xWins }} WINS</span>
+      </div>
+    }
+
+    <!-- Game Info -->
+    @if (!loading && gameHistory.length > 0 && (!isOnlineTwoPlayer || lobby.phase() === 'PLAYING')) {
+      <div class="game-info">
+        @if (!isInteractiveMode) {
+          <p><strong>Step {{ currentStep }} / {{ gameHistory.length - 1 }}</strong></p>
+        }
+        <p><strong>{{ this.winner }}</strong></p>
       </div>
     }
   </div>
