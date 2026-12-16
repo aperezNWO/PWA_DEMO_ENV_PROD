@@ -80,7 +80,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   public isMobile = false;
 
   // AI Game Loop & High Score state
-  readonly gameLoopEnabled = signal<boolean>(false);
+  readonly gameLoopEnabled = signal<boolean>(true);
   readonly highScore = signal<number>(0);
   readonly loopCountdown = signal<number | null>(null);
   private loopCountdownTimerId: ReturnType<typeof setInterval> | null = null;

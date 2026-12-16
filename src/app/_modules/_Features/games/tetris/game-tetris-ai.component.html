@@ -176,22 +176,26 @@
 
         <!-- CONTROLS -->
         <div class="controls">
-          <button type="button" class="ctrl-btn" (click)="reset()">↺ Reset</button>
+
 
           @if (isAiMode()) {
             <label class="ctrl-btn" style="display: inline-flex; align-items: center; gap: 6px;">
+
+              <button type="button" class="ctrl-btn"
+                      [class.active]="tetrisService.isAutoPlaying()"
+                      (click)="toggleAutoPlay()">
+                {{ tetrisService.isAutoPlaying() ? '⏹ Stop AI' : '▶ Start AI' }}
+              </button>
+
               <input
                 type="checkbox"
                 [checked]="gameLoopEnabled()"
                 (change)="onToggleGameLoop($event)">
               Game Loop
-            </label>
 
-            <button type="button" class="ctrl-btn"
-                    [class.active]="tetrisService.isAutoPlaying()"
-                    (click)="toggleAutoPlay()">
-              {{ tetrisService.isAutoPlaying() ? '⏹ Stop AI' : '▶ Start AI' }}
-            </button>
+            <button type="button" class="ctrl-btn" (click)="reset()">↺ Reset</button>
+
+            </label>
           }
         </div>
 

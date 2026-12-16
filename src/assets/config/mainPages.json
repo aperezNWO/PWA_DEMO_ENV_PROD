@@ -323,8 +323,8 @@
         "pages"      : [
           { "id" : 1, "url" : "/GamesSudoku"                        , "text": "[GAMES - SUDOKU]"           },
           { "id" : 2, "url" : "/GamesHanoi3d"                       , "text": "[GAMES - HANOI 3d]"         },
-          { "id" : 4, "url" : "/GamesTicTacToeAI"                   , "text": "[GAMES - TIC-TAC-TOE]"      },
-          { "id" : 6, "url" : "/GamesTetrisAI"                      , "text": "[GAMES - TETRIS]"           },
+          { "id" : 4, "url" : "/GamesTicTacToeAI"                   , "text": "[GAMES - TIC-TAC-TOE]"      , "routerLink" : "/GamesTicTacToeAI"  , "queryParams" : "{ mode: '3' , engine : 'CPP' }"},
+          { "id" : 6, "url" : "/GamesTetrisAI"                      , "text": "[GAMES - TETRIS]"           , "routerLink" : "/GamesTetrisAI"     , "queryParams" : "{ mode: '2' , engine : 'TS'  }"},
           { "id" : 7, "url" : "/RubikCube"                          , "text": "[GAMES - RUBIK CUBE]"       }
         ]
       },

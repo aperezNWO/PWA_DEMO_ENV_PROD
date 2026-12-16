@@ -67,7 +67,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   private readonly temperature = 1.5;
 
   // AI / Self-Play Game Loop state
-  public gameLoopEnabled = false;
+  public gameLoopEnabled = true;
   public selfPlayXWins = 0;
   public selfPlayOWins = 0;
   public loopCountdownSeconds: number | null = null;
