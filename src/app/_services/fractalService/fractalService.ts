@@ -6,7 +6,7 @@ import { inject, Injectable } from "@angular/core";
 import { ConfigService } from "../__Utils/ConfigService/config.service";
 import { BackendLanguage, DEFAULT_BOUNDS_JULIA, DEFAULT_BOUNDS_MANDELBROT, DEFAULT_BOUNDS_MANDELBROT_WASM, FERN_SENTINEL, FractalBounds, FractalEngine, FractalParams, FractalPoint, FractalType } from "src/app/_engines/fractal.engine";
 import { FractalRequest, FractalResponse } from 'src/app/grpc/fractal';
-import __wbg_init, { FractalEngine as WasmFractalEngine, InitOutput } from 'src/assets/wasm/fractal-wasm/rust_demo_wasm';
+import __wbg_init, { FractalEngine as WasmFractalEngine, InitOutput } from 'src/assets/wasm/rust-wasm/rust_demo_wasm';
 import { WASM_OFFSET } from '../../_engines/fractal.engine';
 
 @Injectable({ providedIn: 'root' })
@@ -382,7 +382,7 @@ export class FractalService extends BaseService {
   private async initWasm(): Promise<{ engine: WasmFractalEngine; module: InitOutput }> {
     if (!this.wasmInitialized) {
       // Capture the initialized WASM module output containing .memory
-      this.wasmModule = await __wbg_init('assets/wasm/fractal-wasm/rust_demo_wasm_bg.wasm');
+      this.wasmModule = await __wbg_init('assets/wasm/rust-wasm/rust_demo_wasm_bg.wasm');
       this.wasmInitialized = true;
     }
     if (!this.engineInstance) {

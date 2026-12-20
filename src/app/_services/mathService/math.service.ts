@@ -56,7 +56,7 @@ interface CollisionWasmExports {
 @Injectable({ providedIn: 'root' })
 export class mathService {
   private exports: CollisionWasmExports | null = null;
-  private readonly defaultWasmUrl = 'assets/wasm/collision_engine-wasm/collision_engine.wasm';
+  private readonly defaultWasmUrl = 'assets/wasm/zig_engine-wasm/zig_engine.wasm';
   private lastLoggedEngine: MathEngine | null = null;
 
   async init(wasmUrl = this.defaultWasmUrl): Promise<void> {
