@@ -23,19 +23,7 @@
         "field_6"          : "https://en.wikipedia.org/wiki/Computer_vision",
         "field_10"         : "c094e0c5-c29b-4bdf-91ea-8204bb6e8942"
     },
-    {
-		"id"               : 3,
-        "done"             : true,
-        "name"             : "MISCELLANEOUS - Chat",
-        "description"      : "Sockets Client / Server",
-        "field_1"          : "v17, Node.js, Sockets,  Chat, Codesandbox",
-        "field_2"          : "./#/Chat",
-        "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/miscelaneous/chat/chat/chat.component.ts",
-        "field_4"          : "./#/Chat",
-        "field_6"          : "https://socket.io/get-started/chat/"  ,
-        "field_10"         : "415b3965-c5ef-4953-8484-080c34df691f"
-    },
-    {
+  {
 		"id"               : 5,
         "done"             : true,
         "name"             : "MISCELLANEOUS - Fractal Demo",
@@ -50,8 +38,8 @@
     {
 	    "id"               : 13,
         "done"             : true,
-        "name"             : "MISCELLANEOUS - LLM API TESTING",
-        "description"      : "MISCELLANEOUS - LLM API TESTING",
+        "name"             : "ABOUT - LLM API TESTING",
+        "description"      : "ABOUT - LLM API TESTING",
         "field_1"          : "LLM, Groq, API ",
         "field_2"          : "./#/LLMApiTesting",
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/miscelaneous/LLMApiTesting/LLMApiTesting.component.ts",
@@ -122,8 +110,8 @@
    {
 	    	"id"               : 14,
         "done"             : true,
-        "name"             : "Games - Hanoi Towers 3d",
-        "description"      : "Games - Hanoi Towers 3d",
+        "name"             : "Games - Hanoi Towers",
+        "description"      : "Games - Hanoi Towers",
         "field_1"          : "v17, Recursion Algorithms, observable, THREE,TWEEN",
         "field_2"          : "./#/GamesHanoi3d",
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/game-hanoi3d/game-hanoi3d.component.ts",
@@ -149,9 +137,9 @@
         "name"             : "Games - Tetris",
         "description"      : "Games - Tetris",
         "field_1"          : "v17,  Genetic Algorithm,  A.I.",
-        "field_2"          : "./#/GamesTetrisAI?mode=1&engine=TS",
+        "field_2"          : "./#/GamesTetrisAI?mode=2&engine=TS",
         "field_3"          : "https://github.com/aperezNWO/PWA_DEMO_ENV_PROD/blob/main/src/app/_modules/_Demos/_DemosFeatures/games/game-tetris-ai/game-tetris-ai.component.ts",
-        "field_4"          : "./#/GamesTetrisAI?mode=1&engine=TS",
+        "field_4"          : "./#/GamesTetrisAI?mode=2&engine=TS",
         "field_6"          : "https://en.wikipedia.org/wiki/Genetic_algorithm" ,
         "field_10"         : "7aff06eb-556e-422e-aef5-6fadc241f4fd"
     },

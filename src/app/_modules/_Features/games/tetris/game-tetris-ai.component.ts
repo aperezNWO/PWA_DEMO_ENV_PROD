@@ -114,7 +114,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     },
     {
       id: TetrisModeCategory.AI,
-      label: 'AI (Genetic Heuristic)',
+      label: 'ML (Inference)',
       defaultEngine: TetrisEngineCode.TS,
       engines: [
         {
