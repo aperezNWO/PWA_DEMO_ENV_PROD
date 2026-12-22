@@ -343,9 +343,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
 --[_] Load testing.
 
---[_] Rust http intercept.
-
-
 -- [_] Artophic Rattle demo.
 
 -- [_] girreverse / gitmcp.
@@ -366,7 +363,7 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
 -- [_] Shortest Path component (legacy) only available on index.
 
---[_] Game Engine Federation.
+-- [_] Game Engine Federation.
 
         --[_] A great way to structure this in your demo is to assign each game (or each variant of a game) to a different Wasm language so visitors can test client-side execution side by side.
 
@@ -384,11 +381,13 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
         --[_] unify hanoi engine / add other language.
 
+              --[_] rust
+
         --[_] unify tetris engine / add other language.
 
               --[_] VOICE COMMAND.
 
-              --[_] rust/zig - TETRIS A.I. GENETIC ALGORITHM.
+              --[_] zig - TETRIS A.I. GENETIC ALGORITHM.
 
               --[_] service / engine.
 

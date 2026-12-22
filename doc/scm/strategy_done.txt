@@ -2,17 +2,19 @@
 // STRATEGY DONE
 /////////////////////////////////////////////////////////////////
 
+-- [x] Rust http intercept.
+
 -- [x] [DEMOS - SPRINGBOOT / JAVA] delete index link
 
 -- [x] Delete. Unused items from angular demo.
 
 -- [x] remove unused '?pageName=' from index.
 
---[x] tic tac human vs machine play a.i. (additional engine to typescript)
+-- [x] tic tac human vs machine play a.i. (additional engine to typescript)
 
---[x] tic tac self play a.i. (neural network).
+-- [x] tic tac self play a.i. (neural network).
 
---[X] select engine for other tic tac toe options.
+-- [X] select engine for other tic tac toe options.
 
 --[x] tictac toe query param error ask claude.
 
