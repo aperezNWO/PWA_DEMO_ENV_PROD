@@ -379,10 +379,21 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
 --[_] C++ PENSUM.
 
---[x] [DEMOS - SPRINGBOOT / JAVA] delete index link
+-- [_] two player a.i. games.
 
--- [x] Delete. Unused items from angular demo.
+-- [_] SortBenchmarkWASM && big O.
 
--- [x] remove unused '?pageName=' from index.
+-- [_] ShortestPathWASM && big O.
+
+-- [_] Breakout wasm.
+
+-- [_] Wasm angular call.
+
+-- [_] Shortest Path component (legacy) only available on index.
+
+-- [_] Artophic Rattle demo.
+
+-- [_] girreverse / gitmcp.
+
 
 ////////////////////////////////////////////////////////////////////////////////

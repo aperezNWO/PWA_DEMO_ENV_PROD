@@ -2,6 +2,12 @@
 // STRATEGY DONE
 /////////////////////////////////////////////////////////////////
 
+-- [x] [DEMOS - SPRINGBOOT / JAVA] delete index link
+
+-- [x] Delete. Unused items from angular demo.
+
+-- [x] remove unused '?pageName=' from index.
+
 --[x] tic tac human vs machine play a.i. (additional engine to typescript)
 
 --[x] tic tac self play a.i. (neural network).
