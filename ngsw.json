@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1797986738972,
+  "timestamp": 1798068866404,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -137,7 +137,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Curriculum_base.json": "d9a5f04e6eb21310eab505a8c000ac28a6b050bb",
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Demos_base.json": "dd511ad3e2ccd52c88b89bacb34328c9a04445b9",
     "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Curriculum_base.json": "25cb6b86da17911447dccc5739280a1dd446da35",
-    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "8a6bbb93abfad92eadd68063d8431e6774d23bc4",
+    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "c93bec38a2fecbee65de4138ba17be1595ffdd09",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Curriculum_base.json": "41a5121544c5c4227848ec6d2f60dbb8e2dfa5c2",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Demos_base.json": "54a2d63ed3360314360e552cc95b7b5f37223ed0",
     "/PWA_DEMO_ENV_PROD/assets/demos/swiftDemo/swift_Demos_base.json": "454dae4c2edf2c8ea4c7f57f8344f5f55842a865",
