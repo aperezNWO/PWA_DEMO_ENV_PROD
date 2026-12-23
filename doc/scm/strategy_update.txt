@@ -398,10 +398,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
                       -- [_] manual mode.
 
-                      -- [_] physics mode.
-
-                      -- [_] g.a.
-
-                      -- [_] inference.
+                      -- [_] Discrete Hit-Testing.
 
 ////////////////////////////////////////////////////////////////////////////////
