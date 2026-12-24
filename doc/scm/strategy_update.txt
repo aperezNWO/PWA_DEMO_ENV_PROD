@@ -403,8 +403,14 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
   -- [_] WASM.
 
+        -- [_] BREAKOUT - Discrete Hit-Testing.
+
+        -- [_] RESTFUL UNIT TESTING.
+
   -- [_] HTTP RESTFUL.
 
   -- [_] RUST CURRICULUM.
+
+  -- [_] RUST_DEMO_REST_WASM.
 
 ////////////////////////////////////////////////////////////////////////////////
