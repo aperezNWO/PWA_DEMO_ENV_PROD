@@ -1,6 +1,6 @@
 [
   {
-	    	"id"              : 3,
+	     "id"               : 3,
        "done"             : true,
        "name"             : "[SQL QUERY DEMO - CSV]",
        "description"      : "Quering MS SQL Server Database- Generate CSV File",
@@ -58,5 +58,17 @@
        "field_6"          : "https://www.geeksforgeeks.org/dijkstras-shortest-path-algorithm-greedy-algo-7/",
        "field_4"          : "",
        "field_10"         : "84f75a3c-335f-4f4d-a0d9-cf50775763a1"
+   },
+   {
+       "id"              : 3,
+       "done"             : true,
+       "name"             : "Algorithm - Colission",
+       "description"      : "Algorithm - Colission",
+       "field_1"          : "v17, Canvas, Collision, Math.js",
+       "field_2"          : "./#/AlgorithmCollision?langName=RSWASM",
+       "field_3"          : "",
+       "field_4"          : "",
+       "field_6"          : "https://en.wikipedia.org/wiki/Collision" ,
+       "field_10"         : ""
    }
 ]
