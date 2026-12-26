@@ -10,6 +10,11 @@ export class FractalEngine {
     constructor();
 }
 
+/**
+ * JS/Angular-facing entry point exported by wasm-bindgen.
+ */
+export function wasm_run_random_dijkstra(): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
@@ -19,10 +24,12 @@ export interface InitOutput {
     readonly fractalengine_buffer_ptr: (a: number) => number;
     readonly fractalengine_generate: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly fractalengine_new: () => number;
+    readonly wasm_run_random_dijkstra: () => [number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;
+    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

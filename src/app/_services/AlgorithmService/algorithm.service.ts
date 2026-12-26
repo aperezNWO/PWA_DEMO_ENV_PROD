@@ -1,13 +1,16 @@
 import { Injectable    } from '@angular/core';
 import { HttpClient    } from '@angular/common/http';
-import { Observable    } from 'rxjs';
 import { BaseService   } from '../__baseService/base.service';
 import { ConfigService } from '../__Utils/ConfigService/config.service';
+import { defer, from, map, Observable         } from 'rxjs';
+import __wbg_init, { wasm_run_random_dijkstra } from 'src/assets/wasm/rust-wasm/wasm_engine';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AlgorithmService extends BaseService {
+    //
+    private wasmInitPromise: Promise<unknown> | null = null;
     //
     constructor(public http: HttpClient, public _configService : ConfigService) {
         //
@@ -245,6 +248,26 @@ export class AlgorithmService extends BaseService {
     let regExData : Observable<string> =  this.http.get<string>(p_url,this.HTTPOptions_Text);
     //
     return regExData;
+  }
+  ///////////////////////////////////////////////////////////////
+  // WASM METHODS
+  ///////////////////////////////////////////////////////////////
+  private ensureWasmInitialized(): Promise<unknown> {
+      if (!this.wasmInitPromise) {
+        this.wasmInitPromise = __wbg_init('assets/wasm/rust-wasm/wasm_engine_bg.wasm');
+      }
+      return this.wasmInitPromise;
+    }
+
+    getRandomVertexWasm(vertexSize: number, sourcePoint: number): Observable<string> {
+      // Current Rust export uses fixed defaults (9 vertices, source 0); keep signature
+      // parity with your other backends until parameters are plumbed through Rust.
+      void vertexSize;
+      void sourcePoint;
+
+      return defer(() => from(this.ensureWasmInitialized())).pipe(
+        map(() => wasm_run_random_dijkstra())
+      );
   }
   ///////////////////////////////////////////////////////////////
 }
