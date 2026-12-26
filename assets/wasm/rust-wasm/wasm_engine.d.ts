@@ -4,13 +4,7 @@
 export class FractalEngine {
     free(): void;
     [Symbol.dispose](): void;
-    /**
-     * Returns the element count of the buffer
-     */
     buffer_len(): number;
-    /**
-     * Returns a pointer to the start of the buffer in WebAssembly memory
-     */
     buffer_ptr(): number;
     generate(kind: number, x_min: number, x_max: number, y_min: number, y_max: number, max_iterations: number): void;
     constructor();

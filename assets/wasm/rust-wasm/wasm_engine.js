@@ -12,7 +12,6 @@ export class FractalEngine {
         wasm.__wbg_fractalengine_free(ptr, 0);
     }
     /**
-     * Returns the element count of the buffer
      * @returns {number}
      */
     buffer_len() {
@@ -20,7 +19,6 @@ export class FractalEngine {
         return ret >>> 0;
     }
     /**
-     * Returns a pointer to the start of the buffer in WebAssembly memory
      * @returns {number}
      */
     buffer_ptr() {
