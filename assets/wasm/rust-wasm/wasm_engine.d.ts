@@ -1,6 +1,15 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export class CollisionEngine {
+    free(): void;
+    [Symbol.dispose](): void;
+    is_stopped(): boolean;
+    constructor();
+    state_ptr(): number;
+    step(x: number, y: number, vx: number, vy: number, radius: number, mass: number, gravity: number, friction: number, restitution: number, width: number, height: number, collision_count: number): void;
+}
+
 export class FractalEngine {
     free(): void;
     [Symbol.dispose](): void;
@@ -19,7 +28,12 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly __wbg_collisionengine_free: (a: number, b: number) => void;
     readonly __wbg_fractalengine_free: (a: number, b: number) => void;
+    readonly collisionengine_is_stopped: (a: number) => number;
+    readonly collisionengine_new: () => number;
+    readonly collisionengine_state_ptr: (a: number) => number;
+    readonly collisionengine_step: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => void;
     readonly fractalengine_buffer_len: (a: number) => number;
     readonly fractalengine_buffer_ptr: (a: number) => number;
     readonly fractalengine_generate: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
