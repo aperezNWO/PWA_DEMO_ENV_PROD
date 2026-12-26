@@ -1,5 +1,56 @@
 /* @ts-self-types="./wasm_engine.d.ts" */
 
+export class CollisionEngine {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        CollisionEngineFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_collisionengine_free(ptr, 0);
+    }
+    /**
+     * @returns {boolean}
+     */
+    is_stopped() {
+        const ret = wasm.collisionengine_is_stopped(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    constructor() {
+        const ret = wasm.collisionengine_new();
+        this.__wbg_ptr = ret;
+        CollisionEngineFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {number}
+     */
+    state_ptr() {
+        const ret = wasm.collisionengine_state_ptr(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} vx
+     * @param {number} vy
+     * @param {number} radius
+     * @param {number} mass
+     * @param {number} gravity
+     * @param {number} friction
+     * @param {number} restitution
+     * @param {number} width
+     * @param {number} height
+     * @param {number} collision_count
+     */
+    step(x, y, vx, vy, radius, mass, gravity, friction, restitution, width, height, collision_count) {
+        wasm.collisionengine_step(this.__wbg_ptr, x, y, vx, vy, radius, mass, gravity, friction, restitution, width, height, collision_count);
+    }
+}
+if (Symbol.dispose) CollisionEngine.prototype[Symbol.dispose] = CollisionEngine.prototype.free;
+
 export class FractalEngine {
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
@@ -177,6 +228,9 @@ function __wbg_get_imports() {
     };
 }
 
+const CollisionEngineFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_collisionengine_free(ptr, 1));
 const FractalEngineFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_fractalengine_free(ptr, 1));

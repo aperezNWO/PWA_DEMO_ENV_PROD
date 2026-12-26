@@ -1,8 +1,11 @@
-
 import { Injectable } from '@angular/core';
 import { evaluate } from 'mathjs';
+import __wbg_init, {
+  CollisionEngine as WasmCollisionEngine,
+  InitOutput,
+} from 'src/assets/wasm/rust-wasm/wasm_engine';
 
-export type MathEngine = 'typescript' | 'wasm';
+export type MathEngine = 'typescript' | 'rust-wasm' | 'zig-wasm';
 
 export interface PhysicsSnapshot {
   x: number;
@@ -55,56 +58,76 @@ interface CollisionWasmExports {
 
 @Injectable({ providedIn: 'root' })
 export class mathService {
-  private exports: CollisionWasmExports | null = null;
-  private readonly defaultWasmUrl = 'assets/wasm/zig_engine-wasm/zig_engine.wasm';
+  // Rust Wasm state
+  private rustModule: InitOutput | null = null;
+  private collisionEngine: WasmCollisionEngine | null = null;
+  private readonly defaultRustWasmUrl = 'assets/wasm/rust-wasm/wasm_engine_bg.wasm';
+
+  // Zig Wasm state
+  private zigExports: CollisionWasmExports | null = null;
+  private readonly defaultZigWasmUrl = 'assets/wasm/zig_engine-wasm/zig_engine.wasm';
+
   private lastLoggedEngine: MathEngine | null = null;
 
-  async init(wasmUrl = this.defaultWasmUrl): Promise<void> {
-    if (this.exports) return;
+  async initRustWasm(wasmUrl = this.defaultRustWasmUrl): Promise<void> {
+    if (this.collisionEngine && this.rustModule) return;
+
+    console.log('[MathService] Initializing Rust WebAssembly module from:', wasmUrl);
+    this.rustModule = await __wbg_init(wasmUrl);
+    this.collisionEngine = new WasmCollisionEngine();
+    console.log('[MathService] Rust CollisionEngine ready.');
+  }
+
+  async initZigWasm(wasmUrl = this.defaultZigWasmUrl): Promise<void> {
+    if (this.zigExports) return;
 
     console.log('[MathService] Initializing Zig WebAssembly module from:', wasmUrl);
     const response = await fetch(wasmUrl);
     if (!response.ok) {
-      throw new Error(`Failed to fetch Wasm module from ${wasmUrl}: ${response.status}`);
+      throw new Error(`Failed to fetch Zig Wasm module from ${wasmUrl}: ${response.status}`);
     }
 
     const bytes = await response.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
-    this.exports = instance.exports as unknown as CollisionWasmExports;
-    console.log('[MathService] Zig WebAssembly exports ready:', Object.keys(this.exports));
+    this.zigExports = instance.exports as unknown as CollisionWasmExports;
+    console.log('[MathService] Zig WebAssembly exports ready:', Object.keys(this.zigExports));
   }
 
-  isWasmReady(): boolean {
-    return this.exports !== null;
+  isRustWasmReady(): boolean {
+    return this.collisionEngine !== null && this.rustModule !== null;
+  }
+
+  isZigWasmReady(): boolean {
+    return this.zigExports !== null;
   }
 
   resetEngineLogMarker(): void {
     this.lastLoggedEngine = null;
   }
 
-  /**
-   * Unified entry point dispatching to either the TypeScript or Zig WebAssembly engine.
-   */
   step(params: StepSimulationParams, engine: MathEngine = 'typescript'): PhysicsSnapshot {
     if (this.lastLoggedEngine !== engine) {
       this.lastLoggedEngine = engine;
-      console.log(
-        `%c[MathService.step] Active Engine -> ${engine.toUpperCase()}`,
-        engine === 'wasm'
+      const color =
+        engine === 'rust-wasm'
           ? 'color: #00b894; font-weight: bold;'
-          : 'color: #0984e3; font-weight: bold;'
-      );
+          : engine === 'zig-wasm'
+            ? 'color: #e17055; font-weight: bold;'
+            : 'color: #0984e3; font-weight: bold;';
+      console.log(`%c[MathService.step] Active Engine -> ${engine.toUpperCase()}`, color);
     }
 
-    if (engine === 'wasm') {
-      return this.stepWasm(params);
+    switch (engine) {
+      case 'rust-wasm':
+        return this.stepRustWasm(params);
+      case 'zig-wasm':
+        return this.stepZigWasm(params);
+      case 'typescript':
+      default:
+        return this.stepTypeScript(params);
     }
-    return this.stepTypeScript(params);
   }
 
-  /**
-   * 1. Pure TypeScript physics step + energy/momentum metrics calculation.
-   */
   stepTypeScript(params: StepSimulationParams): PhysicsSnapshot {
     let { x, y, vx, vy, collisionCount } = params;
     const { radius, mass, gravity, friction, restitution, width, height } = params;
@@ -168,9 +191,6 @@ export class mathService {
     });
   }
 
-  /**
-   * Computes static or dynamic physics metrics in TypeScript (useful on reset/position preview).
-   */
   computeMetricsTypeScript(
     state: StepSimulationParams & { stopped?: boolean }
   ): PhysicsSnapshot {
@@ -203,15 +223,12 @@ export class mathService {
     };
   }
 
-  /**
-   * 2. WebAssembly (Zig) physics step reading the 80-byte state struct from linear memory.
-   */
-  stepWasm(params: StepSimulationParams): PhysicsSnapshot {
-    if (!this.exports) {
-      throw new Error('CollisionWasmService is not initialized. Call init() first.');
+  stepRustWasm(params: StepSimulationParams): PhysicsSnapshot {
+    if (!this.collisionEngine || !this.rustModule) {
+      throw new Error('Rust WASM is not initialized. Call initRustWasm() first.');
     }
 
-    this.exports.stepSimulation(
+    this.collisionEngine.step(
       params.x,
       params.y,
       params.vx,
@@ -226,16 +243,62 @@ export class mathService {
       params.collisionCount
     );
 
-    return this.readSnapshot();
+    return this.readRustSnapshot();
   }
 
-  readSnapshot(): PhysicsSnapshot {
-    if (!this.exports) {
-      throw new Error('CollisionWasmService is not initialized. Call init() first.');
+  readRustSnapshot(): PhysicsSnapshot {
+    if (!this.collisionEngine || !this.rustModule) {
+      throw new Error('Rust WASM is not initialized. Call initRustWasm() first.');
     }
 
-    const ptr = this.exports.getStatePtr() >>> 0;
-    const view = new DataView(this.exports.memory.buffer, ptr, 80);
+    const ptr = this.collisionEngine.state_ptr() >>> 0;
+    const out = new Float64Array(this.rustModule.memory.buffer, ptr, 10);
+
+    return {
+      x: out[0],
+      y: out[1],
+      vx: out[2],
+      vy: out[3],
+      speed: out[4],
+      kineticEnergy: out[5],
+      potentialEnergy: out[6],
+      totalEnergy: out[7],
+      momentum: out[8],
+      collisionCount: Math.trunc(out[9]),
+      stopped: this.collisionEngine.is_stopped(),
+    };
+  }
+
+  stepZigWasm(params: StepSimulationParams): PhysicsSnapshot {
+    if (!this.zigExports) {
+      throw new Error('Zig WASM is not initialized. Call initZigWasm() first.');
+    }
+
+    this.zigExports.stepSimulation(
+      params.x,
+      params.y,
+      params.vx,
+      params.vy,
+      params.radius,
+      params.mass,
+      params.gravity,
+      params.friction,
+      params.restitution,
+      params.width,
+      params.height,
+      params.collisionCount
+    );
+
+    return this.readZigSnapshot();
+  }
+
+  readZigSnapshot(): PhysicsSnapshot {
+    if (!this.zigExports) {
+      throw new Error('Zig WASM is not initialized. Call initZigWasm() first.');
+    }
+
+    const ptr = this.zigExports.getStatePtr() >>> 0;
+    const view = new DataView(this.zigExports.memory.buffer, ptr, 80);
 
     return {
       x: view.getFloat64(0, true),

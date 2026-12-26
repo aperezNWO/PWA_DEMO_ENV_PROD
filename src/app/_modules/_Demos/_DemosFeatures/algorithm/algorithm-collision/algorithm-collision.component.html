@@ -6,9 +6,14 @@
   <div class="engine-selector-panel">
     <div class="engine-header">
       <span class="engine-title">[MATH ENGINE]</span>
-      <span class="engine-status" [class.ready]="wasmReady">
-        {{ wasmReady ? 'WASM READY' : (wasmError ? 'WASM FALLBACK (TS)' : 'LOADING WASM...') }}
-      </span>
+      <div class="engine-badges">
+        <span class="engine-status" [class.ready]="rustWasmReady">
+          {{ rustWasmReady ? 'RUST WASM READY' : (rustWasmError ? 'RUST FALLBACK' : 'RUST LOADING...') }}
+        </span>
+        <span class="engine-status" [class.ready]="zigWasmReady">
+          {{ zigWasmReady ? 'ZIG WASM READY' : (zigWasmError ? 'ZIG FALLBACK' : 'ZIG LOADING...') }}
+        </span>
+      </div>
     </div>
 
     <div class="engine-options">
@@ -25,23 +30,42 @@
 
       <label
         class="engine-option"
-        [class.active]="selectedEngine === 'wasm'"
-        [class.disabled]="!wasmReady"
+        [class.active]="selectedEngine === 'rust-wasm'"
+        [class.disabled]="!rustWasmReady"
       >
         <input
           type="radio"
           name="mathEngine"
-          value="wasm"
-          [checked]="selectedEngine === 'wasm'"
-          [disabled]="!wasmReady"
-          (change)="onEngineChange('wasm')"
+          value="rust-wasm"
+          [checked]="selectedEngine === 'rust-wasm'"
+          [disabled]="!rustWasmReady"
+          (change)="onEngineChange('rust-wasm')"
         />
-        <span>2. WebAssembly (Zig)</span>
+        <span>2. WebAssembly (Rust)</span>
+      </label>
+
+      <label
+        class="engine-option"
+        [class.active]="selectedEngine === 'zig-wasm'"
+        [class.disabled]="!zigWasmReady"
+      >
+        <input
+          type="radio"
+          name="mathEngine"
+          value="zig-wasm"
+          [checked]="selectedEngine === 'zig-wasm'"
+          [disabled]="!zigWasmReady"
+          (change)="onEngineChange('zig-wasm')"
+        />
+        <span>3. WebAssembly (Zig)</span>
       </label>
     </div>
 
-    @if (wasmError) {
-      <div class="engine-error">{{ wasmError }}</div>
+    @if (rustWasmError) {
+      <div class="engine-error">Rust WASM: {{ rustWasmError }}</div>
+    }
+    @if (zigWasmError) {
+      <div class="engine-error">Zig WASM: {{ zigWasmError }}</div>
     }
   </div>
 

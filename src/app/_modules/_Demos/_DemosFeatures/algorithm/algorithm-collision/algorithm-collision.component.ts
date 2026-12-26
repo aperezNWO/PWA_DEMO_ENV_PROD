@@ -44,8 +44,10 @@ export class AlgorithmCollisionComponent
   // Math engine selection state
   selectedEngine: MathEngine = 'typescript';
   requestedEngineFromUrl: MathEngine | null = null;
-  wasmReady = false;
-  wasmError: string | null = null;
+  rustWasmReady = false;
+  zigWasmReady = false;
+  rustWasmError: string | null = null;
+  zigWasmError: string | null = null;
 
   ball = {
     radius: 15,
@@ -95,42 +97,65 @@ export class AlgorithmCollisionComponent
     this.updateCanvasSize();
     this.currentX = this.xPosition;
     this.currentY = this.yPosition;
-    this.updateCalculations(); // Initialize formulas
+    this.updateCalculations();
 
     this.requestedEngineFromUrl = this.resolveEngineFromUrl();
     if (this.requestedEngineFromUrl === 'typescript') {
       this.selectedEngine = 'typescript';
     }
 
-    try {
-      await this.physicsMathService.init();
-      this.wasmReady = this.physicsMathService.isWasmReady();
+    const [rustResult, zigResult] = await Promise.allSettled([
+      this.physicsMathService.initRustWasm(),
+      this.physicsMathService.initZigWasm(),
+    ]);
 
-      if (this.requestedEngineFromUrl === 'wasm' && this.wasmReady) {
-        this.selectedEngine = 'wasm';
-        this.physicsMathService.resetEngineLogMarker();
-      }
-
-      console.log(
-        '[CollisionComponent] ngOnInit -> wasmReady:',
-        this.wasmReady,
-        '| requestedFromUrl:',
-        this.requestedEngineFromUrl ?? 'none',
-        '| preselected engine:',
-        this.selectedEngine
-      );
-    } catch (err) {
-      this.wasmReady = false;
-      this.wasmError = err instanceof Error ? err.message : 'Unable to load Zig WASM binary';
-      this.selectedEngine = 'typescript';
-      console.warn('[CollisionComponent] ngOnInit -> WASM failed, locked to TypeScript:', this.wasmError);
+    if (rustResult.status === 'fulfilled') {
+      this.rustWasmReady = this.physicsMathService.isRustWasmReady();
+    } else {
+      this.rustWasmReady = false;
+      this.rustWasmError =
+        rustResult.reason instanceof Error ? rustResult.reason.message : 'Unable to load Rust WASM binary';
+      console.warn('[CollisionComponent] ngOnInit -> Rust WASM failed:', this.rustWasmError);
     }
+
+    if (zigResult.status === 'fulfilled') {
+      this.zigWasmReady = this.physicsMathService.isZigWasmReady();
+    } else {
+      this.zigWasmReady = false;
+      this.zigWasmError =
+        zigResult.reason instanceof Error ? zigResult.reason.message : 'Unable to load Zig WASM binary';
+      console.warn('[CollisionComponent] ngOnInit -> Zig WASM failed:', this.zigWasmError);
+    }
+
+    if (this.requestedEngineFromUrl === 'rust-wasm' && this.rustWasmReady) {
+      this.selectedEngine = 'rust-wasm';
+      this.physicsMathService.resetEngineLogMarker();
+    } else if (this.requestedEngineFromUrl === 'zig-wasm' && this.zigWasmReady) {
+      this.selectedEngine = 'zig-wasm';
+      this.physicsMathService.resetEngineLogMarker();
+    } else if (!this.requestedEngineFromUrl) {
+      if (this.rustWasmReady) {
+        this.selectedEngine = 'rust-wasm';
+      } else if (this.zigWasmReady) {
+        this.selectedEngine = 'zig-wasm';
+      }
+    }
+
+    console.log(
+      '[CollisionComponent] ngOnInit -> rustReady:',
+      this.rustWasmReady,
+      '| zigReady:',
+      this.zigWasmReady,
+      '| requestedFromUrl:',
+      this.requestedEngineFromUrl ?? 'none',
+      '| active engine:',
+      this.selectedEngine
+    );
   }
 
   private resolveEngineFromUrl(): MathEngine | null {
     let rawLang: string | null = null;
 
-    // 1. Check route params (e.g., /collision/:langName) and queryParams (?langName=WASM or ?langName=TS)
     this.route.paramMap.pipe(take(1)).subscribe((params) => {
       rawLang = params.get('langName');
     });
@@ -141,7 +166,6 @@ export class AlgorithmCollisionComponent
       });
     }
 
-    // 2. Fallback check against window location hash/search for deep-linked hash URLs (#/...?langName=WASM)
     if (!rawLang && typeof window !== 'undefined') {
       const hashQuery = window.location.hash.includes('?')
         ? window.location.hash.split('?')[1]
@@ -155,19 +179,20 @@ export class AlgorithmCollisionComponent
       return null;
     }
 
-    const normalized = rawLang.trim().toUpperCase();
-    if (normalized === 'WASM' || normalized === 'WEBASSEMBLY' || normalized === 'ZIG') {
-      console.log(`[CollisionComponent] URL param langName="${rawLang}" -> preselecting "wasm" (WebAssembly)`);
-      return 'wasm';
+    switch (rawLang.trim().toUpperCase()) {
+      case 'RSWASM':
+        console.log(`[CollisionComponent] URL param langName="${rawLang}" -> preselecting "rust-wasm" (Rust)`);
+        return 'rust-wasm';
+      case 'ZIGWASM':
+        console.log(`[CollisionComponent] URL param langName="${rawLang}" -> preselecting "zig-wasm" (Zig)`);
+        return 'zig-wasm';
+      case 'TS':
+        console.log(`[CollisionComponent] URL param langName="${rawLang}" -> preselecting "typescript" (TS)`);
+        return 'typescript';
+      default:
+        console.warn(`[CollisionComponent] Unrecognized URL param langName="${rawLang}", defaulting to "typescript"`);
+        return 'typescript';
     }
-
-    if (normalized === 'TS' || normalized === 'TYPESCRIPT' || normalized === 'JS') {
-      console.log(`[CollisionComponent] URL param langName="${rawLang}" -> preselecting "typescript" (TS)`);
-      return 'typescript';
-    }
-
-    console.warn(`[CollisionComponent] Unrecognized URL param langName="${rawLang}", defaulting to "typescript"`);
-    return 'typescript';
   }
 
   ngAfterViewInit(): void {
@@ -188,18 +213,25 @@ export class AlgorithmCollisionComponent
   }
 
   onEngineChange(engine: MathEngine): void {
-    if (engine === 'wasm' && !this.wasmReady) {
+    if (engine === 'rust-wasm' && !this.rustWasmReady) {
+      console.warn('[CollisionComponent] Blocked switch to WebAssembly (Rust): WASM not ready.');
+      return;
+    }
+    if (engine === 'zig-wasm' && !this.zigWasmReady) {
       console.warn('[CollisionComponent] Blocked switch to WebAssembly (Zig): WASM not ready.');
       return;
     }
+
     this.selectedEngine = engine;
     this.hasLoggedCurrentRunEngine = false;
     this.physicsMathService.resetEngineLogMarker();
 
     const calledFunctions =
-      engine === 'wasm'
-        ? 'mathService.step(..., "wasm") -> mathService.stepWasm() -> wasm.stepSimulation() + mathService.readSnapshot()'
-        : 'mathService.step(..., "typescript") -> mathService.stepTypeScript() -> mathService.computeMetricsTypeScript()';
+      engine === 'rust-wasm'
+        ? 'mathService.step(..., "rust-wasm") -> stepRustWasm() -> CollisionEngine.step() + readRustSnapshot()'
+        : engine === 'zig-wasm'
+          ? 'mathService.step(..., "zig-wasm") -> stepZigWasm() -> zig.stepSimulation() + readZigSnapshot()'
+          : 'mathService.step(..., "typescript") -> stepTypeScript() -> computeMetricsTypeScript()';
 
     console.log(
       `[CollisionComponent] Selected Engine: "${this.selectedEngine}" | Target Call Chain: ${calledFunctions}`
@@ -326,9 +358,11 @@ export class AlgorithmCollisionComponent
     if (!this.hasLoggedCurrentRunEngine) {
       this.hasLoggedCurrentRunEngine = true;
       const fnName =
-        this.selectedEngine === 'wasm'
-          ? 'mathService.stepWasm() -> wasm.stepSimulation() + readSnapshot()'
-          : 'mathService.stepTypeScript() -> computeMetricsTypeScript()';
+        this.selectedEngine === 'rust-wasm'
+          ? 'mathService.stepRustWasm() -> CollisionEngine.step() + readRustSnapshot()'
+          : this.selectedEngine === 'zig-wasm'
+            ? 'mathService.stepZigWasm() -> zig.stepSimulation() + readZigSnapshot()'
+            : 'mathService.stepTypeScript() -> computeMetricsTypeScript()';
       console.log(
         `[CollisionComponent.animate] Executing isolated path [${this.selectedEngine.toUpperCase()}]: ${fnName}`
       );
