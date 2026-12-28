@@ -53,17 +53,19 @@ export interface TetrisState {
 
 type StrategyProfile = 'aggressive' | 'balanced' | 'survival';
 
+interface AiPlacementPlan {
+  pieceType: number;
+  targetX: number;
+  rotationsLeft: number;
+}
+
 @Component({
   selector: 'app-game-tetris',
   templateUrl: './game-tetris-ai.component.html',
   styleUrl: './game-tetris-ai.component.css',
   standalone: true,
   providers: [{ provide: PAGE_TITLE_LOG, useValue: PAGE_GAMES_TETRIS_AI }],
-  imports: [
-    CommonModule,
-    SharedModule,
-    ReactiveFormsModule,
-  ],
+  imports: [CommonModule, SharedModule, ReactiveFormsModule],
 })
 export class GameTetrisAIComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
   readonly BOARD_COLS = BOARD_COLS;
@@ -76,6 +78,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   private readonly isReadySignal = signal<boolean>(false);
   readonly initializationAttempted = signal<boolean>(false);
   readonly isGameReady = computed(() => this.isReadySignal());
+  readonly wasmReady = signal<boolean>(false);
 
   public isMobile = false;
 
@@ -114,7 +117,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     },
     {
       id: TetrisModeCategory.AI,
-      label: 'ML (Inference)',
+      label: '(Statictical Inference)',
       defaultEngine: TetrisEngineCode.TS,
       engines: [
         {
@@ -126,9 +129,9 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
         },
         {
           code: TetrisEngineCode.RS,
-          label: 'Rust (Planned)',
+          label: 'Rust WASM',
           mode: TetrisModeCategory.AI,
-          available: false,
+          available: true,
           selected: false,
         },
       ],
@@ -138,11 +141,20 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   readonly activeEngines = computed<TetrisEngineOption[]>(() => {
     const mode = this.selectedMode();
     const activeEng = this.selectedEngine();
+    const isWasmAvailable = this.wasmReady();
     const group = this.modeGroups.find((g) => g.id === mode) ?? this.modeGroups[0];
-    return group.engines.map((eng) => ({
-      ...eng,
-      selected: eng.code === activeEng,
-    }));
+
+    return group.engines.map((eng) => {
+      const available =
+        mode === TetrisModeCategory.AI && eng.code === TetrisEngineCode.RS
+          ? isWasmAvailable
+          : eng.available;
+      return {
+        ...eng,
+        available,
+        selected: eng.code === activeEng,
+      };
+    });
   });
 
   readonly isAiMode = computed(() => this.selectedMode() === TetrisModeCategory.AI);
@@ -182,7 +194,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   private readonly _showAiPanel = signal<boolean>(false);
   readonly showAiPanel = computed(() => this._showAiPanel());
 
-  // Animation & row-clear timer state
+  // Animation, AI plan, & row-clear timer state
   private visualY = 0;
   private visualRotation = 0;
   private targetRotation = 0;
@@ -193,6 +205,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   private animationTargetY = 0;
   private animationOnComplete: (() => void) | null = null;
   private pendingRotation = 0;
+  private aiPlan: AiPlacementPlan | null = null;
   private rowClearTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private scoreBadgeTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
@@ -211,7 +224,9 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     );
 
     effect(() => {
-      this.tetrisEngine.weights = { ...this._aiWeights() };
+      const weights = { ...this._aiWeights() };
+      this.tetrisEngine.weights = weights;
+      this.tetrisService.setWasmWeights(weights);
     });
 
     effect(() => {
@@ -234,7 +249,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
     afterNextRender(() => {
       this.detectMobileViewport();
-      this.initializeGame();
+      void this.initializeGame();
     });
   }
 
@@ -352,7 +367,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
 
   public rotate(): void {
     if (!this.canManualControl()) return;
-    this._tryRotate();
+    void this._tryRotate();
   }
 
   public moveDown(): void {
@@ -426,6 +441,13 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     }
 
     const normalized = String(rawEngine).trim().toUpperCase();
+    if (
+      mode === TetrisModeCategory.AI &&
+      (normalized === TetrisEngineCode.RS || normalized === 'WASM' || normalized === 'RUST') &&
+      this.wasmReady()
+    ) {
+      return TetrisEngineCode.RS;
+    }
     if (normalized === TetrisEngineCode.TS) {
       return TetrisEngineCode.TS;
     }
@@ -459,13 +481,19 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     });
   }
 
-  initializeGame(): void {
+  async initializeGame(): Promise<void> {
     try {
       this._clearLoopCountdown();
       this._clearRowHighlightTimers();
       this.clearingRows.set([]);
       this.lastScoreDelta.set(null);
       this.highScore.set(0);
+      this.aiPlan = null;
+
+      const wasmOk = await this.tetrisService.initWasmTetris();
+      this.wasmReady.set(wasmOk);
+      this.tetrisService.setWasmWeights(this._aiWeights());
+
       this.tetrisEngine.reset();
       this._resetVisualState();
       this._syncState();
@@ -516,7 +544,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     this.selectedMode.set(mode);
 
     const currentEng = this.selectedEngine();
-    const validEng = group.engines.find((e) => e.code === currentEng && e.available);
+    const validEng = this.activeEngines().find((e) => e.code === currentEng && e.available);
     this.selectedEngine.set(validEng ? validEng.code : group.defaultEngine);
 
     if (mode === TetrisModeCategory.MANUAL) {
@@ -710,6 +738,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     }
     this.visualRotation = 0;
     this.targetRotation = 0;
+    this.aiPlan = null;
 
     this.tetrisEngine.stampCurrentPiece();
     const completedRows = this.tetrisEngine.getCompletedRows();
@@ -729,6 +758,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
         this.clearingRows.set([]);
         this._showScoreGain(pointsEarned);
         this.tetrisEngine.spawnPiece();
+        this.aiPlan = null;
         this.visualY = this.tetrisEngine.currentY;
         this._syncState();
       }, 220);
@@ -736,16 +766,18 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     }
 
     this.tetrisEngine.spawnPiece();
+    this.aiPlan = null;
     this.visualY = this.tetrisEngine.currentY;
     this._syncState();
   }
 
-  private _tryRotate(): void {
+  private _tryRotate(): boolean {
     if (this.isAnimating || this.isResolvingRows()) {
-      if (this.isAnimating) {
-        this.pendingRotation++;
+      if (this.isAnimating && this.pendingRotation === 0) {
+        this.pendingRotation = 1;
+        return true;
       }
-      return;
+      return false;
     }
 
     const dx = this.tetrisEngine.tryRotate();
@@ -755,7 +787,10 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
         this.targetRotation = 0;
         this._syncState();
       });
+      return true;
     }
+
+    return false;
   }
 
   private _hardDrop(): void {
@@ -816,6 +851,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     this._clearRowHighlightTimers();
     this.clearingRows.set([]);
     this.lastScoreDelta.set(null);
+    this.aiPlan = null;
 
     if (!options?.preserveHighScore) {
       this.highScore.set(0);
@@ -881,7 +917,9 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   }
 
   updateAIWeights(): void {
-    this.tetrisEngine.weights = { ...this._aiWeights() };
+    const weights = { ...this._aiWeights() };
+    this.tetrisEngine.weights = weights;
+    this.tetrisService.setWasmWeights(weights);
   }
 
   loadAIWeights(): void {
@@ -924,25 +962,60 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   }
 
   private _runAIStep(): void {
-    const best = this.tetrisEngine.findBestPlacement();
-    if (!best) return;
-
-    if (this.tetrisEngine.currentX < best.targetX) {
-      this.tetrisEngine.moveRight();
-    } else if (this.tetrisEngine.currentX > best.targetX) {
-      this.tetrisEngine.moveLeft();
+    if (this.gameOver() || this.isAnimating || this.isResolvingRows() || this.pendingRotation > 0) {
+      return;
     }
 
-    if (best.rotationsLeft > 0) {
-      this._tryRotate();
-      best.rotationsLeft--;
+    const pieceType = this.tetrisEngine.currentType;
+    if (pieceType <= 0) return;
+
+    if (!this.aiPlan || this.aiPlan.pieceType !== pieceType) {
+      const useWasm = this.selectedEngine() === TetrisEngineCode.RS && this.tetrisService.isWasmReady();
+      const best = useWasm
+        ? this.tetrisService.findBestPlacementWasm(
+            this.tetrisEngine.board,
+            pieceType,
+            this.tetrisEngine.currentX
+          )
+        : this.tetrisEngine.findBestPlacement();
+
+      if (!best) return;
+
+      this.aiPlan = {
+        pieceType,
+        targetX: best.targetX,
+        rotationsLeft: ((best.rotationsLeft % 4) + 4) % 4,
+      };
     }
 
-    if (this.tetrisEngine.currentX === best.targetX && best.rotationsLeft === 0) {
-      this._hardDrop();
+    if (this.aiPlan.rotationsLeft > 0) {
+      if (this._tryRotate()) {
+        this.aiPlan.rotationsLeft--;
+      } else {
+        this.aiPlan.rotationsLeft = 0;
+      }
+      this._syncState();
+      return;
     }
 
-    this._syncState();
+    if (this.tetrisEngine.currentX < this.aiPlan.targetX) {
+      if (!this.tetrisEngine.moveRight()) {
+        this.aiPlan.targetX = this.tetrisEngine.currentX;
+      }
+      this._syncState();
+      return;
+    }
+
+    if (this.tetrisEngine.currentX > this.aiPlan.targetX) {
+      if (!this.tetrisEngine.moveLeft()) {
+        this.aiPlan.targetX = this.tetrisEngine.currentX;
+      }
+      this._syncState();
+      return;
+    }
+
+    this.aiPlan = null;
+    this._hardDrop();
   }
 
   toggleAiPanel(): void {

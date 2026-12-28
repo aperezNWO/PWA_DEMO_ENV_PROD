@@ -35,6 +35,10 @@
           }
         </select>
       </div>
+
+      <span class="wasm-badge" [class.ready]="wasmReady()">
+        {{ wasmReady() ? 'WASM READY' : 'WASM FALLBACK (TS)' }}
+      </span>
     </div>
 
     <div class="tetris-container">
@@ -176,15 +180,12 @@
 
         <!-- CONTROLS -->
         <div class="controls">
-
-
           @if (isAiMode()) {
             <label class="ctrl-btn" style="display: inline-flex; align-items: center; gap: 6px;">
-
               <button type="button" class="ctrl-btn"
                       [class.active]="tetrisService.isAutoPlaying()"
                       (click)="toggleAutoPlay()">
-                {{ tetrisService.isAutoPlaying() ? '⏹ Stop AI' : '▶ Start AI' }}
+                {{ tetrisService.isAutoPlaying() ? '⏹ Stop' : '▶ Start' }}
               </button>
 
               <input
@@ -193,8 +194,7 @@
                 (change)="onToggleGameLoop($event)">
               Game Loop
 
-            <button type="button" class="ctrl-btn" (click)="reset()">↺ Reset</button>
-
+              <button type="button" class="ctrl-btn" (click)="reset()">↺ Reset</button>
             </label>
           }
         </div>

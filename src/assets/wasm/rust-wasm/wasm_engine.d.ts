@@ -19,6 +19,20 @@ export class FractalEngine {
     constructor();
 }
 
+export class TetrisWasmEngine {
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * Evaluates candidate placements using statistical feature inference.
+     * `board_flat` must have length `BOARD_ROWS * BOARD_COLS` (200).
+     */
+    find_best_placement(board_flat: Uint8Array | number[], piece_type: number, current_x: number): boolean;
+    has_placement(): boolean;
+    constructor();
+    placement_ptr(): number;
+    set_weights(lines_weight: number, height_weight: number, holes_weight: number, bumpiness_weight: number): void;
+}
+
 /**
  * JS/Angular-facing entry point exported by wasm-bindgen.
  */
@@ -30,6 +44,7 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_collisionengine_free: (a: number, b: number) => void;
     readonly __wbg_fractalengine_free: (a: number, b: number) => void;
+    readonly __wbg_tetriswasmengine_free: (a: number, b: number) => void;
     readonly collisionengine_is_stopped: (a: number) => number;
     readonly collisionengine_new: () => number;
     readonly collisionengine_state_ptr: (a: number) => number;
@@ -38,11 +53,17 @@ export interface InitOutput {
     readonly fractalengine_buffer_ptr: (a: number) => number;
     readonly fractalengine_generate: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly fractalengine_new: () => number;
+    readonly tetriswasmengine_find_best_placement: (a: number, b: number, c: number, d: number, e: number) => number;
+    readonly tetriswasmengine_has_placement: (a: number) => number;
+    readonly tetriswasmengine_new: () => number;
+    readonly tetriswasmengine_placement_ptr: (a: number) => number;
+    readonly tetriswasmengine_set_weights: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly wasm_run_random_dijkstra: () => [number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;
+    readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
     readonly __wbindgen_start: () => void;
 }
