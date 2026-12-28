@@ -7,7 +7,6 @@ import { ConfigService } from "../__Utils/ConfigService/config.service";
 import { BackendLanguage, DEFAULT_BOUNDS_JULIA, DEFAULT_BOUNDS_MANDELBROT, DEFAULT_BOUNDS_MANDELBROT_WASM, FERN_SENTINEL, FractalBounds, FractalEngine, FractalParams, FractalPoint, FractalType } from "src/app/_engines/fractal.engine";
 import { FractalRequest, FractalResponse } from 'src/app/grpc/fractal';
 import __wbg_init, { FractalEngine as WasmFractalEngine, InitOutput } from 'src/assets/wasm/rust-wasm/wasm_engine';
-import { WASM_OFFSET } from '../../_engines/fractal.engine';
 
 @Injectable({ providedIn: 'root' })
 export class FractalService extends BaseService {
@@ -233,13 +232,24 @@ export class FractalService extends BaseService {
 // gRPC
 /////////////////////////////////////////////////////////////////////////
 
+  private _resolveGrpcKind(selectedFractal: FractalType | undefined): number {
+    switch (selectedFractal) {
+      case FractalType.JULIA_GRPC:
+        return 2;
+      case FractalType.BARNSLEY_FERN_GRPC:
+        return 3;
+      case FractalType.MANDELBROT_GRPC:
+      default:
+        return 1;
+    }
+ }
+ //
  public GenerateFractalServerGrpc(
     p_fractalParams: FractalParams
   ): Observable<FractalPoint[]> {
     const url         = `${this._configService.getConfigValue('baseUrlGoLang')}fractal.FractalService/GetFractal`;
     const bounds      = p_fractalParams.isZoomable ?? DEFAULT_BOUNDS_MANDELBROT;
-    const GRPC_OFFSET = 3;
-    const fractalKind = ((p_fractalParams.selectedFractal) ?? FractalType.MANDELBROT_GRPC) - GRPC_OFFSET;
+    const fractalKind = this._resolveGrpcKind(p_fractalParams.selectedFractal);
 
     const requestPayload = FractalRequest.encode({
       kind: fractalKind,
@@ -396,11 +406,23 @@ export class FractalService extends BaseService {
 /////////////////////////////////////////////////////////////////////////
 // WASM
 /////////////////////////////////////////////////////////////////////////
-
+//
+private _resolveWasmKind(selectedFractal: FractalType | undefined): number {
+  switch (selectedFractal) {
+    case FractalType.JULIA_WASM:
+      return 2;
+    case FractalType.BARNSLEY_FERN_WASM:
+      return 3;
+    case FractalType.MANDELBROT_WASM:
+    default:
+      return 1;
+  }
+ }
+ //
  public GenerateFractalClientWasm(
   p_fractalParams: FractalParams
 ): Observable<FractalPoint[]> {
-    const fractalKind   = ((p_fractalParams.selectedFractal) ?? FractalType.MANDELBROT_WASM) - WASM_OFFSET;
+    const fractalKind   = this._resolveWasmKind(p_fractalParams.selectedFractal);
     const maxIterations = p_fractalParams.maxIterations;
 
     console.log(`[WASM] Generating fractal of kind ${fractalKind} with maxIterations=${maxIterations}`);

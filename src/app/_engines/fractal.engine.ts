@@ -27,8 +27,7 @@ export enum BackendLanguage {
   CPP_WS         = 9,
   RUSTLANG_WASM  = 10,
   GOLANG_RPC     = 11,
-  //J2SE           = 4,
-  //SWIFTLANG      = 9,
+  GOLANG_GRPC    = 12,
 }
 
 export enum FractalType {
@@ -43,8 +42,6 @@ export enum FractalType {
   JULIA_WASM         = 9,
   BARNSLEY_FERN_WASM = 10
 }
-
-export const WASM_OFFSET = 7; // workaround for showing WebAssembly options inside rust lang option
 
 export interface FractalBounds {
   xMin: number;

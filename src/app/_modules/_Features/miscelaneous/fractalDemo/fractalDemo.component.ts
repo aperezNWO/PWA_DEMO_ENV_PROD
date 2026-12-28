@@ -283,9 +283,9 @@ get isMandelbrotSelected(): boolean {
       [FractalType.JULIA]             : { supported: true,   zoomable: true   },
       [FractalType.BARNSLEY_FERN]     : { supported: true,   zoomable: false  },
       [FractalType.GOLDEN_RATIO]      : { supported: false,  zoomable: true   },
-      [FractalType.MANDELBROT_GRPC]   : { supported: true,   zoomable: true   },
-      [FractalType.JULIA_GRPC]        : { supported: true,   zoomable: true   },
-      [FractalType.BARNSLEY_FERN_GRPC]: { supported: true,   zoomable: false  },
+      [FractalType.MANDELBROT_GRPC]   : { supported: false,  zoomable: true   },
+      [FractalType.JULIA_GRPC]        : { supported: false,  zoomable: true   },
+      [FractalType.BARNSLEY_FERN_GRPC]: { supported: false,  zoomable: false  },
       [FractalType.MANDELBROT_WASM]   : { supported: false,  zoomable: true   },
       [FractalType.JULIA_WASM]        : { supported: false,  zoomable: true   },
       [FractalType.BARNSLEY_FERN_WASM]: { supported: false,  zoomable: false  },
@@ -294,9 +294,9 @@ get isMandelbrotSelected(): boolean {
   {
     backendLanguage   : BackendLanguage.RUSTLANG,
     languageCode      : 'rustlang',
-    label             : 'Rust (Actix-web / WebAssembly)',
+    label             : 'Rust (Actix-web / HTTP rest)',
     icon              : '⚡',
-    description       : 'Runs on Actix-web and WebAssembly',
+    description       : 'Runs on Actix-web and HTTP rest',
     enabled           : true,
     supportedFractals : {
       [FractalType.MANDELBROT]        : { supported: true,   zoomable: true   },
@@ -306,9 +306,9 @@ get isMandelbrotSelected(): boolean {
       [FractalType.MANDELBROT_GRPC]   : { supported: false,  zoomable: true   },
       [FractalType.JULIA_GRPC]        : { supported: false,  zoomable: true   },
       [FractalType.BARNSLEY_FERN_GRPC]: { supported: false,  zoomable: false  },
-      [FractalType.MANDELBROT_WASM]   : { supported: true,   zoomable: true   },
-      [FractalType.JULIA_WASM]        : { supported: true,   zoomable: true   },
-      [FractalType.BARNSLEY_FERN_WASM]: { supported: true,   zoomable: false  },
+      [FractalType.MANDELBROT_WASM]   : { supported: false,   zoomable: true   },
+      [FractalType.JULIA_WASM]        : { supported: false,   zoomable: true   },
+      [FractalType.BARNSLEY_FERN_WASM]: { supported: false,   zoomable: false  },
     }
   },
   {
@@ -331,67 +331,66 @@ get isMandelbrotSelected(): boolean {
       [FractalType.BARNSLEY_FERN_WASM]: { supported: false,  zoomable: false  },
     }
   },
-  {
-    backendLanguage   : BackendLanguage.CPP_WS,
-    languageCode      : 'cppws',
-    label             : 'C++ (http::Server)',
-    icon              : '⚙️',
-    description       : 'Native performance',
-    enabled           : true,
-    supportedFractals : {
-      [FractalType.MANDELBROT]        :   { supported: true,   zoomable: true    },
-      [FractalType.JULIA]             :   { supported: true,   zoomable: true    },
-      [FractalType.BARNSLEY_FERN]     :   { supported: true,   zoomable: false   },
-      [FractalType.GOLDEN_RATIO]      :   { supported: false,  zoomable: true    },
-      [FractalType.MANDELBROT_GRPC]   :   { supported: false,  zoomable: false   }, // BACKEND MUST PUBLISH ON RENDER PRIVATE SERVER PAID SITE
-      [FractalType.JULIA_GRPC]        :   { supported: false,  zoomable: true    }, // BACKEND MUST PUBLISH ON RENDER PRIVATE SERVER PAID SITE
-      [FractalType.BARNSLEY_FERN_GRPC]:   { supported: false,  zoomable: false   }, // BACKEND MUST PUBLISH ON RENDER PRIVATE SERVER PAID SITE
-      [FractalType.MANDELBROT_WASM]   :   { supported: false,  zoomable: true    },
-      [FractalType.JULIA_WASM]        :   { supported: false,  zoomable: true    },
-      [FractalType.BARNSLEY_FERN_WASM]:   { supported: false,  zoomable: false   },
-    }
-  }/* ,
-  {
-    backendLanguage   : BackendLanguage.SWIFTLANG,
-    languageCode      : 'swiftlang',
-    label             : 'Swift (Vapor)',
-    icon              : '🍊',
-    description       : 'Runs on Vapor ',
-    enabled           : true,
-    supportedFractals : {
-      [FractalType.MANDELBROT]        :   { supported: true,   zoomable: true    },
-      [FractalType.JULIA]             :   { supported: true ,  zoomable: true    },
-      [FractalType.BARNSLEY_FERN]     :   { supported: true,   zoomable: false   },
-      [FractalType.GOLDEN_RATIO]      :   { supported: false,  zoomable: true    },
-      [FractalType.MANDELBROT_GRPC]   :   { supported: false,  zoomable: false   },
-      [FractalType.JULIA_GRPC]        :   { supported: false,  zoomable: true    },
-      [FractalType.BARNSLEY_FERN_GRPC]:   { supported: false,  zoomable: false   },
-      [FractalType.MANDELBROT_WASM]   :   { supported: false,  zoomable: true    },
-      [FractalType.JULIA_WASM]        :   { supported: false,  zoomable: true    },
-      [FractalType.BARNSLEY_FERN_WASM]:   { supported: false,  zoomable: false   },
-    }
-  },*/
-  /*
-  {
-    backendLanguage   : BackendLanguage.J2SE,
-    languageCode      : 'j2se',
-    label             : 'Java J2SE (Spring Boot)',
-    icon              : '☕',
-    description       : 'Runs on Spring Boot Engine',
-    enabled           : true,
-    supportedFractals : {
-      [FractalType.MANDELBROT]        : { supported: true,   zoomable: true   },
-      [FractalType.JULIA]             : { supported: true ,  zoomable: true   },
-      [FractalType.BARNSLEY_FERN]     : { supported: true,   zoomable: false  },
-      [FractalType.GOLDEN_RATIO]      : { supported: false,  zoomable: true   },
-      [FractalType.MANDELBROT_GRPC]   : { supported: false,  zoomable: true   },
-      [FractalType.JULIA_GRPC]        : { supported: false,  zoomable: true   },
-      [FractalType.BARNSLEY_FERN_GRPC]: { supported: false,  zoomable: false  },
-      [FractalType.MANDELBROT_WASM]   : { supported: false,  zoomable: true   },
-      [FractalType.JULIA_WASM]        : { supported: false,  zoomable: true   },
-      [FractalType.BARNSLEY_FERN_WASM]: { supported: false,  zoomable: false  },
-    }
-  },*/
+    {
+      backendLanguage: BackendLanguage.CPP_WS,
+      languageCode: 'cppws',
+      label: 'C++ (http::Server)',
+      icon: '⚙️',
+      description: 'Native performance',
+      enabled: true,
+      supportedFractals: {
+        [FractalType.MANDELBROT]: { supported: true, zoomable: true },
+        [FractalType.JULIA]: { supported: true, zoomable: true },
+        [FractalType.BARNSLEY_FERN]: { supported: true, zoomable: false },
+        [FractalType.GOLDEN_RATIO]: { supported: false, zoomable: true },
+        [FractalType.MANDELBROT_GRPC]: { supported: false, zoomable: false }, // BACKEND MUST PUBLISH ON RENDER PRIVATE SERVER PAID SITE
+        [FractalType.JULIA_GRPC]: { supported: false, zoomable: true }, // BACKEND MUST PUBLISH ON RENDER PRIVATE SERVER PAID SITE
+        [FractalType.BARNSLEY_FERN_GRPC]: { supported: false, zoomable: false }, // BACKEND MUST PUBLISH ON RENDER PRIVATE SERVER PAID SITE
+        [FractalType.MANDELBROT_WASM]: { supported: false, zoomable: true },
+        [FractalType.JULIA_WASM]: { supported: false, zoomable: true },
+        [FractalType.BARNSLEY_FERN_WASM]: { supported: false, zoomable: false },
+      }
+    },
+    {
+      backendLanguage   : BackendLanguage.GOLANG_GRPC,
+      languageCode      : 'golang_grpc',
+      label             : 'Go (gRPC-Web)',
+      icon              : '🔷',
+      description       : 'Runs on Go gRPC-Web binary protobuf endpoint',
+      enabled           : true,
+      supportedFractals : {
+        [FractalType.MANDELBROT]        : { supported: false, zoomable: false },
+        [FractalType.JULIA]             : { supported: false, zoomable: false },
+        [FractalType.BARNSLEY_FERN]     : { supported: false, zoomable: false },
+        [FractalType.GOLDEN_RATIO]      : { supported: false, zoomable: false },
+        [FractalType.MANDELBROT_GRPC]   : { supported: true,  zoomable: true  },
+        [FractalType.JULIA_GRPC]        : { supported: true,  zoomable: true  },
+        [FractalType.BARNSLEY_FERN_GRPC]: { supported: true,  zoomable: false },
+        [FractalType.MANDELBROT_WASM]   : { supported: false, zoomable: false },
+        [FractalType.JULIA_WASM]        : { supported: false, zoomable: false },
+        [FractalType.BARNSLEY_FERN_WASM]: { supported: false, zoomable: false },
+      }
+    },
+    {
+      backendLanguage   : BackendLanguage.RUSTLANG_WASM,
+      languageCode      : 'rustlang_wasm',
+      label             : 'Rust (WebAssembly)',
+      icon              : '🦀',
+      description       : 'Runs in-browser via compiled Rust wasm_engine',
+      enabled           : true,
+      supportedFractals : {
+        [FractalType.MANDELBROT]        : { supported: false, zoomable: false },
+        [FractalType.JULIA]             : { supported: false, zoomable: false },
+        [FractalType.BARNSLEY_FERN]     : { supported: false, zoomable: false },
+        [FractalType.GOLDEN_RATIO]      : { supported: false, zoomable: false },
+        [FractalType.MANDELBROT_GRPC]   : { supported: false, zoomable: false },
+        [FractalType.JULIA_GRPC]        : { supported: false, zoomable: false },
+        [FractalType.BARNSLEY_FERN_GRPC]: { supported: false, zoomable: false },
+        [FractalType.MANDELBROT_WASM]   : { supported: true,  zoomable: true  },
+        [FractalType.JULIA_WASM]        : { supported: true,  zoomable: true  },
+        [FractalType.BARNSLEY_FERN_WASM]: { supported: true,  zoomable: false },
+      }
+    },
 ];
 
 //
@@ -426,19 +425,18 @@ constructor(
   // Maps a short, URL-friendly code (?langName=KT) to the actual languageCode
   // used internally in backendCapabilities. Keys are matched case-insensitively.
   private readonly LANG_QUERY_PARAM_MAP: { [key: string]: string } = {
-    'TS'   : 'typescript',
-    'KT'   : 'Kotlin',
-    'DART' : 'Dart',
-    'JS'   : 'nodejs',
-    'NODE' : 'nodejs',
-    'CWS'  : 'cppws',
-    'GO'   : 'golang',
-    'RS'   : 'rustlang',
-    'ZIG'  : 'ziglang',
-    //'JAVA' : 'j2se',
-    //'J2SE' : 'j2se',
-    //'SWIFT' : 'swiftlang',
-
+    'TS'       : 'typescript',
+    'KT'       : 'Kotlin',
+    'DART'     : 'Dart',
+    'JS'       : 'nodejs',
+    'NODE'     : 'nodejs',
+    'CWS'      : 'cppws',
+    'GO'       : 'golang',
+    'GOGRPC'   : 'golang_grpc',
+    'GRPC'     : 'golang_grpc',
+    'RS'       : 'rustlang',
+    'RUSTWASM' : 'rustlang_wasm',
+    'ZIG'      : 'ziglang',
   };
 
   ngOnInit(): void {
@@ -667,65 +665,65 @@ constructor(
       case 'typescript':
 
         fractalParams = {
-            ...DEFAULT_FRACTAL_PARAMS
-            ,selectedBackend : BackendLanguage.TYPESCRIPT
-            ,selectedFractal : this.selectedFractal
-            ,maxIterations   : this.maxIterations
-            ,realPart        : this.realPart
-            ,imagPart        : this.imagPart
-            ,isZoomable      : this._buildBounds()
+          ...DEFAULT_FRACTAL_PARAMS
+          , selectedBackend: BackendLanguage.TYPESCRIPT
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , realPart: this.realPart
+          , imagPart: this.imagPart
+          , isZoomable: this._buildBounds()
         };
 
         serviceCall = this._fractalEngine.GetFractal(
           fractalParams
         ).pipe(take(1));
 
-      break;
+        break;
 
       case 'Kotlin':
 
         fractalParams = {
-            ...DEFAULT_FRACTAL_PARAMS
-            ,selectedBackend  : BackendLanguage.KOTLIN
-            ,selectedFractal  : this.selectedFractal
-            ,maxIterations    : this.maxIterations
-            ,isZoomable       : this._buildBounds()
-            ,serverZoomIn     : this.serverZoomIn
-            ,serverZoomFactor : this.serverZoomFactor
+          ...DEFAULT_FRACTAL_PARAMS
+          , selectedBackend: BackendLanguage.KOTLIN
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , isZoomable: this._buildBounds()
+          , serverZoomIn: this.serverZoomIn
+          , serverZoomFactor: this.serverZoomFactor
         };
 
         serviceCall = this._fractalEngine.GetFractal(
           fractalParams
         ).pipe(take(1));;
-      break;
+        break;
 
-       case 'Dart':
+      case 'Dart':
 
         fractalParams = {
-            ...DEFAULT_FRACTAL_PARAMS
-            ,selectedBackend  : BackendLanguage.DART
-            ,selectedFractal  : this.selectedFractal
-            ,maxIterations    : this.maxIterations
-            ,isZoomable       : this._buildBounds()
-            ,serverZoomIn     : this.serverZoomIn
-            ,serverZoomFactor : this.serverZoomFactor
+          ...DEFAULT_FRACTAL_PARAMS
+          , selectedBackend: BackendLanguage.DART
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , isZoomable: this._buildBounds()
+          , serverZoomIn: this.serverZoomIn
+          , serverZoomFactor: this.serverZoomFactor
         }
 
         serviceCall = this._fractalEngine.GetFractal(
           fractalParams
         ).pipe(take(1));;;
-      break;
+        break;
 
       case 'nodejs':
 
-       fractalParams = {
-            ...DEFAULT_FRACTAL_PARAMS
-            ,selectedBackend  : BackendLanguage.NODEJS
-            ,selectedFractal  : this.selectedFractal
-            ,maxIterations    : this.maxIterations
-            ,isZoomable       : this._buildBounds()
-            ,serverZoomIn     : this.serverZoomIn
-            ,serverZoomFactor : this.serverZoomFactor
+        fractalParams = {
+          ...DEFAULT_FRACTAL_PARAMS
+          , selectedBackend: BackendLanguage.NODEJS
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , isZoomable: this._buildBounds()
+          , serverZoomIn: this.serverZoomIn
+          , serverZoomFactor: this.serverZoomFactor
         }
 
         serviceCall = this._fractalEngine.GetFractal(
@@ -736,109 +734,97 @@ constructor(
 
       case 'golang':
 
-         fractalParams = {
-            ...DEFAULT_FRACTAL_PARAMS
-            ,selectedBackend  : BackendLanguage.GOLANG
-            ,selectedFractal  : this.selectedFractal
-            ,maxIterations    : this.maxIterations
-            ,isZoomable       : this._buildBounds()
-            ,serverZoomIn     : this.serverZoomIn
-            ,serverZoomFactor : this.serverZoomFactor
+        fractalParams = {
+          ...DEFAULT_FRACTAL_PARAMS
+          , selectedBackend: BackendLanguage.GOLANG
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , isZoomable: this._buildBounds()
+          , serverZoomIn: this.serverZoomIn
+          , serverZoomFactor: this.serverZoomFactor
         };
 
         serviceCall = this._fractalEngine.GetFractal(
           fractalParams
         ).pipe(take(1));
-      break;
+        break;
 
-     case 'rustlang':
+      case 'rustlang':
 
         fractalParams = {
-              ...DEFAULT_FRACTAL_PARAMS
-              ,selectedBackend  : BackendLanguage.RUSTLANG
-              ,selectedFractal  : this.selectedFractal
-              ,maxIterations    : this.maxIterations
-              ,isZoomable       : this._buildBounds()
-              ,serverZoomIn     : this.serverZoomIn
-              ,serverZoomFactor : this.serverZoomFactor
-          };
+          ...DEFAULT_FRACTAL_PARAMS
+          , selectedBackend: BackendLanguage.RUSTLANG
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , isZoomable: this._buildBounds()
+          , serverZoomIn: this.serverZoomIn
+          , serverZoomFactor: this.serverZoomFactor
+        };
 
-          serviceCall = this._fractalEngine.GetFractal(
-            fractalParams
-          ).pipe(take(1));
-      break;
+        serviceCall = this._fractalEngine.GetFractal(
+          fractalParams
+        ).pipe(take(1));
+        break;
 
       case 'ziglang':
 
         fractalParams = {
-              ...DEFAULT_FRACTAL_PARAMS
-              ,selectedBackend  : BackendLanguage.ZIGLANG
-              ,selectedFractal  : this.selectedFractal
-              ,maxIterations    : this.maxIterations
-              ,isZoomable       : this._buildBounds()
-              ,serverZoomIn     : this.serverZoomIn
-              ,serverZoomFactor : this.serverZoomFactor
-          };
-
-          serviceCall = this._fractalEngine.GetFractal(
-            fractalParams
-          ).pipe(take(1));
-      break;
-
-     case 'cppws':
-
-        fractalParams = {
-              ...DEFAULT_FRACTAL_PARAMS
-              ,selectedBackend  : BackendLanguage.CPP_WS
-              ,selectedFractal  : this.selectedFractal
-              ,maxIterations    : this.maxIterations
-              ,isZoomable       : this._buildBounds()
-              ,serverZoomIn     : this.serverZoomIn
-              ,serverZoomFactor : this.serverZoomFactor
-          };
-
-          serviceCall = this._fractalEngine.GetFractal(
-            fractalParams
-          ).pipe(take(1));
-      break;
-
-/*
-
-      case 'j2se':
-
-      fractalParams = {
           ...DEFAULT_FRACTAL_PARAMS
-          ,selectedBackend  : BackendLanguage.J2SE
-          ,selectedFractal  : this.selectedFractal
-          ,maxIterations    : this.maxIterations
-          ,isZoomable       : this._buildBounds()
-          ,serverZoomIn     : this.serverZoomIn
-          ,serverZoomFactor : this.serverZoomFactor
-      };
+          , selectedBackend: BackendLanguage.ZIGLANG
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , isZoomable: this._buildBounds()
+          , serverZoomIn: this.serverZoomIn
+          , serverZoomFactor: this.serverZoomFactor
+        };
 
-      serviceCall = this._fractalEngine.GetFractal(
-        fractalParams
-      ).pipe(take(1));;;
-      break;
+        serviceCall = this._fractalEngine.GetFractal(
+          fractalParams
+        ).pipe(take(1));
+        break;
 
-      case 'swiftlang':
+      case 'cppws':
 
         fractalParams = {
-              ...DEFAULT_FRACTAL_PARAMS
-              ,selectedBackend  : BackendLanguage.SWIFTLANG
-              ,selectedFractal  : this.selectedFractal
-              ,maxIterations    : this.maxIterations
-              ,isZoomable       : this._buildBounds()
-              ,serverZoomIn     : this.serverZoomIn
-              ,serverZoomFactor : this.serverZoomFactor
-          };
+          ...DEFAULT_FRACTAL_PARAMS
+          , selectedBackend: BackendLanguage.CPP_WS
+          , selectedFractal: this.selectedFractal
+          , maxIterations: this.maxIterations
+          , isZoomable: this._buildBounds()
+          , serverZoomIn: this.serverZoomIn
+          , serverZoomFactor: this.serverZoomFactor
+        };
 
-          serviceCall = this._fractalEngine.GetFractal(
-            fractalParams
-          ).pipe(take(1));
-      break;
+        serviceCall = this._fractalEngine.GetFractal(
+          fractalParams
+        ).pipe(take(1));
+        break;
 
-*/
+      case 'golang_grpc':
+        fractalParams = {
+          ...DEFAULT_FRACTAL_PARAMS,
+          selectedBackend: BackendLanguage.GOLANG_GRPC,
+          selectedFractal: this.selectedFractal,
+          maxIterations: this.maxIterations,
+          isZoomable: this._buildBounds(),
+          serverZoomIn: this.serverZoomIn,
+          serverZoomFactor: this.serverZoomFactor
+        };
+        serviceCall = this._fractalEngine.GetFractal(fractalParams).pipe(take(1));
+        break;
+
+      case 'rustlang_wasm':
+        fractalParams = {
+          ...DEFAULT_FRACTAL_PARAMS,
+          selectedBackend: BackendLanguage.RUSTLANG_WASM,
+          selectedFractal: this.selectedFractal,
+          maxIterations: this.maxIterations,
+          isZoomable: this._buildBounds(),
+          serverZoomIn: this.serverZoomIn,
+          serverZoomFactor: this.serverZoomFactor
+        };
+        serviceCall = this._fractalEngine.GetFractal(fractalParams).pipe(take(1));
+        break;
 
       default:
         {
