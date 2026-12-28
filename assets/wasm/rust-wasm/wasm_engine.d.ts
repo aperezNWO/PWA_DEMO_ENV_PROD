@@ -33,6 +33,10 @@ export class TetrisWasmEngine {
     set_weights(lines_weight: number, height_weight: number, holes_weight: number, bumpiness_weight: number): void;
 }
 
+export function sudoku_generate(clues_to_remove: number, seed: bigint): string;
+
+export function sudoku_solve(p_matrix: string): string;
+
 /**
  * JS/Angular-facing entry point exported by wasm-bindgen.
  */
@@ -53,6 +57,8 @@ export interface InitOutput {
     readonly fractalengine_buffer_ptr: (a: number) => number;
     readonly fractalengine_generate: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly fractalengine_new: () => number;
+    readonly sudoku_generate: (a: number, b: bigint) => [number, number];
+    readonly sudoku_solve: (a: number, b: number) => [number, number];
     readonly tetriswasmengine_find_best_placement: (a: number, b: number, c: number, d: number, e: number) => number;
     readonly tetriswasmengine_has_placement: (a: number) => number;
     readonly tetriswasmengine_new: () => number;
@@ -63,8 +69,9 @@ export interface InitOutput {
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;
-    readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_malloc: (a: number, b: number) => number;
+    readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_start: () => void;
 }
 
