@@ -78,7 +78,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
   private readonly isReadySignal = signal<boolean>(false);
   readonly initializationAttempted = signal<boolean>(false);
   readonly isGameReady = computed(() => this.isReadySignal());
-  readonly wasmReady = signal<boolean>(false);
+  readonly wasmReady = signal<boolean>(true);
 
   public isMobile = false;
 

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 
 export enum TetrisModeCategory {
-  MANUAL = 'MANUAL',
-  AI = 'AI',
+  MANUAL = '1',
+  AI     = '2',
 }
 
 export enum TetrisEngineCode {
