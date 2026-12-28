@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798449503016,
+  "timestamp": 1798450125745,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -114,7 +114,7 @@
   "dataGroups": [],
   "hashTable": {
     "/PWA_DEMO_ENV_PROD/assets/config/config.backup.json": "b38793e12aee63f3d9d4a472664584af1c4e76a2",
-    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "9930df612f591325001efd90f3e6585e2fd50ed3",
+    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "931c4f3e92c4d3990096a3cb4c6208c28b79e1f5",
     "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "957cb07725fd897e5fd63a5982ac14a9f6e3ef6b",
     "/PWA_DEMO_ENV_PROD/assets/config/scm.json": "4a8728c8bd972af81187a4da622979133a8cf0c9",
     "/PWA_DEMO_ENV_PROD/assets/demos/aiDemo/ai_Curriculum_base.json": "04a5fd166a2a70466d397071194c4c8f9929a39f",
@@ -137,7 +137,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Curriculum_base.json": "d9a5f04e6eb21310eab505a8c000ac28a6b050bb",
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Demos_base.json": "dd511ad3e2ccd52c88b89bacb34328c9a04445b9",
     "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Curriculum_base.json": "25cb6b86da17911447dccc5739280a1dd446da35",
-    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "11c5239d5fa22813ce743c46e242981a14f69091",
+    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "db031b1cb37376433f3392f0a9cf423f32d03b48",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Curriculum_base.json": "41a5121544c5c4227848ec6d2f60dbb8e2dfa5c2",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Demos_base.json": "54a2d63ed3360314360e552cc95b7b5f37223ed0",
     "/PWA_DEMO_ENV_PROD/assets/demos/swiftDemo/swift_Demos_base.json": "454dae4c2edf2c8ea4c7f57f8344f5f55842a865",

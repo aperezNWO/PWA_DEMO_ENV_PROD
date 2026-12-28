@@ -89,9 +89,9 @@
          "name"             : "Games - Tetris",
          "description"      : "Statictical Inference",
          "field_1"          : "v17, Statictical Inference, Tetris",
-         "field_2"          : "./#/GamesTetrisAI?mode=2&engine=rs",
+         "field_2"          : "./#/GamesTetrisAI?mode=2&engine=RS",
          "field_3"          : "",
-         "field_4"          : "./#/GamesTetrisAI?mode=2&engine=rs",
+         "field_4"          : "./#/GamesTetrisAI?mode=2&engine=RS",
          "field_6"          : ""  ,
          "field_10"         : "2280e726-979a-4d4c-b041-6c7d8c7eb49c"
      }
