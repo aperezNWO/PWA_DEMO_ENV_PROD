@@ -99,6 +99,65 @@ export class FractalEngine {
 }
 if (Symbol.dispose) FractalEngine.prototype[Symbol.dispose] = FractalEngine.prototype.free;
 
+export class TetrisWasmEngine {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        TetrisWasmEngineFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_tetriswasmengine_free(ptr, 0);
+    }
+    /**
+     * Evaluates candidate placements using statistical feature inference.
+     * `board_flat` must have length `BOARD_ROWS * BOARD_COLS` (200).
+     * @param {Uint8Array | number[]} board_flat
+     * @param {number} piece_type
+     * @param {number} current_x
+     * @returns {boolean}
+     */
+    find_best_placement(board_flat, piece_type, current_x) {
+        const val2 = +piece_type;
+        const val3 = +current_x;
+        const ptr0 = passArray8ToWasm0(board_flat, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.tetriswasmengine_find_best_placement(this.__wbg_ptr, ptr0, len0, val2, val3);
+        return ret !== 0;
+    }
+    /**
+     * @returns {boolean}
+     */
+    has_placement() {
+        const ret = wasm.tetriswasmengine_has_placement(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    constructor() {
+        const ret = wasm.tetriswasmengine_new();
+        this.__wbg_ptr = ret;
+        TetrisWasmEngineFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {number}
+     */
+    placement_ptr() {
+        const ret = wasm.tetriswasmengine_placement_ptr(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} lines_weight
+     * @param {number} height_weight
+     * @param {number} holes_weight
+     * @param {number} bumpiness_weight
+     */
+    set_weights(lines_weight, height_weight, holes_weight, bumpiness_weight) {
+        wasm.tetriswasmengine_set_weights(this.__wbg_ptr, lines_weight, height_weight, holes_weight, bumpiness_weight);
+    }
+}
+if (Symbol.dispose) TetrisWasmEngine.prototype[Symbol.dispose] = TetrisWasmEngine.prototype.free;
+
 /**
  * JS/Angular-facing entry point exported by wasm-bindgen.
  * @returns {string}
@@ -234,6 +293,9 @@ const CollisionEngineFinalization = (typeof FinalizationRegistry === 'undefined'
 const FractalEngineFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_fractalengine_free(ptr, 1));
+const TetrisWasmEngineFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_tetriswasmengine_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
@@ -272,6 +334,13 @@ function isLikeNone(x) {
     return x === undefined || x === null;
 }
 
+function passArray8ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 1, 1) >>> 0;
+    getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
 function takeFromExternrefTable0(idx) {
     const value = wasm.__wbindgen_externrefs.get(idx);
     wasm.__externref_table_dealloc(idx);
@@ -291,6 +360,8 @@ function decodeText(bytes) {
     }
     return cachedTextDecoder.decode(bytes);
 }
+
+let WASM_VECTOR_LEN = 0;
 
 let wasmModule, wasmInstance, wasm;
 function __wbg_finalize_init(instance, module) {
