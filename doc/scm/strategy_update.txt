@@ -401,6 +401,8 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
                       -- [_] Discrete Hit-Testing.
 
+  -- [_] Algorithms - Hanoi.
+
 *************** RUST *********************
 
   -- [_] RUST CURRICULUM.
@@ -431,19 +433,21 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
      -- [_] EXISTING WASM.
 
+            -- [_] missing ref links.
+
+            -- [_] grid links.
+
             -- [_] COLLISION DEMO.
 
                 -- [_] missing ref links.
 
             -- [_] FRACTAL WASM.
 
-                  -- [_] SPLIT WASM / RESTFUL DEMO.
+                  -- [x] SPLIT WASM / RESTFUL DEMO.
+
+                  -- [_] wasm unit testing.
 
             -- [_] DIJKSTRA WASM.
-
-                -- [_] missing ref links.
-
-                -- [_] grid links.
 
                 -- [_] wasm unit testing.
 

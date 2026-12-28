@@ -76,7 +76,7 @@
        "done"             : true,
        "name"             : "Algorithm - Colission (WASM)",
        "description"      : "Physics Colission Demo",
-       "field_1"          : "v17, Canvas, Collision, Math.js",
+       "field_1"          : "v17, Canvas, Collision, ",
        "field_2"          : "./#/AlgorithmCollision?langName=RSWASM",
        "field_3"          : "",
        "field_4"          : "",
