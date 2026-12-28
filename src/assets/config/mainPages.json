@@ -704,7 +704,7 @@
       },
       {
         "log_name"   : "PAGE_DEMOS_RUST_AXUM",
-        "page_name"  : "[DEMOS - RUST / AXUM ]",
+        "page_name"  : "[DEMOS - RUST / AXUM / WASM]",
         "pages"      : [
              { "id": 1, "url" : "./assets/demos/rustDemo/rust_Demos_base.json"             , "text": ""        }
         ]
