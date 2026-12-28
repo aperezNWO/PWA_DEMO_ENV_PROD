@@ -2,7 +2,7 @@
   {
 	     "id"               : 3,
        "done"             : true,
-       "name"             : "File Generation - [SQL - CSV]",
+       "name"             : "File Generation - [SQL - CSV] (REST)",
        "description"      : "Quering MS SQL Server Database- Generate CSV File",
        "field_1"          : "Rust, Axum, REST Service, MS SQL SERVER",
        "field_2"          : "./#/FilesGenerationCSV?langName=RS",
@@ -14,7 +14,7 @@
    {
 		    "id"               : 4,
        "done"             : true,
-       "name"             : "File Generation - [SQL - XLS]",
+       "name"             : "File Generation - [SQL - XLS] (REST)",
        "description"      : "Quering MS SQL Server Database- Generate XLS File",
        "field_1"          : "Rust, Axum, REST Service, MS SQL SERVER",
        "field_2"          : "./#/FilesGenerationXLS?langName=RS",
@@ -74,7 +74,7 @@
    {
        "id"               : 3,
        "done"             : true,
-       "name"             : "Algorithm - Colission",
+       "name"             : "Algorithm - Colission (WASM)",
        "description"      : "Physics Colission Demo",
        "field_1"          : "v17, Canvas, Collision, Math.js",
        "field_2"          : "./#/AlgorithmCollision?langName=RSWASM",
@@ -86,7 +86,7 @@
    {
 	    	"id"                : 0,
          "done"             : true,
-         "name"             : "Games - Tetris",
+         "name"             : "Games - Tetris (WASM)",
          "description"      : "Statictical Inference",
          "field_1"          : "v17, Statictical Inference, Tetris",
          "field_2"          : "./#/GamesTetrisAI?mode=2&engine=RS",
