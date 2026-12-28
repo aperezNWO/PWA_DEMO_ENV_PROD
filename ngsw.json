@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798434783966,
+  "timestamp": 1798435756786,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -129,7 +129,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/djangoDemo/django_Curriculum_base.json": "c5cb47a936b0f9bc39bd5fcebfaf615e8cf8c497",
     "/PWA_DEMO_ENV_PROD/assets/demos/djangoDemo/django_Demos_base.json": "16cab236b3eaf0fb6788fc671027c05d417862c2",
     "/PWA_DEMO_ENV_PROD/assets/demos/goLangDemo/goLang_Curriculum_base.json": "732a0f2bdd047351a113d0eff84a94ca6521acc3",
-    "/PWA_DEMO_ENV_PROD/assets/demos/goLangDemo/goLang_Demos_base.json": "e0822ff5ef500d349174fe91bf8d0dc3fdbc4d73",
+    "/PWA_DEMO_ENV_PROD/assets/demos/goLangDemo/goLang_Demos_base.json": "266d86df235328c1477449c9aad4b15eca45ca60",
     "/PWA_DEMO_ENV_PROD/assets/demos/kotlinDemo/kotlin_Curriculum_base.json": "0e90e0956a32fc710e5d8d9d4ed9693594ecf106",
     "/PWA_DEMO_ENV_PROD/assets/demos/kotlinDemo/kotlin_Demos_base.json": "febf7987c163215b9732b38c830675c0ea5dea5e",
     "/PWA_DEMO_ENV_PROD/assets/demos/netCoreDemo/netcore_Curriculum_base.json": "989628b99da2028ff7ee8b8407d82420bf6b108a",
@@ -137,7 +137,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Curriculum_base.json": "d9a5f04e6eb21310eab505a8c000ac28a6b050bb",
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Demos_base.json": "dd511ad3e2ccd52c88b89bacb34328c9a04445b9",
     "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Curriculum_base.json": "25cb6b86da17911447dccc5739280a1dd446da35",
-    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "ffaac8d5c7e80efad281152f692aa9c63eefb052",
+    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "2edda58088438b90bb41766e9023668e8189cb3d",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Curriculum_base.json": "41a5121544c5c4227848ec6d2f60dbb8e2dfa5c2",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Demos_base.json": "54a2d63ed3360314360e552cc95b7b5f37223ed0",
     "/PWA_DEMO_ENV_PROD/assets/demos/swiftDemo/swift_Demos_base.json": "454dae4c2edf2c8ea4c7f57f8344f5f55842a865",

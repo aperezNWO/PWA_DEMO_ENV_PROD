@@ -14,7 +14,7 @@
    {
 		   "id"               : 2,
        "done"             : true,
-       "name"             : "Fractal Demo - Benchmark",
+       "name"             : "Fractal Demo - (REST)",
        "description"      : "Fractal Demo ",
        "field_1"          : "Go, Mux,  REST service, Fractals, Julia, Maldelbrot, Barsley Fern",
        "field_2"          : "./#/FractalDemo?langName=GO",
@@ -22,6 +22,18 @@
        "field_6"          : "https://en.wikipedia.org/wiki/Fractal",
        "field_4"          : "{{baseUrlGoLang}}api/fractals/generate?kind=3&width=800&height=600&maxIterations=1000&zoom=1.0&centerX=0.0&centerY=0.0",
        "field_10"         : "2895398f-dba0-4719-81fb-243ade449a3c"
+   },
+   {
+		       "id"               : 2,
+           "done"             : true,
+           "name"             : "Fractal Demo - (gRPC)",
+           "description"      : "Fractal Demo ",
+           "field_1"          : "Go, Mux,  REST service, Fractals, Julia, Maldelbrot, Barsley Fern",
+           "field_2"          : "./#/FractalDemo?langName=GOGRPC",
+           "field_3"          : "",
+           "field_6"          : "https://grpc.io/",
+           "field_4"          : "",
+           "field_10"         : "4baf72c3-e2bf-4e28-bfe6-edff64057482"
    },
    {
 	    	"id"               : 3,
