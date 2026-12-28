@@ -22,7 +22,7 @@ import { SharedModule } from 'src/app/_modules/shared/shared.module';
   providers: [
     {
       provide: PAGE_TITLE_LOG,
-      useValue: PAGE_GAMES_SUDOKU
+      useValue: PAGE_GAMES_SUDOKU,
     },
   ],
   imports: [
@@ -45,8 +45,8 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
   @ViewChild('_fileUpload') _fileUpload: any;
   @ViewChild('_sudoku_board') _sudoku_board: any;
 
-  public __languajeList: any;
-  public __generateSourceList: any;
+  public __languajeList: _languageName[] = [];
+  public __generateSourceList: ListItem[] = [];
   public _fileUploadDivHidden: boolean = true;
   public sudokuSolved: boolean = true;
   public _sudokuGenerated: string = '';
@@ -84,10 +84,11 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
   ngOnInit(): void {
     this.queryParams();
 
-    this.__generateSourceList = new Array();
-    this.__generateSourceList.push(new ListItem(0, '(CHOOSE OPTION...)', false));
-    this.__generateSourceList.push(new ListItem(1, '[File]', false));
-    this.__generateSourceList.push(new ListItem(2, '[Backend]', true));
+    this.__generateSourceList = [
+      new ListItem(0, '(CHOOSE OPTION...)', false),
+      new ListItem(1, '[File]', false),
+      new ListItem(2, '[Backend]', true),
+    ];
   }
 
   //--------------------------------------------------------------------------
@@ -95,29 +96,45 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
   //--------------------------------------------------------------------------
 
   queryParams(): void {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       //-----------------------------------------------------------------------------
       // LENGUAJES DE PROGRAMACION
       //-----------------------------------------------------------------------------
-      this.__languajeList = new Array();
-      this.__languajeList.push(new _languageName(0, '(CHOOSE OPTION...)', false, ''));
-      this.__languajeList.push(new _languageName(1, '(.NET Core   / C++)', true, 'CPP'));
-      this.__languajeList.push(new _languageName(2, '(cpp-httplib / C++)', false, 'CWS'));
-      this.__languajeList.push(new _languageName(3, '(Node.js     / Javascript)', false, 'JS'));
-      this.__languajeList.push(new _languageName(4, '(Rust        / WASM)', false, 'WASM'));
+      this.__languajeList = [
+        new _languageName(0, '(CHOOSE OPTION...)', false, ''),
+        new _languageName(1, '(.NET Core   / C++)', true, 'CPP'),
+        new _languageName(2, '(cpp-httplib / C++)', false, 'CWS'),
+        new _languageName(3, '(Node.js     / Javascript)', false, 'JS'),
+        new _languageName(4, '(Rust        / WASM)', false, 'RUSTWASM'),
+      ];
 
-      const langName = params['langName'] ? params['langName'] : '';
+      const rawLang = (params['langName'] ?? '').toString().trim().toUpperCase();
+      const langName = rawLang === 'WASM' ? 'RUSTWASM' : rawLang;
 
       if (langName !== '') {
+        let matched = false;
         for (let index = 1; index < this.__languajeList.length; index++) {
-          if (this.__languajeList[index]._shortName == langName) {
-            this.__languajeList[index]._selected = true;
+          const isMatch = this.__languajeList[index]._shortName === langName;
+          this.__languajeList[index]._selected = isMatch;
+          if (isMatch) {
+            matched = true;
           }
         }
+        if (!matched) {
+          this.__languajeList[1]._selected = true; // C++ fallback
+        }
       } else {
-        this.__languajeList[1]._selected = true; // C++
+        this.__languajeList[1]._selected = true; // C++ default
       }
     });
+  }
+
+  private getSelectedLangShortName(): string {
+    const selectedIndex: number =
+      this._languajeList?.nativeElement?.options?.selectedIndex ?? 1;
+    const item = this.__languajeList?.[selectedIndex];
+    const code = (item?._shortName ?? 'CPP').toUpperCase();
+    return code === 'WASM' ? 'RUSTWASM' : code;
   }
 
   public _fileUploadDivHiddenChanged(): void {
@@ -155,25 +172,25 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
   public GenerateFromBackend(): void {
     this.status_message.set('[...generating...]');
 
+    const selectedLang = this.getSelectedLangShortName();
     let generatedSudoku: Observable<string>;
-    const selectedIndex: number = this._languajeList.nativeElement.options.selectedIndex;
 
-    switch (selectedIndex) {
-      case 1: // c++ / .NET CORE
+    switch (selectedLang) {
+      case 'CPP':
         generatedSudoku = this._sudokuService._GetSudoku_CPP();
         break;
-      case 2: // c++ / http web server
+      case 'CWS':
         generatedSudoku = this._sudokuService._GetSudoku_CPP_WS();
         break;
-      case 3: // node.js / javascript
+      case 'JS':
         generatedSudoku = this._sudokuService._GetSudoku_NodeJS();
         break;
-      case 4: // rust / wasm
+      case 'RUSTWASM':
         generatedSudoku = this._sudokuService._GetSudoku_Rust_WASM();
         break;
       default:
         generatedSudoku = this._sudokuService._GetSudoku_CPP();
-        return;
+        break;
     }
 
     this.sudokuSolved = false;
@@ -260,7 +277,8 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
   }
 
   public _GetSudoku(): void {
-    const selectedIndex: number = this._sourceList.nativeElement.options.selectedIndex;
+    const selectedIndex: number =
+      this._sourceList.nativeElement.options.selectedIndex;
 
     switch (selectedIndex) {
       case 1: // FROM ARCHIVE
@@ -279,25 +297,25 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
     this.btnSolveCaption = '[...solving...]';
     this.status_message.set('[...solving...]');
 
+    const selectedLang = this.getSelectedLangShortName();
     let solveSudoku: Observable<string>;
-    const selectedIndex: number = this._languajeList.nativeElement.options.selectedIndex;
 
-    switch (selectedIndex) {
-      case 1: // .net core / c++
+    switch (selectedLang) {
+      case 'CPP':
         solveSudoku = this._sudokuService._SolveSudoku_CPP(this._sudokuGenerated);
         break;
-      case 2: // cpp-httplib / c++
+      case 'CWS':
         solveSudoku = this._sudokuService._SolveSudoku_CPP_WS(this._sudokuGenerated);
         break;
-      case 3: // node.js / javascript
+      case 'JS':
         solveSudoku = this._sudokuService._SolveSudoku_NodeJS(this._sudokuGenerated);
         break;
-      case 4: // rust / wasm
+      case 'RUSTWASM':
         solveSudoku = this._sudokuService._SolveSudoku_Rust_WASM(this._sudokuGenerated);
         break;
       default:
         solveSudoku = this._sudokuService._SolveSudoku_CPP(this._sudokuGenerated);
-        return;
+        break;
     }
 
     const solveSudokuObserver = {
