@@ -4,10 +4,21 @@ import { SpeechService                } from 'src/app/_services/__Utils/SpeechSe
 import { PdfService                   } from 'src/app/_services/__FileGeneration/pdf.service';
 import { Chart, registerables         } from 'chart.js';
 import { Observable                   } from 'rxjs';
-import { ActivatedRoute               } from '@angular/router';
+import { ActivatedRoute, RouterModule               } from '@angular/router';
 import { BaseReferenceComponent       } from 'src/app/_components/base-reference/base-reference.component';
 import { PAGE_FILE_GENERATION_CHART, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND   } from 'src/app/_models/common';
 import { ConfigService                } from 'src/app/_services/__Utils/ConfigService/config.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableModule } from '@angular/material/table';
+import { MatTabsModule } from '@angular/material/tabs';
+import { NgbAlertModule, NgbModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgChartsModule } from 'ng2-charts';
+import { SharedModule } from 'src/app/_modules/shared/shared.module';
 
 
 @Component({
@@ -20,15 +31,35 @@ import { ConfigService                } from 'src/app/_services/__Utils/ConfigSe
             useValue: PAGE_FILE_GENERATION_CHART
         },
     ],
-    standalone: false
+    imports: [
+        SharedModule,
+        CommonModule,
+        NgChartsModule,
+        RouterModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MatInputModule,
+        MatListModule,
+        MatTableModule,
+        MatPaginatorModule,
+        MatTabsModule,
+        MatFormFieldModule,
+        MatTableModule,   // If your components use tables
+        MatInputModule,   // If they use inputs
+        NgbModule,        // If they use Bootstrap components
+        NgChartsModule,    // Since you have a ChartComponent!
+        NgbPaginationModule,
+        NgbAlertModule,
+      ],
+  standalone: true,
 })
 export class ChartComponent extends BaseReferenceComponent implements OnInit  {
     //--------------------------------------------------------------------------
     // PROPIEDADES COMUNES
     //--------------------------------------------------------------------------
     //
-    pdf_message_csv                                    = signal<string>('');  
-    pdf_message_xls                                    = signal<string>('');  
+    pdf_message_csv                                    = signal<string>('');
+    pdf_message_xls                                    = signal<string>('');
     //--------------------------------------------------------------------------
     // PROPIEDADES - ESTADISTICA
     //--------------------------------------------------------------------------
@@ -49,13 +80,13 @@ export class ChartComponent extends BaseReferenceComponent implements OnInit  {
     //
     public pieChartVar_xls                        : any;
     //--------------------------------------------------------------------------
-    // EVENT HANDLERS FORMIULARIO 
+    // EVENT HANDLERS FORMIULARIO
     //--------------------------------------------------------------------------
     constructor(public override configService  : ConfigService,
                 public override backendService : BackendService,
-                public override route          : ActivatedRoute, 
-                public override speechService  : SpeechService, 
-                public pdfService              : PdfService) 
+                public override route          : ActivatedRoute,
+                public override speechService  : SpeechService,
+                public pdfService              : PdfService)
     {
       //
       super(configService,
@@ -101,7 +132,7 @@ export class ChartComponent extends BaseReferenceComponent implements OnInit  {
         csv_informeLogRemoto                      = this.backendService.getInformeRemotoCSV_STAT();
         //
         const csv_observer = {
-          next: (csv_data: string)     => { 
+          next: (csv_data: string)     => {
             //
             //console.log(FilesGenerationCSVComponent.PageTitle + " - [SET CSV DATA] - Return Values : [" + csv_data + "]");
             //
@@ -136,7 +167,7 @@ export class ChartComponent extends BaseReferenceComponent implements OnInit  {
               console.log('RGB : ' + rgbStr);
               //
               statBackgroundColor.push(rgbStr);
-            });      
+            });
           },
           error           : (err: Error)      => {
             //
@@ -178,7 +209,7 @@ export class ChartComponent extends BaseReferenceComponent implements OnInit  {
       };
       //
       csv_informeLogRemoto.subscribe(csv_observer);
-    }   
+    }
     //
     SetBarChart():void {
       //
@@ -187,12 +218,12 @@ export class ChartComponent extends BaseReferenceComponent implements OnInit  {
       const statLabels          : string[]          = [];
       const statData            : Number[]          = [];
       const statBackgroundColor : string[]          = [];
-      // 
+      //
       let td_informeLogStat!                 : Observable<string>;
       td_informeLogStat                      = this.backendService.getLogStatGET();
       //
       const td_observer = {
-        next: (rawData: string)     => { 
+        next: (rawData: string)     => {
           //
           let jsondata       = JSON.parse(rawData);
           //
@@ -241,7 +272,7 @@ export class ChartComponent extends BaseReferenceComponent implements OnInit  {
           //
           let context = this.canvas_xls.nativeElement.getContext('2d');
           //
-          this.pieChartVar_xls = new Chart(context, 
+          this.pieChartVar_xls = new Chart(context,
           {
                 type    : 'bar',
                 data    : data,
@@ -262,7 +293,7 @@ export class ChartComponent extends BaseReferenceComponent implements OnInit  {
       };
       //
       td_informeLogStat.subscribe(td_observer);
-    }   
+    }
     //--------------------------------------------------------------------------
     // METODOS - PDF
     //--------------------------------------------------------------------------

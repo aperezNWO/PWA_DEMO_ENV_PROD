@@ -11,15 +11,12 @@ import { provideHttpClient, withInterceptors, HttpInterceptorFn, HttpRequest,  H
 // CUSTOM MODULES & COMPONENTS
 import { AppRoutingModule      } from './app-routing.module';
 import { SharedModule          } from './_modules/shared/shared.module';
-import { FileGenerationModule  } from './_modules/_Demos/_DemosFeatures/files-generation/file-generation.module';
-//import { AlgorithmModule       } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm.module';
 import { AboutModule           } from './_modules/about/about.module';
 import { NavComponent          } from './_modules/home/nav/nav.component';
 import { PageNotFoundComponent } from './_modules/home/page-not-found/page-not-found.component';
 import { AppComponent          } from './app.component';
 import { GridParamComponent    } from './_components/grid-param/grid-param.component';
 import { PageUrlListComponent  } from './_components/page-url-list/page-url-list.component';
-import { SpeechPanelComponent  } from 'src/app/_components/speech-panel/speech-panel.component';
 
 // DIRECTIVES / ENTITIES / SERVICES
 import { LogType                } from './_models/entity.model';
@@ -30,8 +27,10 @@ import { BackendService         } from './_services/BackendService/backend.servi
 // THIRD PARTY
 import { NgbModule     } from '@ng-bootstrap/ng-bootstrap';
 import { tap, finalize } from 'rxjs';
-import { inkLingComponent } from './_modules/__Testing/LLM/InkLing/inkLing.component';
+import { inkLingComponent                              } from './_modules/__Testing/LLM/InkLing/inkLing.component';
 import { NgxSignaturePadModule                         } from '@eve-sama/ngx-signature-pad';
+import { SpeechPanelComponent } from './_components/speech-panel/speech-panel.component';
+import { FilesGenerationBaseComponent } from './_modules/_Features/file-generation/files-generation-base/files-generation-base.component';
 /**
  * 1. GLOBAL HTTP INTERCEPTOR (Functional Style)
  * Captures all network traffic and logs it.
@@ -99,11 +98,10 @@ export class CustomErrorHandler implements ErrorHandler {
     ReactiveFormsModule,
     AppRoutingModule,
     SharedModule,
-    FileGenerationModule,
-    //AlgorithmModule,
     AboutModule,
     SpeechPanelComponent,  // Standalone
     BaseSortableHeader,    // Standalone
+    FilesGenerationBaseComponent,// standalone
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'

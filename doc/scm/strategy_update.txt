@@ -451,6 +451,10 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
                 -- [_] missing ref links.
 
+            -- [_] SUDOKU WASM.
+
+                -- [_] Visual Verification Row / Column.
+
             -- [_] FRACTAL WASM.
 
                   -- [x] SPLIT WASM / RESTFUL DEMO.
@@ -463,10 +467,8 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
             -- [_] TICTACTOE WASM.
 
+                -- [_] self playing engine.
+
                 -- [_] human vs computer engine.
-
-            -- [_] SUDOKU WASM.
-
-                -- [_] Visual Verification Row / Column.
 
 ////////////////////////////////////////////////////////////////////////////////

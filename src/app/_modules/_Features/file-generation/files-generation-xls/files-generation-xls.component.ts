@@ -1,8 +1,8 @@
 import { Component, OnInit, ViewChild, signal, effect  } from '@angular/core';
-import { FormBuilder, Validators                       } from '@angular/forms';
-import { ActivatedRoute                                } from '@angular/router';
-import { MatTableDataSource                            } from '@angular/material/table';
-import { MatPaginator                                  } from '@angular/material/paginator';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators                       } from '@angular/forms';
+import { ActivatedRoute, RouterModule                                } from '@angular/router';
+import { MatTableDataSource, MatTableModule                          } from '@angular/material/table';
+import { MatPaginator, MatPaginatorModule                            } from '@angular/material/paginator';
 import { BehaviorSubject, Observable                   } from 'rxjs';
 import { UtilManager                                   } from 'src/app/_engines/util.engine';
 import { LogEntry, SearchCriteria, _languageName       } from 'src/app/_models/entity.model';
@@ -11,6 +11,15 @@ import { SpeechService                                 } from 'src/app/_services
 import { ConfigService                                 } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { PAGE_TITLE_LOG,PAGE_FILE_GENERATION_XLS, PAGE_TITLE_NO_SOUND       } from 'src/app/_models/common';
 import { BaseReferenceComponent                                             } from 'src/app/_components/base-reference/base-reference.component';
+import { CommonModule } from '@angular/common';
+import { SharedModule } from '../../../shared/shared.module';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatTabsModule } from '@angular/material/tabs';
+import { NgbAlertModule, NgbHighlight, NgbModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgChartsModule } from 'ng2-charts';
+import { FilesGenerationBaseComponent } from '../files-generation-base/files-generation-base.component';
 //
 @Component({
     selector: 'app-files-generation-xls',
@@ -22,7 +31,28 @@ import { BaseReferenceComponent                                             } fr
             useValue: PAGE_FILE_GENERATION_XLS
         },
     ],
-    standalone: false
+  imports: [
+      FilesGenerationBaseComponent,
+      SharedModule,
+      CommonModule,
+      NgChartsModule,
+      RouterModule,
+      FormsModule,
+      ReactiveFormsModule,
+      MatInputModule,
+      MatListModule,
+      MatTableModule,
+      MatPaginatorModule,
+      MatTabsModule,
+      MatFormFieldModule,
+      MatTableModule,   // If your components use tables
+      MatInputModule,   // If they use inputs
+      NgbModule,        // If they use Bootstrap components
+      NgChartsModule,    // Since you have a ChartComponent!
+      NgbPaginationModule,
+      NgbAlertModule,
+    ],
+    standalone: true,
 })
 //
 export class FilesGenerationXLSComponent extends BaseReferenceComponent implements OnInit {

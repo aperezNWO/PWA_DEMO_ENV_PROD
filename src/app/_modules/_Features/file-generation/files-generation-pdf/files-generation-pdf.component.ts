@@ -1,4 +1,4 @@
-import { ActivatedRoute                       } from '@angular/router';
+import { ActivatedRoute, RouterModule                       } from '@angular/router';
 import { Component, ViewChild, effect, signal } from '@angular/core';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { UtilManager                          } from 'src/app/_engines/util.engine';
@@ -8,6 +8,17 @@ import { BaseReferenceComponent               } from 'src/app/_components/base-r
 import { ConfigService                        } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { PdfService                           } from 'src/app/_services/__FileGeneration/pdf.service';
 import { PAGE_FILE_GENERATION_PDF, PAGE_TITLE_NO_SOUND,PAGE_TITLE_LOG  } from 'src/app/_models/common';
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableModule } from '@angular/material/table';
+import { MatTabsModule } from '@angular/material/tabs';
+import { NgbAlertModule, NgbHighlight, NgbModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgChartsModule } from 'ng2-charts';
+import { SharedModule } from 'src/app/_modules/shared/shared.module';
 
 @Component({
     selector: 'app-files-generation-pdf',
@@ -18,8 +29,29 @@ import { PAGE_FILE_GENERATION_PDF, PAGE_TITLE_NO_SOUND,PAGE_TITLE_LOG  } from 's
             provide: PAGE_TITLE_LOG,
             useValue: PAGE_FILE_GENERATION_PDF
         },
-    ],
-    standalone: false
+  ],
+  imports: [
+    SharedModule,
+    CommonModule,
+    NgChartsModule,
+    RouterModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatListModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatTabsModule,
+    MatFormFieldModule,
+    MatTableModule,   // If your components use tables
+    MatInputModule,   // If they use inputs
+    NgbModule,        // If they use Bootstrap components
+    NgChartsModule,    // Since you have a ChartComponent!
+    NgbHighlight,
+    NgbPaginationModule,
+    NgbAlertModule,
+  ],
+ standalone: true
 })
 export class FilesGenerationPDFComponent extends BaseReferenceComponent {
   ////////////////////////////////////////////////////////////////
@@ -38,7 +70,7 @@ export class FilesGenerationPDFComponent extends BaseReferenceComponent {
   ////////////////////////////////////////////////////////////////
   constructor(
               public override configService  : ConfigService,
-              public override backendService : BackendService, 
+              public override backendService : BackendService,
               public override route          : ActivatedRoute,
               public override speechService  : SpeechService,
               public          pdfService     : PdfService)
@@ -50,9 +82,9 @@ export class FilesGenerationPDFComponent extends BaseReferenceComponent {
           speechService,
           PAGE_TITLE_NO_SOUND
     )
-  }  
+  }
   //--------------------------------------------------------------------------
-  // METODOS COMUNES 
+  // METODOS COMUNES
   //--------------------------------------------------------------------------
   //
   public onNewPdf()
@@ -63,7 +95,7 @@ export class FilesGenerationPDFComponent extends BaseReferenceComponent {
     this.DownloadLink = '';
     this.pdfFileName  = "";
     this.subjectName.nativeElement.value = '';
-  }  
+  }
   //
   public onSubmit()
   {
@@ -83,8 +115,8 @@ export class FilesGenerationPDFComponent extends BaseReferenceComponent {
       this.GetPDFUrl            = this.pdfService.GetPDF(_subjectName);
       //
       const pdf_observer = {
-        next: (event : any)     => 
-        { 
+        next: (event : any)     =>
+        {
             //
             if (event instanceof HttpResponse)
             {
@@ -102,10 +134,10 @@ export class FilesGenerationPDFComponent extends BaseReferenceComponent {
                   //
                   let downloadLink_1 = fileUrl;
                   //
-                  while (downloadLink_1.indexOf("\"") > -1) 
+                  while (downloadLink_1.indexOf("\"") > -1)
                       downloadLink_1 = downloadLink_1.replace("\"", "");
                   //
-                  this.DownloadLink = `${UtilManager.DebugHostingContent(downloadLink_1)}`; 
+                  this.DownloadLink = `${UtilManager.DebugHostingContent(downloadLink_1)}`;
                   //
                   console.info("PDF FILENAME  : " + fileUrl);
                   //
@@ -119,19 +151,19 @@ export class FilesGenerationPDFComponent extends BaseReferenceComponent {
                   //
                   this.downloadCaption = '[DOWNLOAD PDF]'
                 }
-            } 
-            else 
+            }
+            else
             {
               //
-              if (event.type === HttpEventType.Sent) 
+              if (event.type === HttpEventType.Sent)
                 this.progress = 25;
               //
-              //if (event.type === HttpEventType.ResponseHeader) 
+              //if (event.type === HttpEventType.ResponseHeader)
               //  this.progress = 50;
               //
-              if (event.type === HttpEventType.DownloadProgress) 
+              if (event.type === HttpEventType.DownloadProgress)
                 this.progress = 50;
-            }  // end if event instance 
+            }  // end if event instance
           },
         error           : (err: Error)      => {
           //
@@ -144,7 +176,7 @@ export class FilesGenerationPDFComponent extends BaseReferenceComponent {
           console.warn('[GENERATE PDF FILE] - COMPLETED ');
           //
         },
-    }; 
+    };
     //
     this.GetPDFUrl.subscribe(pdf_observer);
   }
