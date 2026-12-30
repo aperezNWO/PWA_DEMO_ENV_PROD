@@ -351,7 +351,11 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
 --[_] C++ PENSUM.
 
---[_] C++ WASM / cpp_gcc_algorithm project.
+--[_] C++ WASM
+
+      --[_] cpp_gcc_algorithm project.
+
+      --[_] ecmascripten.
 
 -- [_] two player a.i. games.
 
