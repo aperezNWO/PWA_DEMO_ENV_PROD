@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798478408177,
+  "timestamp": 1798597865809,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -19,7 +19,7 @@
         "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js",
         "/PWA_DEMO_ENV_PROD/favicon.ico",
         "/PWA_DEMO_ENV_PROD/index.html",
-        "/PWA_DEMO_ENV_PROD/main-KFRPOOVO.js",
+        "/PWA_DEMO_ENV_PROD/main-LKZZMHTV.js",
         "/PWA_DEMO_ENV_PROD/manifest.webmanifest",
         "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js",
         "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css"
@@ -114,8 +114,8 @@
   "dataGroups": [],
   "hashTable": {
     "/PWA_DEMO_ENV_PROD/assets/config/config.backup.json": "b38793e12aee63f3d9d4a472664584af1c4e76a2",
-    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "f4d0a385b4eb5e2ebafcfab7b8825ad3a4582b2c",
-    "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "3cbdcac33c99e7e92489e64bc036fb264f09c2de",
+    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "6d79179dc5ddd982e90f3f00f4e59c9116fb1e56",
+    "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "8ef9d04105092bf6b9f6ccecd79a732851a0591a",
     "/PWA_DEMO_ENV_PROD/assets/config/scm.json": "4a8728c8bd972af81187a4da622979133a8cf0c9",
     "/PWA_DEMO_ENV_PROD/assets/demos/aiDemo/ai_Curriculum_base.json": "04a5fd166a2a70466d397071194c4c8f9929a39f",
     "/PWA_DEMO_ENV_PROD/assets/demos/angularDemo/angular_Curriculum_base.json": "930b1bb67aacd91a98c1613ff7fb92cce7367553",
@@ -193,8 +193,8 @@
     "/PWA_DEMO_ENV_PROD/chunk-PMOVCFET.js": "7b864cebddc9344ef37d7dedd6aaaccd963aa458",
     "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js": "f9a114e2c2299184dc44a9cf400cca6748d4f06f",
     "/PWA_DEMO_ENV_PROD/favicon.ico": "22f6a4a3bcaafafb0254e0f2fa4ceb89e505e8b2",
-    "/PWA_DEMO_ENV_PROD/index.html": "22e1de3ed300680e1ac583cc0a9dc4988a0f7ef4",
-    "/PWA_DEMO_ENV_PROD/main-KFRPOOVO.js": "7db00e2c4ab3e45deb9f3e0bd4e6b4529c2beb92",
+    "/PWA_DEMO_ENV_PROD/index.html": "699f2206ad765357c7195f49dc3f9c5228853e5d",
+    "/PWA_DEMO_ENV_PROD/main-LKZZMHTV.js": "a5a785fb94a5aa061dc95eb848c7453cb671e17e",
     "/PWA_DEMO_ENV_PROD/manifest.webmanifest": "74d9408e9667c5dd0c7ab01c3c5b5d2e1ea5063a",
     "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js": "a5955bd090cb03ab54dd7dfcd8139ab0a8d8dd7f",
     "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css": "b4b303773c164ca15ba4f7f09c5ce83918d24668"

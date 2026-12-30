@@ -220,7 +220,6 @@
         "pages"      : [
             { "id": 1, "url" : "/VisionHub"             , "text": "[MISCELLANEOUS - OCR]"                  , "queryParams" : "{ aiFeature : 'OCR' , langName : 'CPP' }"  },
             { "id": 2, "url" : "/VisionHub"             , "text": "[MISCELLANEOUS - COMPUTER VISION]"      , "queryParams" : "{ aiFeature : 'CV'  , langName : 'CPP' }"  },
-            { "id": 3, "url" : "/LLMApiTesting"         , "text": "[MISCELLANEOUS - LLM TESTING]"        },
             { "id": 4, "url" : "/FractalDemo"           , "text": "[MISCELLANEOUS - FRACTAL DEMO]"       }
           ]
       },
@@ -322,7 +321,6 @@
         "page_name"  : "[DEMOS - GAMES]",
         "pages"      : [
           { "id" : 1, "url" : "/GamesSudoku"                        , "text": "[GAMES - SUDOKU]"           },
-          { "id" : 2, "url" : "/GamesHanoi3d"                       , "text": "[GAMES - HANOI 3d]"         },
           { "id" : 4, "url" : "/GamesTicTacToeAI"                   , "text": "[GAMES - TIC-TAC-TOE]"      , "routerLink" : "/GamesTicTacToeAI"  , "queryParams" : "{ mode: '3' , engine : 'CPP' }"},
           { "id" : 6, "url" : "/GamesTetrisAI"                      , "text": "[GAMES - TETRIS]"           , "routerLink" : "/GamesTetrisAI"     , "queryParams" : "{ mode: '2' , engine : 'TS'  }"},
           { "id" : 7, "url" : "/RubikCube"                          , "text": "[GAMES - RUBIK CUBE]"       }
@@ -348,20 +346,6 @@
         ]
       },
       {
-        "log_name"   : "PAGE_GAMES_HANOI_3D",
-        "page_name"  : "[GAMES - HANOI]",
-        "pages"      : [
-            { "id": 1, "url" : "/#/"           , "text": "[Frontend]"    },
-            { "id": 3, "url" : "/#/"           , "text": "[Libraries]"   },
-            { "id": 4, "url" : "/#/"           , "text": "[Topics]"      }
-          ],
-        "pages_nested" : [
-            { "id" : 1, "url": "about:blank"                                                   , "text" : "[Angular]"                    , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '7bd14d49-9fc4-4657-86b8-d16132a8c3e1' , pageName : 'PAGE_DEMOS_ANGULAR_JAVASCRIPT' }"},
-            { "id" : 3, "url": "https://www.npmjs.com/package/three-tween"                     , "text" : "[TWEEN / THREE]"              , "routerLink" : "about:blank" , "queryParams" : "" },
-            { "id" : 4, "url": "https://en.wikipedia.org/wiki/Tower_of_Hanoi"                  , "text" : "[Towers of Hanoi]"            , "routerLink" : "about:blank" , "queryParams" : "" }
-          ]
-      },
-     {
         "log_name"   : "PAGE_GAMES_TIC_TAC_TOE_AI",
         "page_name"  : "[GAMES - TIC-TAC-TOE]",
         "pages"      : [
@@ -511,8 +495,23 @@
           { "id": 1, "url" : "/AlgorithmRegEx"          , "text": "[ALGORITHMS - REGULAR EXPRESSIONS]"    },
           { "id": 2, "url" : "/AlgorithmSort"           , "text": "[ALGORITHMS - SORTING]"                },
           { "id": 3, "url" : "/AlgorithmDijkstra"       , "text": "[ALGORITHMS - SHORTEST PATH]"          },
-          { "id": 4, "url" : "/AlgorithmCollision"      , "text": "[ALGORITHMS - COLLISION]"              }
+          { "id": 4, "url" : "/GamesHanoi3d"            , "text": "[ALGORITHMS - HANOI 3d]"               },
+          { "id": 5, "url" : "/AlgorithmCollision"      , "text": "[ALGORITHMS - COLLISION]"              }
         ]
+      },
+      {
+        "log_name"   : "PAGE_GAMES_HANOI_3D",
+        "page_name"  : "[ALGORITHMS - HANOI]",
+        "pages"      : [
+            { "id": 1, "url" : "/#/"           , "text": "[Frontend]"    },
+            { "id": 3, "url" : "/#/"           , "text": "[Libraries]"   },
+            { "id": 4, "url" : "/#/"           , "text": "[Topics]"      }
+          ],
+        "pages_nested" : [
+            { "id" : 1, "url": "about:blank"                                                   , "text" : "[Angular]"                    , "routerLink" : "/GridParam"  , "queryParams" : "{ searchTerm: '7bd14d49-9fc4-4657-86b8-d16132a8c3e1' , pageName : 'PAGE_DEMOS_ANGULAR_JAVASCRIPT' }"},
+            { "id" : 3, "url": "https://www.npmjs.com/package/three-tween"                     , "text" : "[TWEEN / THREE]"              , "routerLink" : "about:blank" , "queryParams" : "" },
+            { "id" : 4, "url": "https://en.wikipedia.org/wiki/Tower_of_Hanoi"                  , "text" : "[Towers of Hanoi]"            , "routerLink" : "about:blank" , "queryParams" : "" }
+          ]
       },
       {
         "log_name"   : "PAGE_ALGORITMOS_COLISION",
