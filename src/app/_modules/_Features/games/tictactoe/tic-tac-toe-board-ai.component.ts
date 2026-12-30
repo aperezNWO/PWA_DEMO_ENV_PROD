@@ -55,6 +55,7 @@ export interface TicTacToeResponse {
 export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements OnInit, OnDestroy {
   public readonly TicTacToeModeId = TicTacToeModeId;
   public readonly LOCAL_HUMAN_VS_COMPUTER_MODE = TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER;
+  public readonly LOCAL_HUMAN_VS_COMPUTER_WASM_MODE = TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM;
   public readonly ONLINE_TWO_PLAYER_MODE = TicTacToeModeId.ONLINE_TWO_PLAYER;
 
   gameHistory: number[][] = [];
@@ -65,6 +66,11 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   aiMode: TicTacToeModeId = TicTacToeModeId.ONLINE_TWO_PLAYER;
   // Creativity slider removed: the backend still receives this value, now fixed
   private readonly temperature = 1.5;
+
+  // Rust / WASM offline Human vs. Computer state
+  private wasmBusy = false;
+  private wasmGameOver = false;
+  private wasmWinner: CellSymbol = null;
 
   // AI / Self-Play Game Loop state
   public gameLoopEnabled = true;
@@ -133,7 +139,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     this.resetScoreboard();
     this.querySub?.unsubscribe();
     this.lobbySubs.unsubscribe();
-    this.lobby.stop();   // tells the opponent we left and stops the timers
+    this.lobby.stop();   // tells the opponent we left, frees WASM instance, and stops timers
   }
 
   // Best effort: tell the opponent / pool when the tab is closed
@@ -144,8 +150,15 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
   }
 
+  public get isLocalHumanVsComputerWasm(): boolean {
+    return this.aiMode === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM;
+  }
+
   public get isLocalHumanVsComputer(): boolean {
-    return this.aiMode === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER;
+    return (
+      this.aiMode === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER ||
+      this.isLocalHumanVsComputerWasm
+    );
   }
 
   public get isOnlineTwoPlayer(): boolean {
@@ -241,17 +254,26 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
   /** True when a local Human vs. Computer game is active and awaiting the player's move. */
   public get isMyLocalTurn(): boolean {
-    return this.isLocalHumanVsComputer &&
-      !this.loading &&
-      !this.error &&
-      !this.ticTacToeEngine.winner &&
-      this.ticTacToeEngine.message() !== '[DRAW]';
+    if (!this.isLocalHumanVsComputer || this.loading || this.error) {
+      return false;
+    }
+    if (this.isLocalHumanVsComputerWasm) {
+      return !this.wasmBusy && !this.wasmGameOver;
+    }
+    return !this.ticTacToeEngine.winner && this.ticTacToeEngine.message() !== '[DRAW]';
   }
 
   /** Clear turn prompt displayed during a local Human vs. Computer match. */
   public get localTurnBannerText(): string {
     if (!this.isMyLocalTurn) {
       return '';
+    }
+    const board = this.gameHistory[this.currentStep] ?? [];
+    const isFresh = board.length === 0 || board.every((c) => c === 0);
+    if (this.isLocalHumanVsComputerWasm) {
+      return isFresh
+        ? '🟢 YOUR TURN TO START — Click a square to play (X vs Rust / WASM)'
+        : '🟢 YOUR TURN — Click a square to play (X)';
     }
     return this.ticTacToeEngine.squares.every((s) => s === null)
       ? '🟢 YOUR TURN TO START — Click a square to play (X)'
@@ -309,6 +331,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
         EngineCode.TS
       ),
       new _languageName(
+        TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM,
+        '[OFFLINE](Rust / WASM -> Human vs. Computer    ) ',
+        activeModeId === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM,
+        EngineCode.WASM
+      ),
+      new _languageName(
         TicTacToeModeId.AI_EXPERT_NEURAL,
         '[A.I/SELF_PLAY](.NET Core/C++ -> Expert                    ) ',
         activeModeId === TicTacToeModeId.AI_EXPERT_NEURAL,
@@ -352,6 +380,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
             label: 'Typescript',
             shortName: EngineCode.TS,
             selected: activeModeId === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
+          },
+          {
+            modeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM,
+            label: 'Rust / WASM',
+            shortName: EngineCode.WASM,
+            selected: activeModeId === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM,
           },
         ],
       },
@@ -480,6 +514,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }> = [
       { category: GameModeCategory.ONLINE, modeId: TicTacToeModeId.ONLINE_TWO_PLAYER, shortName: EngineCode.JS },
       { category: GameModeCategory.OFFLINE, modeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER, shortName: EngineCode.TS },
+      { category: GameModeCategory.OFFLINE, modeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM, shortName: EngineCode.WASM },
       { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_EXPERT_NEURAL, shortName: EngineCode.CPP },
       { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_TENSORFLOW_DOTNET, shortName: EngineCode.PY },
       { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_TENSORFLOW_CPP_WS, shortName: EngineCode.CWS },
@@ -579,6 +614,9 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
     this.clearLoopCountdown();
     this.roundWinRecorded = false;
+    this.wasmBusy = false;
+    this.wasmGameOver = false;
+    this.wasmWinner = null;
     this.error = '';
     this.currentStep = 0;
     this.winner = 'In Progress';
@@ -595,9 +633,34 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       this.lobby.stop();
     }
 
+    if (!this.isLocalHumanVsComputerWasm) {
+      this.lobby.disposeWasmEngine();
+    }
+
     if (this.isLocalHumanVsComputer) {
-      this.loading = false;
       this.gameHistory = [this.getEngineBoardAsNumeric()];
+
+      if (this.isLocalHumanVsComputerWasm) {
+        this.loading = true;
+        this.wasmBusy = true;
+        this.lobby
+          .initWasmGame()
+          .then((snap) => {
+            this.gameHistory = [snap.board];
+            this.currentStep = 0;
+            this.loading = false;
+            this.wasmBusy = false;
+            this.announceStatus('🟢 YOUR TURN TO START — Click a square to play (X vs Rust / WASM)', false);
+          })
+          .catch((err: unknown) => {
+            this.loading = false;
+            this.wasmBusy = false;
+            this.error = `Failed to load Rust / WASM engine: ${(err as Error)?.message ?? err}`;
+          });
+        return;
+      }
+
+      this.loading = false;
       this.announceStatus('🟢 YOUR TURN TO START — Click a square to play (X)', false);
       return;
     }
@@ -646,6 +709,34 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     }
 
     if (this.isLocalHumanVsComputer) {
+      if (this.isLocalHumanVsComputerWasm) {
+        if (this.wasmBusy || this.wasmGameOver) {
+          return;
+        }
+        const currentBoard = this.gameHistory[this.currentStep] ?? [];
+        if (currentBoard[index] !== 0) {
+          return;
+        }
+
+        this.wasmBusy = true;
+        this.lobby
+          .playWasmHumanAndAiTurn(index, 'X', 'O')
+          .then(({ accepted, snapshot }) => {
+            this.wasmBusy = false;
+            if (!accepted) {
+              return;
+            }
+            this.gameHistory = [snapshot.board];
+            this.currentStep = 0;
+            this.syncWasmLocalStatus(snapshot.winner, snapshot.isDraw);
+          })
+          .catch((err: unknown) => {
+            this.wasmBusy = false;
+            this.error = `Rust / WASM move failed: ${(err as Error)?.message ?? err}`;
+          });
+        return;
+      }
+
       this.ticTacToeEngine.makeMove(index);
       this.gameHistory = [this.getEngineBoardAsNumeric()];
       this.currentStep = 0;
@@ -767,6 +858,32 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
 
   private getEngineBoardAsNumeric(): number[] {
     return this.ticTacToeEngine.squares.map((sq) => (sq === 'X' ? 1 : sq === 'O' ? -1 : 0));
+  }
+
+  private syncWasmLocalStatus(winner: number, isDraw: boolean): void {
+    if (winner === 1) {
+      this.wasmGameOver = true;
+      this.wasmWinner = 'X';
+      this.announceStatus('Winner : X (Player)');
+      return;
+    }
+    if (winner === -1) {
+      this.wasmGameOver = true;
+      this.wasmWinner = 'O';
+      this.announceStatus('Winner : O (Rust / WASM)');
+      return;
+    }
+    if (isDraw) {
+      this.wasmGameOver = true;
+      this.wasmWinner = null;
+      this.announceStatus('Winner: Draw');
+      return;
+    }
+
+    this.wasmGameOver = false;
+    this.wasmWinner = null;
+    this.winner = 'In Progress';
+    this.status_message.set('🟢 YOUR TURN — Click a square to play (X)');
   }
 
   private syncLocalEngineStatus(): void {
@@ -912,11 +1029,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     else if (cell === -1 || cell === 'O') base += 'o-cell';
     else base += 'empty-cell';
 
-    const canClickLocal =
-      this.isLocalHumanVsComputer &&
-      !this.ticTacToeEngine.winner &&
-      this.ticTacToeEngine.message() !== '[DRAW]' &&
-      !cell;
+    const canClickLocal = this.isLocalHumanVsComputerWasm
+      ? !this.wasmBusy && !this.wasmGameOver && !cell
+      : this.isLocalHumanVsComputer &&
+        !this.ticTacToeEngine.winner &&
+        this.ticTacToeEngine.message() !== '[DRAW]' &&
+        !cell;
 
     const canClickOnline = this.isMyOnlineTurn && !cell;
 

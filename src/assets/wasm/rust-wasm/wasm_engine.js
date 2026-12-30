@@ -158,6 +158,96 @@ export class TetrisWasmEngine {
 }
 if (Symbol.dispose) TetrisWasmEngine.prototype[Symbol.dispose] = TetrisWasmEngine.prototype.free;
 
+export class TicTacToeWasmEngine {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        TicTacToeWasmEngineFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_tictactoewasmengine_free(ptr, 0);
+    }
+    /**
+     * Computes the best move index (0..=8) for `ai_player` (1 = X, -1 = O), or -1 if terminal.
+     * @param {number} ai_player
+     * @returns {number}
+     */
+    best_move(ai_player) {
+        const ret = wasm.tictactoewasmengine_best_move(this.__wbg_ptr, ai_player);
+        return ret;
+    }
+    /**
+     * Returns a copy of the 9-cell board as Int8Array (1 = X, -1 = O, 0 = empty).
+     * @returns {Int8Array}
+     */
+    board_state() {
+        const ret = wasm.tictactoewasmengine_board_state(this.__wbg_ptr);
+        var v1 = getArrayI8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * @returns {number}
+     */
+    current_turn() {
+        const ret = wasm.tictactoewasmengine_current_turn(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * @returns {boolean}
+     */
+    is_draw() {
+        const ret = wasm.tictactoewasmengine_is_draw(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * Applies a move for `player` (1 = X, -1 = O) at `index` (0..=8).
+     * Returns true if legal and applied.
+     * @param {number} index
+     * @param {number} player
+     * @returns {boolean}
+     */
+    make_move(index, player) {
+        const ret = wasm.tictactoewasmengine_make_move(this.__wbg_ptr, index, player);
+        return ret !== 0;
+    }
+    /**
+     * @returns {number}
+     */
+    move_count() {
+        const ret = wasm.tictactoewasmengine_move_count(this.__wbg_ptr);
+        return ret;
+    }
+    constructor() {
+        const ret = wasm.tictactoewasmengine_new();
+        this.__wbg_ptr = ret;
+        TicTacToeWasmEngineFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * Convenience helper for Human vs. Computer: applies AI's optimal move for `ai_player`.
+     * @param {number} ai_player
+     * @returns {number}
+     */
+    play_ai_move(ai_player) {
+        const ret = wasm.tictactoewasmengine_play_ai_move(this.__wbg_ptr, ai_player);
+        return ret;
+    }
+    reset() {
+        wasm.tictactoewasmengine_reset(this.__wbg_ptr);
+    }
+    /**
+     * @returns {number}
+     */
+    winner() {
+        const ret = wasm.tictactoewasmengine_winner(this.__wbg_ptr);
+        return ret;
+    }
+}
+if (Symbol.dispose) TicTacToeWasmEngine.prototype[Symbol.dispose] = TicTacToeWasmEngine.prototype.free;
+
 /**
  * @param {number} clues_to_remove
  * @param {bigint} seed
@@ -333,6 +423,9 @@ const FractalEngineFinalization = (typeof FinalizationRegistry === 'undefined')
 const TetrisWasmEngineFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_tetriswasmengine_free(ptr, 1));
+const TicTacToeWasmEngineFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_tictactoewasmengine_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
@@ -340,9 +433,22 @@ function addToExternrefTable0(obj) {
     return idx;
 }
 
+function getArrayI8FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getInt8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
+}
+
 function getArrayU8FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
+}
+
+let cachedInt8ArrayMemory0 = null;
+function getInt8ArrayMemory0() {
+    if (cachedInt8ArrayMemory0 === null || cachedInt8ArrayMemory0.byteLength === 0) {
+        cachedInt8ArrayMemory0 = new Int8Array(wasm.memory.buffer);
+    }
+    return cachedInt8ArrayMemory0;
 }
 
 function getStringFromWasm0(ptr, len) {
@@ -455,6 +561,7 @@ function __wbg_finalize_init(instance, module) {
     wasmInstance = instance;
     wasm = instance.exports;
     wasmModule = module;
+    cachedInt8ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
     wasm.__wbindgen_start();
     return wasm;

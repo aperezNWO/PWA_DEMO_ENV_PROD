@@ -33,6 +33,34 @@ export class TetrisWasmEngine {
     set_weights(lines_weight: number, height_weight: number, holes_weight: number, bumpiness_weight: number): void;
 }
 
+export class TicTacToeWasmEngine {
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * Computes the best move index (0..=8) for `ai_player` (1 = X, -1 = O), or -1 if terminal.
+     */
+    best_move(ai_player: number): number;
+    /**
+     * Returns a copy of the 9-cell board as Int8Array (1 = X, -1 = O, 0 = empty).
+     */
+    board_state(): Int8Array;
+    current_turn(): number;
+    is_draw(): boolean;
+    /**
+     * Applies a move for `player` (1 = X, -1 = O) at `index` (0..=8).
+     * Returns true if legal and applied.
+     */
+    make_move(index: number, player: number): boolean;
+    move_count(): number;
+    constructor();
+    /**
+     * Convenience helper for Human vs. Computer: applies AI's optimal move for `ai_player`.
+     */
+    play_ai_move(ai_player: number): number;
+    reset(): void;
+    winner(): number;
+}
+
 export function sudoku_generate(clues_to_remove: number, seed: bigint): string;
 
 export function sudoku_solve(p_matrix: string): string;
@@ -49,6 +77,7 @@ export interface InitOutput {
     readonly __wbg_collisionengine_free: (a: number, b: number) => void;
     readonly __wbg_fractalengine_free: (a: number, b: number) => void;
     readonly __wbg_tetriswasmengine_free: (a: number, b: number) => void;
+    readonly __wbg_tictactoewasmengine_free: (a: number, b: number) => void;
     readonly collisionengine_is_stopped: (a: number) => number;
     readonly collisionengine_new: () => number;
     readonly collisionengine_state_ptr: (a: number) => number;
@@ -64,6 +93,16 @@ export interface InitOutput {
     readonly tetriswasmengine_new: () => number;
     readonly tetriswasmengine_placement_ptr: (a: number) => number;
     readonly tetriswasmengine_set_weights: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly tictactoewasmengine_best_move: (a: number, b: number) => number;
+    readonly tictactoewasmengine_board_state: (a: number) => [number, number];
+    readonly tictactoewasmengine_current_turn: (a: number) => number;
+    readonly tictactoewasmengine_is_draw: (a: number) => number;
+    readonly tictactoewasmengine_make_move: (a: number, b: number, c: number) => number;
+    readonly tictactoewasmengine_move_count: (a: number) => number;
+    readonly tictactoewasmengine_new: () => number;
+    readonly tictactoewasmengine_play_ai_move: (a: number, b: number) => number;
+    readonly tictactoewasmengine_reset: (a: number) => void;
+    readonly tictactoewasmengine_winner: (a: number) => number;
     readonly wasm_run_random_dijkstra: () => [number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;

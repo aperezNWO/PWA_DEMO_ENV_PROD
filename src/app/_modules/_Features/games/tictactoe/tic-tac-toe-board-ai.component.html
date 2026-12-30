@@ -47,7 +47,7 @@
     <!-- Loading -->
     @if (loading) {
       <div class="loading">
-        🧠 AI is generating a game...
+        {{ isLocalHumanVsComputerWasm ? '🦀 Loading Rust / WASM engine...' : '🧠 AI is generating a game...' }}
       </div>
     }
 

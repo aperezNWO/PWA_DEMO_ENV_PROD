@@ -9,6 +9,7 @@ export enum TicTacToeModeId {
   AI_TENSORFLOW_CPP_WS = 5,
   LOCAL_HUMAN_VS_COMPUTER = 6,
   ONLINE_TWO_PLAYER = 7,
+  LOCAL_HUMAN_VS_COMPUTER_WASM = 8
 }
 
 export enum GameModeCategory {
@@ -23,6 +24,7 @@ export enum EngineCode {
   CPP = 'CPP',
   PY = 'PY',
   CWS = 'CWS',
+  WASM = 'WASM'
 }
 
 export interface EngineOption {

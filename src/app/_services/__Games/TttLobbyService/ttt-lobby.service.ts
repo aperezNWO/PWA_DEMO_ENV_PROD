@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core'; // v21 work: signal/computed/inject for all lobby state
+import { Injectable, OnDestroy, computed, effect, inject, signal } from '@angular/core'; // v21 work: signal/computed/inject for all lobby state
 import { Subject, Subscription } from 'rxjs';
 import { ChatService } from 'src/app/_services/__Utils/ChatService/chat.service';
 
@@ -20,6 +20,35 @@ export interface TttGame {
   guestNick:  string;
   status:     TttGameStatus;
   lastSeen:   number;      // local epoch ms of the last ANNOUNCE (used for expiry)
+}
+
+export interface WasmTicTacToeInstance {
+  reset(): void;
+  board_state(): Int8Array;
+  current_turn(): number;
+  winner(): number;
+  is_draw(): boolean;
+  move_count(): number;
+  make_move(index: number, player: number): boolean;
+  best_move(aiPlayer: number): number;
+  play_ai_move(aiPlayer: number): number;
+  free?(): void;
+}
+
+interface WasmEngineModule {
+  default: (
+    input?: RequestInfo | URL | Response | BufferSource | WebAssembly.Module
+  ) => Promise<unknown>;
+  TicTacToeWasmEngine: new () => WasmTicTacToeInstance;
+}
+
+export interface WasmTttSnapshot {
+  board: number[];       // length 9: 1 = X, -1 = O, 0 = empty
+  currentTurn: number;   // 1 = X, -1 = O
+  winner: number;        // 1 = X, -1 = O, 0 = none
+  isDraw: boolean;
+  moveCount: number;
+  lastAiMove: number;    // -1 if none applied on this turn
 }
 
 type TttAction =
@@ -54,15 +83,22 @@ const JOIN_TIMEOUT_MS = 4000;    // how long a JOIN waits for the host's answer
 const NICK_KEY        = 'ttt-nickname';
 const NICK_MAX        = 16;
 
+const WASM_JS_URL     = 'assets/wasm/rust-wasm/wasm_engine.js';
+const WASM_BINARY_URL = 'assets/wasm/rust-wasm/wasm_engine_bg.wasm';
+
 /** Friendly default so a newcomer can create/join immediately, e.g. "Player-4821". */
 function suggestNick(): string {
   return 'Player-' + (1000 + Math.floor(Math.random() * 9000));
 }
 
+function symbolToWasmPlayer(symbol: TttSymbol): number {
+  return symbol === 'X' ? 1 : -1;
+}
+
 // v21 work: root-provided service; all UI state is exposed as signals so the
 // template re-renders on its own (no manual change detection, works zoneless too)
 @Injectable({ providedIn: 'root' })
-export class TttLobbyService {
+export class TttLobbyService implements OnDestroy {
 
   // v21 work: inject() instead of constructor parameter injection
   private readonly chat = inject(ChatService);
@@ -77,12 +113,13 @@ export class TttLobbyService {
   // v21 work: REACTIVE STATE
   // ============================================================
   readonly nickname       = signal<string>(this.loadNick());
-  readonly games          = signal<TttGame[]>([]);       // the pool
-  readonly current        = signal<TttGame | null>(null); // the game I host or joined
+  readonly games          = signal<TttGame[]>([]);          // the pool
+  readonly current        = signal<TttGame | null>(null);   // the game I host or joined
   readonly notice         = signal<string>('');
   readonly joining        = signal<boolean>(false);
-  readonly rematchPending = signal<boolean>(false);      // I asked, waiting for the opponent
-  readonly rematchOffer   = signal<boolean>(false);      // opponent asked, waiting for me
+  readonly rematchPending = signal<boolean>(false);         // I asked, waiting for the opponent
+  readonly rematchOffer   = signal<boolean>(false);         // opponent asked, waiting for me
+  readonly wasmReady      = signal<boolean>(false);
 
   // v21 work: computed() — derived state, recalculated only when its inputs change
   readonly hasNickname = computed(() => this.nickname().trim().length > 0);
@@ -131,6 +168,10 @@ export class TttLobbyService {
   private joinTimer?:      ReturnType<typeof setTimeout>;
   private pendingJoinId  = '';
   private guestLastSeen  = 0;   // host side: last time the guest was heard from
+
+  // ── Rust Wasm offline AI state ───────────────────────────────────────────
+  private wasmModulePromise?: Promise<WasmEngineModule>;
+  private wasmEngine?:        WasmTicTacToeInstance;
 
   constructor() {
     effect(() => {
@@ -188,7 +229,111 @@ export class TttLobbyService {
     this.chatSub = undefined;
     if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = undefined; }
     if (this.sweepTimer)     { clearInterval(this.sweepTimer);     this.sweepTimer     = undefined; }
+    this.disposeWasmEngine();
     this.games.set([]);
+  }
+
+  ngOnDestroy(): void {
+    this.stop();
+  }
+
+  // ============================================================
+  // RUST WASM ENGINE (Offline / Human vs. Computer)
+  // ============================================================
+
+  /** Lazily loads and initializes the Rust Wasm module once. */
+  async loadWasmModule(): Promise<WasmEngineModule> {
+    if (!this.wasmModulePromise) {
+      this.wasmModulePromise = (async () => {
+        const jsUrl = new URL(WASM_JS_URL, document.baseURI).href;
+        const wasmUrl = new URL(WASM_BINARY_URL, document.baseURI).href;
+        const mod = (await import(/* @vite-ignore */ jsUrl)) as WasmEngineModule;
+        await mod.default(wasmUrl);
+        this.wasmReady.set(true);
+        return mod;
+      })().catch((err) => {
+        this.wasmModulePromise = undefined;
+        this.wasmReady.set(false);
+        throw err;
+      });
+    }
+    return this.wasmModulePromise;
+  }
+
+  /** Creates or resets the active Wasm Tic-Tac-Toe engine instance. */
+  async initWasmGame(): Promise<WasmTttSnapshot> {
+    if (!this.wasmEngine) {
+      const mod = await this.loadWasmModule();
+      this.wasmEngine = new mod.TicTacToeWasmEngine();
+    } else {
+      this.wasmEngine.reset();
+    }
+    return this.wasmSnapshot(-1);
+  }
+
+  /**
+   * Applies the human move and, if the game is still active, lets the Wasm
+   * minimax solver play the AI response.
+   */
+  async playWasmHumanAndAiTurn(
+    index: number,
+    humanSymbol: TttSymbol = 'X',
+    aiSymbol: TttSymbol = 'O'
+  ): Promise<{ accepted: boolean; snapshot: WasmTttSnapshot }> {
+    const engine = await this.ensureWasmEngine();
+    const humanPlayer = symbolToWasmPlayer(humanSymbol);
+    const aiPlayer = symbolToWasmPlayer(aiSymbol);
+    const accepted = engine.make_move(index, humanPlayer);
+
+    let lastAiMove = -1;
+    if (accepted && engine.winner() === 0 && !engine.is_draw()) {
+      lastAiMove = engine.play_ai_move(aiPlayer);
+    }
+
+    return { accepted, snapshot: this.wasmSnapshot(lastAiMove) };
+  }
+
+  /** Computes the best Wasm move without mutating board state. */
+  async getBestWasmMove(aiSymbol: TttSymbol = 'O'): Promise<number> {
+    const engine = await this.ensureWasmEngine();
+    return engine.best_move(symbolToWasmPlayer(aiSymbol));
+  }
+
+  /** Frees the current Wasm heap object if allocated. */
+  disposeWasmEngine(): void {
+    this.wasmEngine?.free?.();
+    this.wasmEngine = undefined;
+  }
+
+  private async ensureWasmEngine(): Promise<WasmTicTacToeInstance> {
+    if (!this.wasmEngine) {
+      const mod = await this.loadWasmModule();
+      this.wasmEngine = new mod.TicTacToeWasmEngine();
+    }
+    return this.wasmEngine;
+  }
+
+  private wasmSnapshot(lastAiMove: number): WasmTttSnapshot {
+    const engine = this.wasmEngine;
+    if (!engine) {
+      return {
+        board: Array(9).fill(0),
+        currentTurn: 1,
+        winner: 0,
+        isDraw: false,
+        moveCount: 0,
+        lastAiMove: -1,
+      };
+    }
+
+    return {
+      board: Array.from(engine.board_state()),
+      currentTurn: engine.current_turn(),
+      winner: engine.winner(),
+      isDraw: engine.is_draw(),
+      moveCount: engine.move_count(),
+      lastAiMove,
+    };
   }
 
   // ============================================================
