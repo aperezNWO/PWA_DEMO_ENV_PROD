@@ -12,7 +12,7 @@ import { ChartComponent                  } from './_modules/_Demos/_DemosFeature
 import { FilesGenerationCSVComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-csv/files-generation-csv.component';
 import { FilesGenerationPDFComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-pdf/files-generation-pdf.component';
 import { FilesGenerationXLSComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-xls/files-generation-xls.component';
-import { GameHanoi3dComponent        } from './_modules/_Features/games/hanoi/game-hanoi3d.component';
+import { GameHanoi3dComponent        } from './_modules/_Features/algorithm/hanoi/game-hanoi3d.component';
 import { SudokuComponent             } from './_modules/_Features/games/sudoku/game-sudoku.component';
 import { GameTetrisAIComponent       } from './_modules/_Features/games/tetris/game-tetris-ai.component';
 import { VisionHUBComponent          } from './_modules/_Features/miscelaneous/VisionHUB/vision-HUB.component';

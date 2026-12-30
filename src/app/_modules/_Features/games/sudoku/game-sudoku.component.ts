@@ -1,5 +1,4 @@
-import { Component, OnInit } from '@angular/core';
-import { ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { FormBuilder, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
@@ -14,6 +13,8 @@ import { SudokuService } from 'src/app/_services/__Games/SudokuService/sudoku.se
 import { PAGE_GAMES_SUDOKU, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/_models/common';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from 'src/app/_modules/shared/shared.module';
+
+type VerifyState = 'idle' | 'pass' | 'fail';
 
 @Component({
   selector: 'app-sudoku',
@@ -32,13 +33,26 @@ import { SharedModule } from 'src/app/_modules/shared/shared.module';
   ],
   standalone: true,
 })
-export class SudokuComponent extends BaseReferenceComponent implements OnInit, AfterViewInit {
+export class SudokuComponent
+  extends BaseReferenceComponent
+  implements OnInit, AfterViewInit, OnDestroy
+{
   board: number[][] = [];
 
   protected tituloListadoLenguajes: string = 'Choose Backend';
   protected btnGenerateCaption: string = '[GENERATE]';
   protected btnSolveCaption: string = '[SOLVE]';
+  protected btnVerifyCaption: string = '[VERIFY]';
   protected tituloGenerarDesde: string = 'Genereate From';
+
+  // Verification animation state
+  public isVerifying: boolean = false;
+  public activeVerifyRow: number | null = null;
+  public activeVerifyCol: number | null = null;
+  public activeVerifyBox: number | null = null;
+  public verifyState: VerifyState = 'idle';
+  private verifyTimers: ReturnType<typeof setTimeout>[] = [];
+  private verifyRunId: number = 0;
 
   @ViewChild('_languajeList') _languajeList: any;
   @ViewChild('_SourceList') _sourceList: any;
@@ -91,15 +105,161 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
     ];
   }
 
+  ngOnDestroy(): void {
+    this.clearVerifyAnimation();
+  }
+
+  //--------------------------------------------------------------------------
+  // VERIFICATION & ANIMATION
+  //--------------------------------------------------------------------------
+
+  private clearVerifyAnimation(): void {
+    this.verifyRunId++;
+    for (const timer of this.verifyTimers) {
+      clearTimeout(timer);
+    }
+    this.verifyTimers = [];
+    this.isVerifying = false;
+    this.activeVerifyRow = null;
+    this.activeVerifyCol = null;
+    this.activeVerifyBox = null;
+    this.verifyState = 'idle';
+    this.btnVerifyCaption = '[VERIFY]';
+  }
+
+  private isValidUnit(values: number[]): { valid: boolean; reason?: string } {
+    if (values.length !== 9) {
+      return { valid: false, reason: 'incomplete unit' };
+    }
+    const seen = new Set<number>();
+    for (const v of values) {
+      if (!Number.isInteger(v) || v < 1 || v > 9) {
+        return { valid: false, reason: v === 0 ? 'contains 0/empty cell' : `invalid value ${v}` };
+      }
+      if (seen.has(v)) {
+        return { valid: false, reason: `duplicate ${v}` };
+      }
+      seen.add(v);
+    }
+    return { valid: seen.size === 9 };
+  }
+
+  private getBoxIndex(rowIndex: number, colIndex: number): number {
+    return Math.floor(rowIndex / 3) * 3 + Math.floor(colIndex / 3);
+  }
+
+  public isCellHighlighted(rowIndex: number, colIndex: number): boolean {
+    if (!this.isVerifying && this.verifyState === 'idle') {
+      return false;
+    }
+    const rowMatch = this.activeVerifyRow === rowIndex;
+    const colMatch = this.activeVerifyCol === colIndex;
+    const boxMatch =
+      this.activeVerifyBox !== null &&
+      this.getBoxIndex(rowIndex, colIndex) === this.activeVerifyBox;
+    return rowMatch || colMatch || boxMatch;
+  }
+
+  public _VerifySudoku(): void {
+    if (this.board.length !== 9 || this.isVerifying) {
+      return;
+    }
+
+    this.clearVerifyAnimation();
+    const runId = this.verifyRunId;
+    this.isVerifying = true;
+    this.btnVerifyCaption = '[...verifying...]';
+
+    type Step = {
+      kind: 'row' | 'col' | 'box';
+      index: number;
+      valid: boolean;
+      reason?: string;
+    };
+
+    const steps: Step[] = [];
+
+    // 1. Rows
+    for (let r = 0; r < 9; r++) {
+      const check = this.isValidUnit(this.board[r] ?? []);
+      steps.push({ kind: 'row', index: r, ...check });
+    }
+
+    // 2. Columns
+    for (let c = 0; c < 9; c++) {
+      const colValues = this.board.map((row) => row[c]);
+      const check = this.isValidUnit(colValues);
+      steps.push({ kind: 'col', index: c, ...check });
+    }
+
+    // 3. 3x3 Boxes
+    for (let b = 0; b < 9; b++) {
+      const startRow = Math.floor(b / 3) * 3;
+      const startCol = (b % 3) * 3;
+      const boxValues: number[] = [];
+      for (let r = startRow; r < startRow + 3; r++) {
+        for (let c = startCol; c < startCol + 3; c++) {
+          boxValues.push(this.board[r][c]);
+        }
+      }
+      const check = this.isValidUnit(boxValues);
+      steps.push({ kind: 'box', index: b, ...check });
+    }
+
+    const stepMs = 240;
+
+    steps.forEach((step, idx) => {
+      const timer = setTimeout(() => {
+        if (runId !== this.verifyRunId) return;
+
+        this.activeVerifyRow = step.kind === 'row' ? step.index : null;
+        this.activeVerifyCol = step.kind === 'col' ? step.index : null;
+        this.activeVerifyBox = step.kind === 'box' ? step.index : null;
+        this.verifyState = step.valid ? 'pass' : 'fail';
+
+        const label =
+          step.kind === 'row'
+            ? `Row ${step.index + 1}`
+            : step.kind === 'col'
+              ? `Column ${step.index + 1}`
+              : `Box ${step.index + 1}`;
+
+        if (step.valid) {
+          this.status_message.set(`[VERIFY] ${label} OK (1-9 unique)`);
+        } else {
+          this.status_message.set(`[VERIFY] ${label} FAILED (${step.reason})`);
+        }
+
+        if (!step.valid || idx === steps.length - 1) {
+          const endTimer = setTimeout(() => {
+            if (runId !== this.verifyRunId) return;
+            const allPassed = steps.every((s) => s.valid);
+            this.isVerifying = false;
+            this.activeVerifyRow = null;
+            this.activeVerifyCol = null;
+            this.activeVerifyBox = null;
+            this.verifyState = 'idle';
+            this.btnVerifyCaption = '[VERIFY]';
+            this.status_message.set(
+              allPassed
+                ? '[Board verified: all rows, columns, and 3x3 boxes valid]'
+                : `[Verification failed at ${label}: ${step.reason}]`,
+            );
+          }, stepMs);
+          this.verifyTimers.push(endTimer);
+        }
+      }, idx * stepMs);
+
+      this.verifyTimers.push(timer);
+    });
+  }
+
   //--------------------------------------------------------------------------
   // METODOS COMUNES
   //--------------------------------------------------------------------------
 
   queryParams(): void {
     this.route.queryParams.subscribe((params) => {
-      //-----------------------------------------------------------------------------
-      // LENGUAJES DE PROGRAMACION
-      //-----------------------------------------------------------------------------
       this.__languajeList = [
         new _languageName(0, '(CHOOSE OPTION...)', false, ''),
         new _languageName(1, '(.NET Core   / C++)', true, 'CPP'),
@@ -121,10 +281,10 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
           }
         }
         if (!matched) {
-          this.__languajeList[1]._selected = true; // C++ fallback
+          this.__languajeList[1]._selected = true;
         }
       } else {
-        this.__languajeList[1]._selected = true; // C++ default
+        this.__languajeList[1]._selected = true;
       }
     });
   }
@@ -170,6 +330,7 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
   }
 
   public GenerateFromBackend(): void {
+    this.clearVerifyAnimation();
     this.status_message.set('[...generating...]');
 
     const selectedLang = this.getSelectedLangShortName();
@@ -196,29 +357,21 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
     this.sudokuSolved = false;
     this.btnGenerateCaption = '[...generating...]';
 
-    const generatedSudokuObserver = {
+    generatedSudoku.subscribe({
       next: (jsondata: string) => {
         this.board = this.parseMatrixToBoard(jsondata);
         this.status_message.set('[Generated correctly]');
       },
       error: (err: Error) => {
-        console.error(
-          '[SUDOKU - GENERATE] - (ERROR) : ' + JSON.stringify(err.message),
-        );
+        console.error('[SUDOKU - GENERATE] - (ERROR) : ' + JSON.stringify(err.message));
         this.btnGenerateCaption = '[GENERATE]';
         this.status_message.set('An error occurred');
       },
       complete: () => {
         this.btnGenerateCaption = '[GENERATE]';
       },
-    };
-
-    generatedSudoku.subscribe(generatedSudokuObserver);
+    });
   }
-
-  //------------------------------------------------------
-  // FILE UPLOAD METHODS / EVENT HANDLERS
-  //------------------------------------------------------
 
   selectFile(event: any): void {
     this.selectedFiles = event.target.files;
@@ -229,6 +382,7 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
       const file: File | null = this.selectedFiles.item(0);
 
       if (file) {
+        this.clearVerifyAnimation();
         this.progress = 0;
         this.status_message.set('[...generating...]');
         this.sudokuSolved = false;
@@ -254,13 +408,7 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
             console.error('[SUDOKU - GENERATE  FROM FILE] -  (ERROR)');
             console.error(err);
             this.progress = 0;
-
-            if (err.error && err.error.message) {
-              this.status_message.set(err.error.message);
-            } else {
-              this.status_message.set('unable to load file');
-            }
-
+            this.status_message.set(err.error?.message || 'unable to load file');
             this.currentFile = undefined;
             this.btnGenerateCaption = '[GENERATE]';
           },
@@ -281,10 +429,10 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
       this._sourceList.nativeElement.options.selectedIndex;
 
     switch (selectedIndex) {
-      case 1: // FROM ARCHIVE
+      case 1:
         this.upload();
         break;
-      case 2: // FROM BACKEND
+      case 2:
         this.GenerateFromBackend();
         break;
       default:
@@ -293,6 +441,7 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
   }
 
   public _SolveSudoku(): void {
+    this.clearVerifyAnimation();
     this.sudokuSolved = true;
     this.btnSolveCaption = '[...solving...]';
     this.status_message.set('[...solving...]');
@@ -318,15 +467,13 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
         break;
     }
 
-    const solveSudokuObserver = {
+    solveSudoku.subscribe({
       next: (jsondata: string) => {
         this.status_message.set('[Solved correctly]');
         this.board = this.parseMatrixToBoard(jsondata);
       },
       error: (err: Error) => {
-        console.error(
-          '[SUDOKU - SOLVE] - (ERROR) : ' + JSON.stringify(err.message),
-        );
+        console.error('[SUDOKU - SOLVE] - (ERROR) : ' + JSON.stringify(err.message));
         this.status_message.set('An error occurred');
       },
       complete: () => {
@@ -335,9 +482,7 @@ export class SudokuComponent extends BaseReferenceComponent implements OnInit, A
         this.currentFile = undefined;
         this.rf_searchForm.reset();
       },
-    };
-
-    solveSudoku.subscribe(solveSudokuObserver);
+    });
   }
 
   _GetPdf() {

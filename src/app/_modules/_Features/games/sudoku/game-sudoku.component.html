@@ -13,13 +13,15 @@
             @for (cell of row; track cellIndex; let cellIndex = $index) {
               <td>
                 <div
-                  [className]="
+                  [class]="
                     (
                       ((cellIndex >= 3) && (cellIndex <= 5) && (rowIndex >= 0) && (rowIndex < 3)) ||
                       (!((cellIndex >= 3) && (cellIndex <= 5)) && (rowIndex >= 3) && (rowIndex <= 5)) ||
                       ((cellIndex >= 3) && (cellIndex <= 5) && (rowIndex > 5) && (rowIndex <= 8))
                     ) ? 'sudoku-cell_bright' : 'sudoku-cell_dark'
                   "
+                  [class.verify-pass]="isCellHighlighted(rowIndex, cellIndex) && verifyState === 'pass'"
+                  [class.verify-fail]="isCellHighlighted(rowIndex, cellIndex) && verifyState === 'fail'"
                 >
                   {{ cell }}
                 </div>
@@ -133,7 +135,8 @@
         (click)="this._GetSudoku()"
         [disabled]="
           (this.btnGenerateCaption == '[...generating...]') ||
-          (this.btnSolveCaption == '[...solving...]')
+          (this.btnSolveCaption == '[...solving...]') ||
+          this.isVerifying
         "
       />
       |
@@ -145,9 +148,30 @@
         [disabled]="
           (this.btnSolveCaption == '[...solving...]') ||
           (this.btnGenerateCaption == '[...generating...]') ||
-          (this.sudokuSolved == true)
+          (this.sudokuSolved == true) ||
+          this.isVerifying
         "
       />
+
+      <!-- VERIFY / INICIO -->
+      @if ((this.board.length > 0) && this.sudokuSolved) {
+        <span>
+          |
+          <input
+            class="btn btn-info"
+            id="VerifySudoku"
+            type="button"
+            [value]="this.btnVerifyCaption"
+            (click)="this._VerifySudoku()"
+            [disabled]="
+              this.isVerifying ||
+              (this.btnGenerateCaption == '[...generating...]') ||
+              (this.btnSolveCaption == '[...solving...]')
+            "
+          />
+        </span>
+      }
+      <!-- VERIFY / FIN -->
 
       <!-- GENERAR PDF / INICIO -->
       @if (this.board.length > 0) {
@@ -159,7 +183,7 @@
             name="btnGeneratePdf"
             value="[GENERATE PDF]"
             (click)="this._GetPdf()"
-            [disabled]="this.status_message() == '[...Generating PDF...]'"
+            [disabled]="this.status_message() == '[...Generating PDF...]' || this.isVerifying"
           />
         </span>
       }
