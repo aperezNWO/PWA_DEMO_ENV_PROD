@@ -9,6 +9,9 @@ import { SpeechService                               } from 'src/app/_services/_
 import { BaseComponent                               } from 'src/app/_components/base/base.component';
 import { ConfigService                               } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { AlgorithmService                            } from 'src/app/_services/AlgorithmService/algorithm.service';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { SharedModule } from '../../../shared/shared.module';
 
 //
 @Component({
@@ -21,7 +24,12 @@ import { AlgorithmService                            } from 'src/app/_services/A
             useValue: PAGE_ALGORITMOS_REGEX
         },
     ],
-    standalone: false
+    imports: [
+        CommonModule,
+        SharedModule,
+        ReactiveFormsModule,
+    ],
+    standalone: true,
 })
 //
 export class AlgorithmRegExComponent extends BaseComponent implements OnInit, AfterViewInit {

@@ -4,15 +4,14 @@ import { HomeWebComponent                } from './_modules/home/home-web/home-w
 import { PageNotFoundComponent           } from './_modules/home/page-not-found/page-not-found.component';
 import { ProgramDescriptionComponent     } from './_modules/about/programDescription/program-description.component';
 import { SCMComponent                    } from './_modules/about/scm/scm.component';
-import { AlgorithmCollisionComponent     } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm-collision/algorithm-collision.component';
-import { AlgorithmDijkstraComponent      } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm-dijkstra/algorithm-dijkstra.component';
-import { AlgorithmRegExComponent         } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm-reg-ex/algorithm-reg-ex.component';
-import { AlgorithmSortComponent          } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm-sort/algorithm-sort.component';
+import { AlgorithmDijkstraComponent      } from './_modules/_Features/algorithm/algorithm-dijkstra/algorithm-dijkstra.component';
+//import { AlgorithmRegExComponent         } from './_modules/_Features/algorithm/algorithm-reg-ex/algorithm-reg-ex.component';
+//import { AlgorithmSortComponent          } from './_modules/_Features/algorithm/algorithm-sort/algorithm-sort.component';
 import { ChartComponent                  } from './_modules/_Demos/_DemosFeatures/files-generation/chart/chart.component';
 import { FilesGenerationCSVComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-csv/files-generation-csv.component';
 import { FilesGenerationPDFComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-pdf/files-generation-pdf.component';
 import { FilesGenerationXLSComponent } from './_modules/_Demos/_DemosFeatures/files-generation/files-generation-xls/files-generation-xls.component';
-import { GameHanoi3dComponent        } from './_modules/_Features/algorithm/hanoi/game-hanoi3d.component';
+import { GameHanoi3dComponent        } from './_modules/_Features/algorithm/algorithm-hanoi/game-hanoi3d.component';
 import { SudokuComponent             } from './_modules/_Features/games/sudoku/game-sudoku.component';
 import { GameTetrisAIComponent       } from './_modules/_Features/games/tetris/game-tetris-ai.component';
 import { VisionHUBComponent          } from './_modules/_Features/miscelaneous/VisionHUB/vision-HUB.component';
@@ -29,6 +28,9 @@ import { LinearRegressionComponent   } from './_modules/_Features/machineLearnin
 import { LLMApiTestingComponent      } from './_modules/about/LLMApiTesting/LLMApiTesting.component';
 import { CurriculumAngularComponent  } from './_modules/_Curriculum/curriculumAngular.component'
 import { TicTacToeBoardAiComponent   } from './_modules/_Features/games/tictactoe/tic-tac-toe-board-ai.component';
+import { AlgorithmCollisionComponent } from './_modules/_Features/algorithm/algorithm-collision/algorithm-collision.component';
+import { AlgorithmRegExComponent } from './_modules/_Features/algorithm/algorithm-reg-ex/algorithm-reg-ex.component';
+import { AlgorithmSortComponent } from './_modules/_Features/algorithm/algorithm-sort/algorithm-sort.component';
 
 
 export interface _Route extends Route

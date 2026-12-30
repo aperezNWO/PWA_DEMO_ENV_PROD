@@ -12,7 +12,7 @@ import { provideHttpClient, withInterceptors, HttpInterceptorFn, HttpRequest,  H
 import { AppRoutingModule      } from './app-routing.module';
 import { SharedModule          } from './_modules/shared/shared.module';
 import { FileGenerationModule  } from './_modules/_Demos/_DemosFeatures/files-generation/file-generation.module';
-import { AlgorithmModule       } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm.module';
+//import { AlgorithmModule       } from './_modules/_Demos/_DemosFeatures/algorithm/algorithm.module';
 import { AboutModule           } from './_modules/about/about.module';
 import { NavComponent          } from './_modules/home/nav/nav.component';
 import { PageNotFoundComponent } from './_modules/home/page-not-found/page-not-found.component';
@@ -100,7 +100,7 @@ export class CustomErrorHandler implements ErrorHandler {
     AppRoutingModule,
     SharedModule,
     FileGenerationModule,
-    AlgorithmModule,
+    //AlgorithmModule,
     AboutModule,
     SpeechPanelComponent,  // Standalone
     BaseSortableHeader,    // Standalone

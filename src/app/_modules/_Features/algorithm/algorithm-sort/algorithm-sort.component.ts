@@ -9,6 +9,9 @@ import { AlgorithmService                                            } from 'src
 import { SpeechService                                               } from 'src/app/_services/__Utils/SpeechService/speech.service';
 import { ConfigService                                               } from 'src/app/_services/__Utils/ConfigService/config.service';
 import { BaseReferenceComponent                                      } from 'src/app/_components/base-reference/base-reference.component';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { SharedModule } from '../../../shared/shared.module';
 
 //
 @Component({
@@ -21,7 +24,12 @@ import { BaseReferenceComponent                                      } from 'src
             useValue: PAGE_ALGORITMOS_SORT
         },
     ],
-    standalone: false
+    imports: [
+        CommonModule,
+        SharedModule,
+        ReactiveFormsModule,
+    ],
+    standalone: true,
 })
 //
 export class AlgorithmSortComponent extends BaseReferenceComponent implements OnInit, AfterViewInit {

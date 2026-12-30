@@ -10,6 +10,9 @@ import { ConfigService } from 'src/app/_services/__Utils/ConfigService/config.se
 import { PdfService } from 'src/app/_services/__FileGeneration/pdf.service';
 import { AlgorithmService } from 'src/app/_services/AlgorithmService/algorithm.service';
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
     selector: 'app-algorithm-dijkstra',
@@ -21,7 +24,12 @@ import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-
             useValue: PAGE_ALGORITHMS_DIJKSTRA
         },
     ],
-    standalone: false
+    imports: [
+        CommonModule,
+        SharedModule,
+        ReactiveFormsModule,
+    ],
+    standalone: true,
 })
 export class AlgorithmDijkstraComponent extends BaseReferenceComponent implements OnInit, AfterViewInit {
   ////////////////////////////////////////////////////////////////

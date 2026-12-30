@@ -1,11 +1,14 @@
+import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ElementRef, AfterViewInit, OnDestroy, OnInit, HostListener } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { take } from 'rxjs/operators';
+import { ReactiveFormsModule    } from '@angular/forms';
+import { ActivatedRoute         } from '@angular/router';
+import { take                   } from 'rxjs/operators';
 import { BaseReferenceComponent } from 'src/app/_components/base-reference/base-reference.component';
 import { PAGE_ALGORITMOS_COLISION, PAGE_TITLE_LOG, PAGE_TITLE_NO_SOUND } from 'src/app/_models/common';
+import { SharedModule   } from 'src/app/_modules/shared/shared.module';
 import { BackendService } from 'src/app/_services/BackendService/backend.service';
-import { ConfigService } from 'src/app/_services/__Utils/ConfigService/config.service';
-import { SpeechService } from 'src/app/_services/__Utils/SpeechService/speech.service';
+import { ConfigService  } from 'src/app/_services/__Utils/ConfigService/config.service';
+import { SpeechService  } from 'src/app/_services/__Utils/SpeechService/speech.service';
 import { mathService, MathEngine, PhysicsSnapshot } from 'src/app/_services/mathService/math.service';
 
 @Component({
@@ -18,7 +21,12 @@ import { mathService, MathEngine, PhysicsSnapshot } from 'src/app/_services/math
       useValue: PAGE_ALGORITMOS_COLISION,
     },
   ],
-  standalone: false,
+  imports: [
+      CommonModule,
+      SharedModule,
+      ReactiveFormsModule,
+  ],
+  standalone: true,
 })
 export class AlgorithmCollisionComponent
   extends BaseReferenceComponent
