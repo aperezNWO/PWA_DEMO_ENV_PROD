@@ -47,7 +47,6 @@ import { SharedModule } from 'src/app/_modules/shared/shared.module';
     MatInputModule,   // If they use inputs
     NgbModule,        // If they use Bootstrap components
     NgChartsModule,    // Since you have a ChartComponent!
-    NgbHighlight,
     NgbPaginationModule,
     NgbAlertModule,
   ],
