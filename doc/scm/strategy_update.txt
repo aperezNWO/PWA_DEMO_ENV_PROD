@@ -447,6 +447,14 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
             -- [_] grid links.
 
+            -- [_] OCR DEMO.
+
+               -- [_] HTTP RESTFUL.
+
+            -- [_] OPENCV DEMO.
+
+               -- [_] HTTP RESTFUL.
+
             -- [_] TETRIS DEMO.
 
                 -- [_] GENETIC ALGORITHM.
