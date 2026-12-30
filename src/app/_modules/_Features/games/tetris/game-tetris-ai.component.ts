@@ -117,7 +117,7 @@ export class GameTetrisAIComponent extends BaseReferenceComponent implements OnI
     },
     {
       id: TetrisModeCategory.AI,
-      label: '(Statictical Inference)',
+      label: '(Heuristic / Greedy Search)',
       defaultEngine: TetrisEngineCode.TS,
       engines: [
         {
