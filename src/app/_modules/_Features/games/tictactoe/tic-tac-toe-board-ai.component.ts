@@ -16,7 +16,7 @@ import {
          , CellSymbol           } from 'src/app/_engines/tictactoe.engine';
 import {
            TttLobbyService
-         , TttSymbol            } from 'src/app/_services/__Games/TttLobbyService/ttt-lobby.service';
+         , TttSymbol            } from 'src/app/_services/__Games/TetrisService/ttt-lobby.service';
 import { _environment           } from 'src/environments/environment';
 import { CommonModule           } from '@angular/common';
 import { ReactiveFormsModule    } from '@angular/forms';
