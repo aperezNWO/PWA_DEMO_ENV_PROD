@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798607131388,
+  "timestamp": 1798614564336,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -19,7 +19,7 @@
         "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js",
         "/PWA_DEMO_ENV_PROD/favicon.ico",
         "/PWA_DEMO_ENV_PROD/index.html",
-        "/PWA_DEMO_ENV_PROD/main-XTFZAAJ3.js",
+        "/PWA_DEMO_ENV_PROD/main-W55NS4PS.js",
         "/PWA_DEMO_ENV_PROD/manifest.webmanifest",
         "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js",
         "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css"
@@ -114,7 +114,7 @@
   "dataGroups": [],
   "hashTable": {
     "/PWA_DEMO_ENV_PROD/assets/config/config.backup.json": "b38793e12aee63f3d9d4a472664584af1c4e76a2",
-    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "b3c3cd4c7031367a797c3baedf737718204765d4",
+    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "9b7264ec8a6cc183f7bfe969073d121c61dd76dc",
     "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "8ef9d04105092bf6b9f6ccecd79a732851a0591a",
     "/PWA_DEMO_ENV_PROD/assets/config/scm.json": "4a8728c8bd972af81187a4da622979133a8cf0c9",
     "/PWA_DEMO_ENV_PROD/assets/demos/aiDemo/ai_Curriculum_base.json": "04a5fd166a2a70466d397071194c4c8f9929a39f",
@@ -137,7 +137,7 @@
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Curriculum_base.json": "d9a5f04e6eb21310eab505a8c000ac28a6b050bb",
     "/PWA_DEMO_ENV_PROD/assets/demos/nodejsDemo/nodejs_Demos_base.json": "dd511ad3e2ccd52c88b89bacb34328c9a04445b9",
     "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Curriculum_base.json": "25cb6b86da17911447dccc5739280a1dd446da35",
-    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "d337b142742ef90426362c2d6a33e5b0cac75dae",
+    "/PWA_DEMO_ENV_PROD/assets/demos/rustDemo/rust_Demos_base.json": "8237695cd5911d57f87a5ed2ab2102bbb2cbe134",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Curriculum_base.json": "41a5121544c5c4227848ec6d2f60dbb8e2dfa5c2",
     "/PWA_DEMO_ENV_PROD/assets/demos/springBootDemo/springBoot_Demos_base.json": "54a2d63ed3360314360e552cc95b7b5f37223ed0",
     "/PWA_DEMO_ENV_PROD/assets/demos/swiftDemo/swift_Demos_base.json": "454dae4c2edf2c8ea4c7f57f8344f5f55842a865",
@@ -180,10 +180,10 @@
     "/PWA_DEMO_ENV_PROD/assets/opencv.js": "9c25f0d869689b62b0834b7f938896a4ecfae698",
     "/PWA_DEMO_ENV_PROD/assets/sudoku.txt": "a11677cdf143c6ab92080e8a4247c50083c14e71",
     "/PWA_DEMO_ENV_PROD/assets/tessdata/spa.traineddata": "97aa3e1745006915a188766613e488d4c13d1449",
-    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine.d.ts": "0fca8edd87e16f323bc4093559a02117ce481e48",
-    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine.js": "cd27369c0345c852c22f0c277d3342e8195b7ea4",
-    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine_bg.wasm": "4c5f233d49e42218cf22b2e9a230b90e44d47975",
-    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine_bg.wasm.d.ts": "65994f64558587a37ceaaf3f1b6f533b69c9cd4a",
+    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine.d.ts": "05aa901f2eaf3df5c73830fb62b74dd029c395c9",
+    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine.js": "d6ace07912651d20691850367b5fb940dc5f7a23",
+    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine_bg.wasm": "31870b9b128e76567c35b0063bb47611d2ff01d6",
+    "/PWA_DEMO_ENV_PROD/assets/wasm/rust-wasm/wasm_engine_bg.wasm.d.ts": "207e9de61370c5d378f43e9e43891f17be7db3b1",
     "/PWA_DEMO_ENV_PROD/assets/wasm/zig_engine-wasm/collision_engine.wasm": "c0743355e025977b706f94e105b6939d98015e09",
     "/PWA_DEMO_ENV_PROD/assets/wasm/zig_engine-wasm/zig_engine.wasm": "a5a0c4b2bfbe9766c61f6d017a1d73a1229a5b78",
     "/PWA_DEMO_ENV_PROD/chunk-5WQIPY4G.js": "d1ad1bd89c32588311dba641fba13aef09b48ee7",
@@ -193,8 +193,8 @@
     "/PWA_DEMO_ENV_PROD/chunk-PMOVCFET.js": "7b864cebddc9344ef37d7dedd6aaaccd963aa458",
     "/PWA_DEMO_ENV_PROD/chunk-QBUHZOWM.js": "f9a114e2c2299184dc44a9cf400cca6748d4f06f",
     "/PWA_DEMO_ENV_PROD/favicon.ico": "22f6a4a3bcaafafb0254e0f2fa4ceb89e505e8b2",
-    "/PWA_DEMO_ENV_PROD/index.html": "f04a174d95e3fb1dacc95febc13204c30abe1218",
-    "/PWA_DEMO_ENV_PROD/main-XTFZAAJ3.js": "5bf336d36c5af3ac3521ce547f458376affef9a0",
+    "/PWA_DEMO_ENV_PROD/index.html": "3c88a9e7541077cfa4d4bf6a9bd13521f0c64fec",
+    "/PWA_DEMO_ENV_PROD/main-W55NS4PS.js": "9657603266a40604f15b3c1a4f93b9471fd2fed9",
     "/PWA_DEMO_ENV_PROD/manifest.webmanifest": "74d9408e9667c5dd0c7ab01c3c5b5d2e1ea5063a",
     "/PWA_DEMO_ENV_PROD/polyfills-ERLYOUQC.js": "a5955bd090cb03ab54dd7dfcd8139ab0a8d8dd7f",
     "/PWA_DEMO_ENV_PROD/styles-TGGK6DTO.css": "b4b303773c164ca15ba4f7f09c5ce83918d24668"

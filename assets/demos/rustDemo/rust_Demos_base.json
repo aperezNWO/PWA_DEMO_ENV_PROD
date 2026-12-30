@@ -91,20 +91,32 @@
          "field_1"          : "v17, Statictical Inference, Tetris",
          "field_2"          : "./#/GamesTetrisAI?mode=2&engine=RS",
          "field_3"          : "",
-         "field_4"          : "./#/GamesTetrisAI?mode=2&engine=RS",
+         "field_4"          : "",
          "field_6"          : ""  ,
          "field_10"         : "2280e726-979a-4d4c-b041-6c7d8c7eb49c"
      },
      {
          "id"               : 2,
          "done"             : true,
-         "name"             : "GAMES - SUDOKU (WASM)",
-         "description"      : "GAMES - SUDOKU (WASM)",
+         "name"             : "Games - Sudoku (WASM)",
+         "description"      : "Games - Sudoku (WASM)",
          "field_1"          : "SUDOKU, Rust, WASM",
          "field_2"          : "./#/GamesSudoku?langName=RUSTWASM",
          "field_3"          : "",
          "field_4"          : "",
          "field_6"          : "https://www.geeksforgeeks.org/sudoku-backtracking-7/",
          "field_10"         : "5718e839-64bf-478b-b392-463d80e46984"
-     }
+    },
+    {
+		  "id"               : 7,
+        "done"             : true,
+        "name"             : "Games - Tic Tac Toe (WASM)",
+        "description"      : "Games - Tic Tac Toe (WASM)",
+        "field_1"          : "Tic-Tac Toe Game, Min Max, Rust, WASM",
+        "field_2"          : "./#/GamesTicTacToeAI?mode=2&engine=WASM",
+        "field_3"          : "",
+        "field_4"          : "" ,
+        "field_6"          : "",
+        "field_10"         : "a069ab41-70f6-4381-a2f0-fed0e853552a"
+    }
 ]
