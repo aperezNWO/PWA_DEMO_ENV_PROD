@@ -417,6 +417,16 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
   -- [_] RUST_DEMO_REST_WASM.
 
+        -- [x] TICTACTOE WASM.
+
+              -- [x] self playing engine / neural network.
+
+                    -- [x] check algorithm. Always draw.
+
+                    -- [x] wasm.tictactoe_nn_warmup();
+
+              -- [x] human vs computer engine.
+
         -- [_] "DEMOS - RUST / AXUM / WASM".
 
         -- [_] NEW WASM.
@@ -491,14 +501,6 @@ Thar the north I want to give to an existing basic showcase I programmes using a
 
                 -- [_] wasm unit testing.
 
-            -- [_] TICTACTOE WASM.
 
-                -- [_] self playing engine / neural network.
-
-                      -- [_] check algorithm. Always draw.
-
-                      -- [_] wasm.tictactoe_nn_warmup();
-
-                -- [x] human vs computer engine.
 
 ////////////////////////////////////////////////////////////////////////////////
