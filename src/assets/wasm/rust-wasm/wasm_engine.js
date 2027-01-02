@@ -404,6 +404,13 @@ export function tictactoe_nn_self_play_json(ai_mode, has_temperature, temperatur
 }
 
 /**
+ * Trains the tic-tac-toe network once, so the first game doesn't pay the cost.
+ */
+export function tictactoe_nn_warmup() {
+    wasm.tictactoe_nn_warmup();
+}
+
+/**
  * JS/Angular-facing entry point exported by wasm-bindgen.
  * @returns {string}
  */

@@ -23,6 +23,7 @@ export const tetriswasmengine_set_weights: (a: number, b: number, c: number, d: 
 export const tictactoe_board_status_json: (a: number, b: number) => [number, number, number, number];
 export const tictactoe_nn_next_move: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
 export const tictactoe_nn_self_play_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+export const tictactoe_nn_warmup: () => void;
 export const tictactoewasmengine_best_move: (a: number, b: number) => number;
 export const tictactoewasmengine_board_state: (a: number) => [number, number];
 export const tictactoewasmengine_cell_at: (a: number, b: number) => number;
