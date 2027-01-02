@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798878049754,
+  "timestamp": 1798878188939,
   "index": "/PWA_DEMO_ENV_PROD/index.html",
   "assetGroups": [
     {
@@ -114,7 +114,7 @@
   "dataGroups": [],
   "hashTable": {
     "/PWA_DEMO_ENV_PROD/assets/config/config.backup.json": "b38793e12aee63f3d9d4a472664584af1c4e76a2",
-    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "089eb349a38c7521ed7addb7b85743f24d97d66c",
+    "/PWA_DEMO_ENV_PROD/assets/config/config.json": "553b43523c360c3d8bea980e131496d8ca167481",
     "/PWA_DEMO_ENV_PROD/assets/config/mainPages.json": "8ef9d04105092bf6b9f6ccecd79a732851a0591a",
     "/PWA_DEMO_ENV_PROD/assets/config/scm.json": "4a8728c8bd972af81187a4da622979133a8cf0c9",
     "/PWA_DEMO_ENV_PROD/assets/demos/aiDemo/ai_Curriculum_base.json": "04a5fd166a2a70466d397071194c4c8f9929a39f",
