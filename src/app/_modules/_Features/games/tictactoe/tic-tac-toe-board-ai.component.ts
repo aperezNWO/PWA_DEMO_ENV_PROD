@@ -411,12 +411,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
         label: '[AI/SELFPLAY]',
         defaultModeId: TicTacToeModeId.AI_AUTOPLAY_WASM,
         engines: [
-          {
+          /*{
             modeId: TicTacToeModeId.AI_AUTOPLAY_WASM,
             label: '[rust/wasm] -> Neural Network',
             shortName: EngineCode.WASM,
             selected: activeModeId === TicTacToeModeId.AI_AUTOPLAY_WASM,
-          },
+          },*/
           {
             modeId: TicTacToeModeId.AI_EXPERT_NEURAL,
             label: '[.NET Core/C++] -> Neural Network.',
