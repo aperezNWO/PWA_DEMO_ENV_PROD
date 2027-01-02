@@ -44,13 +44,23 @@ export class TicTacToeWasmEngine {
      * Returns a copy of the 9-cell board as Int8Array (1 = X, -1 = O, 0 = empty).
      */
     board_state(): Int8Array;
+    cell_at(index: number): number;
     current_turn(): number;
     is_draw(): boolean;
+    is_game_over(): boolean;
+    /**
+     * Returns indices (0..=8) of currently empty cells.
+     */
+    legal_moves(): Uint8Array;
     /**
      * Applies a move for `player` (1 = X, -1 = O) at `index` (0..=8).
      * Returns true if legal and applied.
      */
     make_move(index: number, player: number): boolean;
+    /**
+     * Manual 2-player / pass-and-play helper: applies a move for whoever's turn it is.
+     */
+    make_turn_move(index: number): boolean;
     move_count(): number;
     constructor();
     /**
@@ -58,12 +68,33 @@ export class TicTacToeWasmEngine {
      */
     play_ai_move(ai_player: number): number;
     reset(): void;
+    /**
+     * 0 = in progress, 1 = X wins, -1 = O wins, 2 = draw.
+     */
+    status_code(): number;
     winner(): number;
 }
 
 export function sudoku_generate(clues_to_remove: number, seed: bigint): string;
 
 export function sudoku_solve(p_matrix: string): string;
+
+/**
+ * Evaluates winner, draw, and winning 3-cell line as JSON.
+ */
+export function tictactoe_board_status_json(board: Int8Array | number[]): string;
+
+/**
+ * Suggests the next NN move for the current board state (pairs with manual human turns).
+ * `board`: length-9 array using 1 (X), -1 (O), 0 (empty).
+ * `player`: 1 (X) or -1 (O).
+ */
+export function tictactoe_nn_next_move(board: Int8Array | number[], player: number, temperature: number, seed: number): number;
+
+/**
+ * Runs a full NN vs NN self-play match and returns the JSON payload.
+ */
+export function tictactoe_nn_self_play_json(ai_mode: number, has_temperature: boolean, temperature: number, seed: number): string;
 
 /**
  * JS/Angular-facing entry point exported by wasm-bindgen.
@@ -93,15 +124,23 @@ export interface InitOutput {
     readonly tetriswasmengine_new: () => number;
     readonly tetriswasmengine_placement_ptr: (a: number) => number;
     readonly tetriswasmengine_set_weights: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly tictactoe_board_status_json: (a: number, b: number) => [number, number, number, number];
+    readonly tictactoe_nn_next_move: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
+    readonly tictactoe_nn_self_play_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly tictactoewasmengine_best_move: (a: number, b: number) => number;
     readonly tictactoewasmengine_board_state: (a: number) => [number, number];
+    readonly tictactoewasmengine_cell_at: (a: number, b: number) => number;
     readonly tictactoewasmengine_current_turn: (a: number) => number;
     readonly tictactoewasmengine_is_draw: (a: number) => number;
+    readonly tictactoewasmengine_is_game_over: (a: number) => number;
+    readonly tictactoewasmengine_legal_moves: (a: number) => [number, number];
     readonly tictactoewasmengine_make_move: (a: number, b: number, c: number) => number;
+    readonly tictactoewasmengine_make_turn_move: (a: number, b: number) => number;
     readonly tictactoewasmengine_move_count: (a: number) => number;
     readonly tictactoewasmengine_new: () => number;
     readonly tictactoewasmengine_play_ai_move: (a: number, b: number) => number;
     readonly tictactoewasmengine_reset: (a: number) => void;
+    readonly tictactoewasmengine_status_code: (a: number) => number;
     readonly tictactoewasmengine_winner: (a: number) => number;
     readonly wasm_run_random_dijkstra: () => [number, number];
     readonly __wbindgen_exn_store: (a: number) => void;

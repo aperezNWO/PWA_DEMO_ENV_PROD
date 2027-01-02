@@ -189,6 +189,14 @@ export class TicTacToeWasmEngine {
         return v1;
     }
     /**
+     * @param {number} index
+     * @returns {number}
+     */
+    cell_at(index) {
+        const ret = wasm.tictactoewasmengine_cell_at(this.__wbg_ptr, index);
+        return ret;
+    }
+    /**
      * @returns {number}
      */
     current_turn() {
@@ -203,6 +211,23 @@ export class TicTacToeWasmEngine {
         return ret !== 0;
     }
     /**
+     * @returns {boolean}
+     */
+    is_game_over() {
+        const ret = wasm.tictactoewasmengine_is_game_over(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * Returns indices (0..=8) of currently empty cells.
+     * @returns {Uint8Array}
+     */
+    legal_moves() {
+        const ret = wasm.tictactoewasmengine_legal_moves(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
      * Applies a move for `player` (1 = X, -1 = O) at `index` (0..=8).
      * Returns true if legal and applied.
      * @param {number} index
@@ -211,6 +236,15 @@ export class TicTacToeWasmEngine {
      */
     make_move(index, player) {
         const ret = wasm.tictactoewasmengine_make_move(this.__wbg_ptr, index, player);
+        return ret !== 0;
+    }
+    /**
+     * Manual 2-player / pass-and-play helper: applies a move for whoever's turn it is.
+     * @param {number} index
+     * @returns {boolean}
+     */
+    make_turn_move(index) {
+        const ret = wasm.tictactoewasmengine_make_turn_move(this.__wbg_ptr, index);
         return ret !== 0;
     }
     /**
@@ -237,6 +271,14 @@ export class TicTacToeWasmEngine {
     }
     reset() {
         wasm.tictactoewasmengine_reset(this.__wbg_ptr);
+    }
+    /**
+     * 0 = in progress, 1 = X wins, -1 = O wins, 2 = draw.
+     * @returns {number}
+     */
+    status_code() {
+        const ret = wasm.tictactoewasmengine_status_code(this.__wbg_ptr);
+        return ret;
     }
     /**
      * @returns {number}
@@ -280,6 +322,82 @@ export function sudoku_solve(p_matrix) {
         deferred2_0 = ret[0];
         deferred2_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * Evaluates winner, draw, and winning 3-cell line as JSON.
+ * @param {Int8Array | number[]} board
+ * @returns {string}
+ */
+export function tictactoe_board_status_json(board) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passArray8ToWasm0(board, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.tictactoe_board_status_json(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Suggests the next NN move for the current board state (pairs with manual human turns).
+ * `board`: length-9 array using 1 (X), -1 (O), 0 (empty).
+ * `player`: 1 (X) or -1 (O).
+ * @param {Int8Array | number[]} board
+ * @param {number} player
+ * @param {number} temperature
+ * @param {number} seed
+ * @returns {number}
+ */
+export function tictactoe_nn_next_move(board, player, temperature, seed) {
+    const val2 = +player;
+    const val3 = +temperature;
+    const val4 = +seed;
+    const ptr0 = passArray8ToWasm0(board, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.tictactoe_nn_next_move(ptr0, len0, val2, val3, val4);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return ret[0];
+}
+
+/**
+ * Runs a full NN vs NN self-play match and returns the JSON payload.
+ * @param {number} ai_mode
+ * @param {boolean} has_temperature
+ * @param {number} temperature
+ * @param {number} seed
+ * @returns {string}
+ */
+export function tictactoe_nn_self_play_json(ai_mode, has_temperature, temperature, seed) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ret = wasm.tictactoe_nn_self_play_json(ai_mode, has_temperature, temperature, seed);
+        var ptr1 = ret[0];
+        var len1 = ret[1];
+        if (ret[3]) {
+            ptr1 = 0; len1 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred2_0 = ptr1;
+        deferred2_1 = len1;
+        return getStringFromWasm0(ptr1, len1);
     } finally {
         wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
     }
