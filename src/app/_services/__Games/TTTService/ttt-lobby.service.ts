@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy, computed, effect, inject, signal } from '@angular/core'; // v21 work: signal/computed/inject for all lobby state
 import { Subject, Subscription } from 'rxjs';
 import { ChatService } from 'src/app/_services/__Utils/ChatService/chat.service';
+import { TicTacToeEngine } from '../../../_engines/tictactoe.engine';
 
 // ============================================================
 // TYPES
@@ -51,6 +52,13 @@ export interface WasmTttSnapshot {
   lastAiMove: number;    // -1 if none applied on this turn
 }
 
+export interface WasmAutoplayStep {
+  moveIndex: number;
+  square: number;        // 0..8, -1 if no move
+  symbol: TttSymbol;
+  snapshot: WasmTttSnapshot;
+}
+
 type TttAction =
   | 'LOBBY_REQ' | 'ANNOUNCE' | 'JOIN' | 'FULL'
   | 'MOVE' | 'REMATCH' | 'PING' | 'LEAVE' | 'CLOSE';
@@ -69,12 +77,6 @@ interface TttPacket {
 // CONSTANTS
 // ============================================================
 
-/**
- * Wire format (plain text over ChatService, backend untouched):
- *   TTT|v2|action=<ACTION>|from=<clientId>|key=value|key=value...
- * Every value goes through encodeURIComponent so nicknames containing '|' or '='
- * can never break the parser.
- */
 const PROTOCOL        = 'TTT|v2|';
 const HEARTBEAT_MS    = 8000;    // host re-announces / guest pings
 const SWEEP_MS        = 3000;    // expiry check cadence
@@ -86,7 +88,6 @@ const NICK_MAX        = 16;
 const WASM_JS_URL     = 'assets/wasm/rust-wasm/wasm_engine.js';
 const WASM_BINARY_URL = 'assets/wasm/rust-wasm/wasm_engine_bg.wasm';
 
-/** Friendly default so a newcomer can create/join immediately, e.g. "Player-4821". */
 function suggestNick(): string {
   return 'Player-' + (1000 + Math.floor(Math.random() * 9000));
 }
@@ -95,36 +96,36 @@ function symbolToWasmPlayer(symbol: TttSymbol): number {
   return symbol === 'X' ? 1 : -1;
 }
 
-// v21 work: root-provided service; all UI state is exposed as signals so the
-// template re-renders on its own (no manual change detection, works zoneless too)
 @Injectable({ providedIn: 'root' })
 export class TttLobbyService implements OnDestroy {
 
-  // v21 work: inject() instead of constructor parameter injection
-  private readonly chat = inject(ChatService);
+  private readonly chat   = inject(ChatService);
+  private readonly engine = inject(TicTacToeEngine);
 
   /** Unique per browser tab. */
   readonly clientId = 'ttt-' + Math.random().toString(36).substring(2, 9);
 
-  /** Generated once per page load; declared BEFORE `nickname`, whose initializer uses it. */
   private readonly suggestedNick = suggestNick();
 
   // ============================================================
   // v21 work: REACTIVE STATE
   // ============================================================
-  readonly nickname       = signal<string>(this.loadNick());
-  readonly games          = signal<TttGame[]>([]);          // the pool
-  readonly current        = signal<TttGame | null>(null);   // the game I host or joined
-  readonly notice         = signal<string>('');
-  readonly joining        = signal<boolean>(false);
-  readonly rematchPending = signal<boolean>(false);         // I asked, waiting for the opponent
-  readonly rematchOffer   = signal<boolean>(false);         // opponent asked, waiting for me
-  readonly wasmReady      = signal<boolean>(false);
+  readonly nickname            = signal<string>(this.loadNick());
+  readonly games               = signal<TttGame[]>([]);
+  readonly current             = signal<TttGame | null>(null);
+  readonly notice              = signal<string>('');
+  readonly joining             = signal<boolean>(false);
+  readonly rematchPending      = signal<boolean>(false);
+  readonly rematchOffer        = signal<boolean>(false);
+  readonly wasmReady           = signal<boolean>(false);
 
-  // v21 work: computed() — derived state, recalculated only when its inputs change
+  // WASM autoplay reactive state
+  readonly wasmAutoplayRunning = signal<boolean>(false);
+  readonly wasmAutoplayBoard   = signal<number[]>(Array(9).fill(0));
+  readonly wasmAutoplayWinner  = signal<number>(0);        // 1 = X, -1 = O, 0 = none
+  readonly wasmAutoplayDraw    = signal<boolean>(false);
+
   readonly hasNickname = computed(() => this.nickname().trim().length > 0);
-
-  // v21 work: computed() — true while the user keeps the generated name (lets the UI say it is optional to change)
   readonly isSuggestedNick = computed(() => this.nickname() === this.suggestedNick);
 
   readonly phase = computed<TttPhase>(() => {
@@ -147,7 +148,6 @@ export class TttLobbyService implements OnDestroy {
     return g.host === this.clientId ? g.guestNick : g.hostNick;
   });
 
-  /** Pool sorted for display: joinable games first. */
   readonly lobbyGames = computed(() => {
     const rank: Record<TttGameStatus, number> = { OPEN: 0, PLAYING: 1, FINISHED: 2 };
     return [...this.games()].sort(
@@ -155,9 +155,7 @@ export class TttLobbyService implements OnDestroy {
     );
   });
 
-  // Discrete events for the component (a Subject fits one-shot events better than a signal)
   readonly moveReceived = new Subject<{ symbol: TttSymbol; square: number }>();
-  /** Emitted whenever the visible board must be wiped (game start, rematch, leave...). */
   readonly boardReset   = new Subject<void>();
 
   // ── internals ────────────────────────────────────────────────────────────
@@ -167,11 +165,13 @@ export class TttLobbyService implements OnDestroy {
   private sweepTimer?:     ReturnType<typeof setInterval>;
   private joinTimer?:      ReturnType<typeof setTimeout>;
   private pendingJoinId  = '';
-  private guestLastSeen  = 0;   // host side: last time the guest was heard from
+  private guestLastSeen  = 0;
 
-  // ── Rust Wasm offline AI state ───────────────────────────────────────────
+  // ── Rust Wasm offline AI & autoplay state ────────────────────────────────
   private wasmModulePromise?: Promise<WasmEngineModule>;
   private wasmEngine?:        WasmTicTacToeInstance;
+  private autoplayTimer?:     ReturnType<typeof setTimeout>;
+  private autoplayToken     = 0;
 
   constructor() {
     effect(() => {
@@ -186,7 +186,6 @@ export class TttLobbyService implements OnDestroy {
   // LIFECYCLE
   // ============================================================
 
-  /** Start listening and ask the existing hosts to announce their games. */
   start(): void {
     this.activeSession = true;
 
@@ -217,7 +216,6 @@ export class TttLobbyService implements OnDestroy {
     }
   }
 
-  /** Leave any game, stop listening. Safe to call repeatedly. */
   stop(): void {
     this.activeSession = false;
     try {
@@ -229,6 +227,7 @@ export class TttLobbyService implements OnDestroy {
     this.chatSub = undefined;
     if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = undefined; }
     if (this.sweepTimer)     { clearInterval(this.sweepTimer);     this.sweepTimer     = undefined; }
+    this.stopWasmAutoplay();
     this.disposeWasmEngine();
     this.games.set([]);
   }
@@ -238,16 +237,15 @@ export class TttLobbyService implements OnDestroy {
   }
 
   // ============================================================
-  // RUST WASM ENGINE (Offline / Human vs. Computer)
+  // RUST WASM ENGINE (Manual Human vs. AI + AI Autoplay)
   // ============================================================
 
-  /** Lazily loads and initializes the Rust Wasm module once. */
   async loadWasmModule(): Promise<WasmEngineModule> {
     if (!this.wasmModulePromise) {
       this.wasmModulePromise = (async () => {
         const jsUrl = new URL(WASM_JS_URL, document.baseURI).href;
         const wasmUrl = new URL(WASM_BINARY_URL, document.baseURI).href;
-        const mod = (await import(/* @vite-ignore */ jsUrl)) as WasmEngineModule;
+        const mod = (await import(/* @vite-ignore */ jsUrl)) as WasmEngineModule; //
         await mod.default(wasmUrl);
         this.wasmReady.set(true);
         return mod;
@@ -260,7 +258,6 @@ export class TttLobbyService implements OnDestroy {
     return this.wasmModulePromise;
   }
 
-  /** Creates or resets the active Wasm Tic-Tac-Toe engine instance. */
   async initWasmGame(): Promise<WasmTttSnapshot> {
     if (!this.wasmEngine) {
       const mod = await this.loadWasmModule();
@@ -268,18 +265,21 @@ export class TttLobbyService implements OnDestroy {
     } else {
       this.wasmEngine.reset();
     }
-    return this.wasmSnapshot(-1);
+    const snap = this.wasmSnapshot(-1);
+    this.syncAutoplaySignals(snap, false);
+    return snap;
   }
 
   /**
-   * Applies the human move and, if the game is still active, lets the Wasm
-   * minimax solver play the AI response.
+   * Preserved manual mode: applies the human move and, if the game is still active,
+   * lets the Wasm minimax solver play the AI response.
    */
   async playWasmHumanAndAiTurn(
     index: number,
     humanSymbol: TttSymbol = 'X',
     aiSymbol: TttSymbol = 'O'
   ): Promise<{ accepted: boolean; snapshot: WasmTttSnapshot }> {
+    this.stopWasmAutoplay();
     const engine = await this.ensureWasmEngine();
     const humanPlayer = symbolToWasmPlayer(humanSymbol);
     const aiPlayer = symbolToWasmPlayer(aiSymbol);
@@ -293,14 +293,130 @@ export class TttLobbyService implements OnDestroy {
     return { accepted, snapshot: this.wasmSnapshot(lastAiMove) };
   }
 
-  /** Computes the best Wasm move without mutating board state. */
   async getBestWasmMove(aiSymbol: TttSymbol = 'O'): Promise<number> {
     const engine = await this.ensureWasmEngine();
     return engine.best_move(symbolToWasmPlayer(aiSymbol));
   }
 
-  /** Frees the current Wasm heap object if allocated. */
+  /** Stops any running Wasm autoplay loop without affecting manual mode. */
+  stopWasmAutoplay(): void {
+    this.autoplayToken++;
+    if (this.autoplayTimer) {
+      clearTimeout(this.autoplayTimer);
+      this.autoplayTimer = undefined;
+    }
+    this.wasmAutoplayRunning.set(false);
+  }
+
+  /** Clears autoplay signals without tearing down the loaded WASM instance. */
+  resetWasmAutoplayState(): void {
+    this.stopWasmAutoplay();
+    this.wasmAutoplayBoard.set(Array(9).fill(0));
+    this.wasmAutoplayWinner.set(0);
+    this.wasmAutoplayDraw.set(false);
+  }
+
+  /** Advances a single Wasm AI move for whichever side currently has `current_turn()`. */
+  async stepWasmAutoplay(syncEngineBoard = true): Promise<WasmAutoplayStep | null> {
+    const wasm = await this.ensureWasmEngine();
+    if (wasm.winner() !== 0 || wasm.is_draw()) {
+      return null;
+    }
+
+    const turn = wasm.current_turn(); // 1 = X, -1 = O
+    const symbol: TttSymbol = turn === 1 ? 'X' : 'O';
+    const square = wasm.play_ai_move(turn);
+    const snapshot = this.wasmSnapshot(square);
+
+    this.syncAutoplaySignals(snapshot, syncEngineBoard);
+    if (square >= 0 && square <= 8) {
+      this.moveReceived.next({ symbol, square });
+    }
+
+    return {
+      moveIndex: snapshot.moveCount,
+      square,
+      symbol,
+      snapshot,
+    };
+  }
+
+  /**
+   * Runs Wasm AI vs. AI autoplay step-by-step.
+   * - `delayMs`: pause between moves for UI animation (0 = instant full match).
+   * - `resetBoard`: reset WASM and Angular boards before starting.
+   * - `syncEngineBoard`: mirror board/winner/isDraw directly into `TicTacToeEngine`.
+   * - `broadcastOnline`: optionally send moves over Socket.io (keep false for offline).
+   */
+  async startWasmAutoplay(
+    options: {
+      delayMs?: number;
+      resetBoard?: boolean;
+      syncEngineBoard?: boolean;
+      broadcastOnline?: boolean;
+    } = {}
+  ): Promise<WasmTttSnapshot> {
+    const delayMs         = options.delayMs ?? 350;
+    const resetBoard      = options.resetBoard ?? true;
+    const syncEngineBoard = options.syncEngineBoard ?? true;
+    const broadcastOnline = options.broadcastOnline ?? false;
+
+    this.stopWasmAutoplay();
+    const token = this.autoplayToken;
+    this.wasmAutoplayRunning.set(true);
+
+    if (resetBoard) {
+      await this.initWasmGame();
+      if (token !== this.autoplayToken) {
+        return this.wasmSnapshot(-1);
+      }
+      const emptySnap = this.wasmSnapshot(-1);
+      this.syncAutoplaySignals(emptySnap, syncEngineBoard);
+      this.boardReset.next();
+    }
+
+    const runStep = async (): Promise<WasmTttSnapshot> => {
+      if (token !== this.autoplayToken) {
+        return this.wasmSnapshot(-1);
+      }
+
+      const step = await this.stepWasmAutoplay(syncEngineBoard);
+      if (!step || token !== this.autoplayToken) {
+        this.wasmAutoplayRunning.set(false);
+        return this.wasmSnapshot(-1);
+      }
+
+      if (broadcastOnline && step.square >= 0) {
+        this.sendMove(step.symbol, step.square);
+      }
+
+      const { winner, isDraw, moveCount } = step.snapshot;
+      if (winner !== 0 || isDraw || moveCount >= 9) {
+        this.wasmAutoplayRunning.set(false);
+        return step.snapshot;
+      }
+
+      if (delayMs <= 0) {
+        return runStep();
+      }
+
+      return new Promise<WasmTttSnapshot>((resolve) => {
+        this.autoplayTimer = setTimeout(() => {
+          if (token !== this.autoplayToken) {
+            this.wasmAutoplayRunning.set(false);
+            resolve(this.wasmSnapshot(-1));
+            return;
+          }
+          void runStep().then(resolve);
+        }, delayMs);
+      });
+    };
+
+    return runStep();
+  }
+
   disposeWasmEngine(): void {
+    this.resetWasmAutoplayState();
     this.wasmEngine?.free?.();
     this.wasmEngine = undefined;
   }
@@ -311,6 +427,21 @@ export class TttLobbyService implements OnDestroy {
       this.wasmEngine = new mod.TicTacToeWasmEngine();
     }
     return this.wasmEngine;
+  }
+
+  private syncAutoplaySignals(snap: WasmTttSnapshot, syncEngineBoard: boolean): void {
+    this.wasmAutoplayBoard.set(snap.board);
+    this.wasmAutoplayWinner.set(snap.winner);
+    this.wasmAutoplayDraw.set(snap.isDraw);
+
+    if (syncEngineBoard) {
+      this.engine.applyWasmSnapshot(
+        snap.board,
+        snap.winner,
+        snap.isDraw,
+        snap.moveCount
+      );
+    }
   }
 
   private wasmSnapshot(lastAiMove: number): WasmTttSnapshot {
@@ -347,14 +478,12 @@ export class TttLobbyService implements OnDestroy {
     try { localStorage.setItem(NICK_KEY, clean.trim()); } catch { /* storage unavailable */ }
   }
 
-  /** If the user empties the field, put the suggestion back (it is never saved unless they edit it). */
   restoreSuggestedIfEmpty(): void {
     if (!this.hasNickname()) this.nickname.set(this.suggestedNick);
   }
 
   clearNotice(): void { this.notice.set(''); }
 
-  /** Host a new game; the creator picks the symbol, the guest gets the opposite one. */
   createGame(symbol: TttSymbol): void {
     const nick = this.nickname().trim();
     if (!nick || this.current() || this.joining()) return;
@@ -378,7 +507,6 @@ export class TttLobbyService implements OnDestroy {
     }
   }
 
-  /** Ask the host of `id` for the open seat. The host answers with ANNOUNCE (seated) or FULL. */
   joinGame(id: string): void {
     const nick = this.nickname().trim();
     if (!nick || this.current() || this.joining()) return;
@@ -402,7 +530,6 @@ export class TttLobbyService implements OnDestroy {
     }, JOIN_TIMEOUT_MS);
   }
 
-  /** Host: close the game. Guest: free the seat. Back to the lobby either way. */
   leaveGame(emitReset = true): void {
     const g = this.current();
     if (g) {
@@ -429,7 +556,6 @@ export class TttLobbyService implements OnDestroy {
     return ok;
   }
 
-  /** Host only: flag the game as finished so the pool shows it. */
   markFinished(): void {
     const g = this.current();
     if (!g || g.host !== this.clientId || g.status === 'FINISHED') return;
@@ -437,7 +563,6 @@ export class TttLobbyService implements OnDestroy {
     this.announce();
   }
 
-  /** Both players must ask (or accept) before the board is wiped. */
   requestRematch(): void {
     const g = this.current();
     if (!g || !g.guest) return;
@@ -446,7 +571,7 @@ export class TttLobbyService implements OnDestroy {
       this.notice.set('Could not send rematch request. Check your online connection.');
       return;
     }
-    if (this.rematchOffer()) this.agreeRematch();   // opponent had already asked
+    if (this.rematchOffer()) this.agreeRematch();
     else                     this.rematchPending.set(true);
   }
 
@@ -483,7 +608,7 @@ export class TttLobbyService implements OnDestroy {
       try {
         kv[token.slice(0, eq)] = decodeURIComponent(token.slice(eq + 1));
       } catch {
-        return null;   // malformed escape sequence
+        return null;
       }
     }
 
@@ -502,20 +627,18 @@ export class TttLobbyService implements OnDestroy {
       const p = this.parse(raw);
       if (!p) return;
 
-      const mine = p.from === this.clientId;   // the server echoes our own packets back (io.emit)
-
-      // Host side: any sign of life from the guest refreshes its timer
+      const mine = p.from === this.clientId;
       const g = this.current();
       if (g && g.host === this.clientId && p.from === g.guest) this.guestLastSeen = Date.now();
 
       switch (p.action) {
-        case 'ANNOUNCE':  this.onAnnounce(p);              break;   // own echo is harmless
+        case 'ANNOUNCE':  this.onAnnounce(p);              break;
         case 'LOBBY_REQ': if (!mine) this.announce();      break;
         case 'JOIN':      if (!mine) this.onJoin(p);       break;
         case 'FULL':      if (!mine) this.onFull(p);       break;
         case 'MOVE':      if (!mine) this.onMove(p);       break;
         case 'REMATCH':   if (!mine) this.onRematch(p);    break;
-        case 'PING':      /* only refreshes guestLastSeen above */ break;
+        case 'PING':      break;
         case 'LEAVE':     if (!mine) this.onLeave(p);      break;
         case 'CLOSE':     if (!mine) this.onClose(p);      break;
       }
@@ -524,7 +647,6 @@ export class TttLobbyService implements OnDestroy {
     }
   }
 
-  /** Publish the state of the game I host (no-op if I do not host one). */
   private announce(): boolean {
     const g = this.current();
     if (!g || g.host !== this.clientId) return false;
@@ -562,9 +684,8 @@ export class TttLobbyService implements OnDestroy {
     };
     this.upsert(game);
 
-    if (p.from === this.clientId) return;   // my own game: local state is already authoritative
+    if (p.from === this.clientId) return;
 
-    // The host just seated me
     if (this.pendingJoinId === id && game.guest === this.clientId) {
       this.cancelJoin();
       this.resetRematch();
@@ -574,11 +695,9 @@ export class TttLobbyService implements OnDestroy {
       return;
     }
 
-    // I am already a guest of this game: refresh my view of it
     const cur = this.current();
     if (cur && cur.id === id && cur.host !== this.clientId) {
       if (game.guest !== this.clientId) {
-        // the host dropped me (my pings timed out)
         this.current.set(null);
         this.resetRematch();
         this.notice.set('You were removed from the game (connection timeout).');
@@ -589,14 +708,13 @@ export class TttLobbyService implements OnDestroy {
     }
   }
 
-  /** Host side: first JOIN wins, anybody else gets FULL. The host is the referee. */
   private onJoin(p: TttPacket): void {
     const g  = this.current();
     const id = p.kv['room'];
     if (!g || g.host !== this.clientId || g.id !== id) return;
 
     if (g.guest) {
-      if (g.guest === p.from) this.announce();                 // duplicate JOIN, just confirm
+      if (g.guest === p.from) this.announce();
       else this.send('FULL', { room: id, to: p.from });
       return;
     }
@@ -628,7 +746,6 @@ export class TttLobbyService implements OnDestroy {
     const square = Number(p.kv['square']);
     if ((symbol !== 'X' && symbol !== 'O') || !Number.isInteger(square) || square < 0 || square > 8) return;
 
-    // Seat ownership: only the player who owns that symbol may play it
     const owner = g.hostSymbol === symbol ? g.host : g.guest;
     if (owner !== p.from) return;
 
@@ -642,7 +759,7 @@ export class TttLobbyService implements OnDestroy {
     const opponent = g.host === this.clientId ? g.guest : g.host;
     if (p.from !== opponent) return;
 
-    if (this.rematchPending()) this.agreeRematch();   // we both asked
+    if (this.rematchPending()) this.agreeRematch();
     else                       this.rematchOffer.set(true);
   }
 
@@ -687,7 +804,6 @@ export class TttLobbyService implements OnDestroy {
   private sweep(): void {
     const now = Date.now();
 
-    // Drop pool entries whose host stopped announcing
     this.games.update(list => {
       const kept = list.filter(x => now - x.lastSeen < TTL_MS);
       return kept.length === list.length ? list : kept;
@@ -697,12 +813,10 @@ export class TttLobbyService implements OnDestroy {
     if (!g) return;
 
     if (g.host === this.clientId) {
-      // Host: free the seat if the guest vanished
       if (g.guest && now - this.guestLastSeen > TTL_MS) {
         this.freeSeat(g, `${g.guestNick} disconnected.`);
       }
     } else if (!this.games().some(x => x.id === g.id)) {
-      // Guest: the host stopped announcing, so the game is gone
       this.current.set(null);
       this.resetRematch();
       this.notice.set('The host disconnected.');
@@ -759,7 +873,6 @@ export class TttLobbyService implements OnDestroy {
 
   private otherSymbol(s: TttSymbol): TttSymbol { return s === 'X' ? 'O' : 'X'; }
 
-  /** A nickname the user chose earlier wins; otherwise the generated suggestion. */
   private loadNick(): string {
     try {
       const saved = (localStorage.getItem(NICK_KEY) ?? '').trim().slice(0, NICK_MAX);

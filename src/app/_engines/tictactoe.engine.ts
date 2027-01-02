@@ -9,7 +9,8 @@ export enum TicTacToeModeId {
   AI_TENSORFLOW_CPP_WS = 5,
   LOCAL_HUMAN_VS_COMPUTER = 6,
   ONLINE_TWO_PLAYER = 7,
-  LOCAL_HUMAN_VS_COMPUTER_WASM = 8
+  LOCAL_HUMAN_VS_COMPUTER_WASM = 8,
+  AI_AUTOPLAY_WASM = 9
 }
 
 export enum GameModeCategory {
@@ -51,11 +52,11 @@ export class TicTacToeEngine {
   public readonly HUMAN: number = 2;
   public readonly COMPUTERMOVE: CellSymbol = 'O';
   public readonly HUMANMOVE: CellSymbol = 'X';
+  public readonly boardSurface: number = 9;
   private readonly SIDE: number = 3;
-  private readonly boardSurface: number = (this.SIDE * this.SIDE);
   private whoseTurn: number = this.HUMAN;
-  private moveIndex: number = 0;
-  private board: CellSymbol[][] = [];
+  public moveIndex: number = 0;
+  public board: CellSymbol[][] = [];
   public winner: CellSymbol = null;
   public isDraw: boolean = false;
   public squares: CellSymbol[] = Array(this.boardSurface).fill(null);
@@ -69,7 +70,7 @@ export class TicTacToeEngine {
   }
 
   initialise(): void {
-    this.squares = Array(9).fill(null);
+    this.squares = Array(this.boardSurface).fill(null);
     this.board = [];
 
     for (let i = 0; i < this.SIDE; i++) {
@@ -295,6 +296,61 @@ export class TicTacToeEngine {
       this.message.set(`[ONLINE TURN: ${this.onlineCurrentTurn}]`);
     }
     return true;
+  }
+
+  /**
+   * Rebuilds `board`, `squares`, and `moveIndex` from a flat numeric snapshot
+   * (1 = X, -1 = O, 0 = empty) for replay/history steps.
+   */
+  public syncFromNumericBoard(flatBoard: number[]): void {
+    this.initialise();
+    if (!flatBoard || flatBoard.length < this.boardSurface) {
+      return;
+    }
+
+    let playedMoves = 0;
+    for (let i = 0; i < this.boardSurface; i++) {
+      const val = flatBoard[i] ?? 0;
+      const cell: CellSymbol = val === 1 ? 'X' : val === -1 ? 'O' : null;
+      const x = Math.floor(i / this.SIDE);
+      const y = Math.floor(i % this.SIDE);
+      this.board[x][y] = cell;
+      this.squares[i] = cell;
+      if (cell !== null) {
+        playedMoves++;
+      }
+    }
+    this.moveIndex = playedMoves;
+  }
+
+  /**
+   * Mirrors a Rust WASM snapshot (1 = X, -1 = O, 0 = empty) into the engine
+   * so existing templates keep reading `squares`, `winner`, `isDraw`, and `message`.
+   */
+  public applyWasmSnapshot(
+    wasmBoard: number[],
+    winnerCode: number,
+    isDraw: boolean,
+    moveCount: number,
+    statusPrefix: string = 'WASM AUTOPLAY'
+  ): void {
+    this.syncFromNumericBoard(wasmBoard);
+    this.moveIndex = moveCount;
+    this.isDraw = isDraw;
+
+    if (winnerCode === 1) {
+      this.winner = 'X';
+      this.message.set(`[${statusPrefix}: X WON]`);
+    } else if (winnerCode === -1) {
+      this.winner = 'O';
+      this.message.set(`[${statusPrefix}: O WON]`);
+    } else if (isDraw) {
+      this.winner = null;
+      this.message.set(`[${statusPrefix}: DRAW]`);
+    } else {
+      this.winner = null;
+      this.message.set(`[${statusPrefix}: MOVE ${moveCount}/9]`);
+    }
   }
 
   makeHumanMove(n: number) {

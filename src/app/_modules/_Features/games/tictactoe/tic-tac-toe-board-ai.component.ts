@@ -14,9 +14,6 @@ import {
          , EngineOption
          , ModeGroupOption
          , CellSymbol           } from 'src/app/_engines/tictactoe.engine';
-import {
-           TttLobbyService
-         , TttSymbol            } from 'src/app/_services/__Games/TetrisService/ttt-lobby.service';
 import { _environment           } from 'src/environments/environment';
 import { CommonModule           } from '@angular/common';
 import { ReactiveFormsModule    } from '@angular/forms';
@@ -25,6 +22,7 @@ import {
         , PAGE_TITLE_LOG
        , PAGE_TITLE_NO_SOUND   } from 'src/app/_models/common';
 import { SharedModule } from '../../../shared/shared.module';
+import { TttLobbyService, TttSymbol } from '../../../../_services/__Games/TTTService/ttt-lobby.service';
 
 export interface TicTacToeResponse {
   finalBoard: number[];
@@ -56,6 +54,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   public readonly TicTacToeModeId = TicTacToeModeId;
   public readonly LOCAL_HUMAN_VS_COMPUTER_MODE = TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER;
   public readonly LOCAL_HUMAN_VS_COMPUTER_WASM_MODE = TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM;
+  public readonly AI_AUTOPLAY_WASM_MODE = TicTacToeModeId.AI_AUTOPLAY_WASM;
   public readonly ONLINE_TWO_PLAYER_MODE = TicTacToeModeId.ONLINE_TWO_PLAYER;
 
   gameHistory: number[][] = [];
@@ -79,6 +78,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   public loopCountdownSeconds: number | null = null;
   private loopCountdownInterval: ReturnType<typeof setInterval> | null = null;
   private roundWinRecorded = false;
+  private autoplayRunToken = 0;
 
   public selectedModeCategory: GameModeCategory = GameModeCategory.ONLINE;
   public modeGroups: ModeGroupOption[] = [];
@@ -131,6 +131,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   ngOnDestroy(): void {
+    this.autoplayRunToken++;
+    this.lobby.stopWasmAutoplay();
     this.clearLoopCountdown();
     if (this.animationInterval) {
       clearInterval(this.animationInterval);
@@ -154,6 +156,10 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     return this.aiMode === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM;
   }
 
+  public get isWasmAutoplayMode(): boolean {
+    return this.aiMode === TicTacToeModeId.AI_AUTOPLAY_WASM;
+  }
+
   public get isLocalHumanVsComputer(): boolean {
     return (
       this.aiMode === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER ||
@@ -166,7 +172,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   public get isAiSelfPlayMode(): boolean {
-    return !this.isOnlineTwoPlayer && !this.isLocalHumanVsComputer;
+    return this.isWasmAutoplayMode || (!this.isOnlineTwoPlayer && !this.isLocalHumanVsComputer);
   }
 
   public get isInteractiveMode(): boolean {
@@ -174,6 +180,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   private resetSelfPlayState(statusText: string): void {
+    this.autoplayRunToken++;
+    this.lobby.stopWasmAutoplay();
     this.clearLoopCountdown();
     if (this.animationInterval) {
       clearInterval(this.animationInterval);
@@ -194,6 +202,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
   }
 
   public onStartSelfPlay(): void {
+    this.autoplayRunToken++;
+    this.lobby.stopWasmAutoplay();
     this.clearLoopCountdown();
     this.roundWinRecorded = false;
     this.loadGame();
@@ -217,6 +227,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       !this.loading &&
       !this.error &&
       this.animationInterval === null &&
+      !this.lobby.wasmAutoplayRunning() &&
       this.gameHistory.length > 0 &&
       this.winner !== 'Press Start to play' &&
       this.winner !== 'Engine changed — Press Start to play'
@@ -337,8 +348,14 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
         EngineCode.WASM
       ),
       new _languageName(
+        TicTacToeModeId.AI_AUTOPLAY_WASM,
+        '[A.I/SELF_PLAY](Rust / WASM -> Neural Network           ) ',
+        activeModeId === TicTacToeModeId.AI_AUTOPLAY_WASM,
+        EngineCode.WASM
+      ),
+      new _languageName(
         TicTacToeModeId.AI_EXPERT_NEURAL,
-        '[A.I/SELF_PLAY](.NET Core/C++ -> Expert                    ) ',
+        '[A.I/SELF_PLAY](.NET Core/C++ -> Neural Network        ) ',
         activeModeId === TicTacToeModeId.AI_EXPERT_NEURAL,
         EngineCode.CPP
       ),
@@ -392,11 +409,17 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       {
         id: GameModeCategory.AI_SELF_PLAY,
         label: '[AI/SELFPLAY]',
-        defaultModeId: TicTacToeModeId.AI_EXPERT_NEURAL,
+        defaultModeId: TicTacToeModeId.AI_AUTOPLAY_WASM,
         engines: [
           {
+            modeId: TicTacToeModeId.AI_AUTOPLAY_WASM,
+            label: '[rust/wasm] -> Neural Network',
+            shortName: EngineCode.WASM,
+            selected: activeModeId === TicTacToeModeId.AI_AUTOPLAY_WASM,
+          },
+          {
             modeId: TicTacToeModeId.AI_EXPERT_NEURAL,
-            label: '[.NET Core/C++] -> Expert/Neural Network.',
+            label: '[.NET Core/C++] -> Neural Network.',
             shortName: EngineCode.CPP,
             selected: activeModeId === TicTacToeModeId.AI_EXPERT_NEURAL,
           },
@@ -457,6 +480,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     // First engine in the selected mode group is selected by default
     const firstEngine = group.engines[0];
     if (firstEngine) {
+      this.autoplayRunToken++;
+      this.lobby.stopWasmAutoplay();
       this.clearLoopCountdown();
       this.applySelection(firstEngine.modeId);
 
@@ -515,6 +540,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       { category: GameModeCategory.ONLINE, modeId: TicTacToeModeId.ONLINE_TWO_PLAYER, shortName: EngineCode.JS },
       { category: GameModeCategory.OFFLINE, modeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER, shortName: EngineCode.TS },
       { category: GameModeCategory.OFFLINE, modeId: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM, shortName: EngineCode.WASM },
+      { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_AUTOPLAY_WASM, shortName: EngineCode.WASM },
       { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_EXPERT_NEURAL, shortName: EngineCode.CPP },
       { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_TENSORFLOW_DOTNET, shortName: EngineCode.PY },
       { category: GameModeCategory.AI_SELF_PLAY, modeId: TicTacToeModeId.AI_TENSORFLOW_CPP_WS, shortName: EngineCode.CWS },
@@ -523,7 +549,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
     const defaultModeIds: Record<GameModeCategory, TicTacToeModeId> = {
       [GameModeCategory.ONLINE]: TicTacToeModeId.ONLINE_TWO_PLAYER,
       [GameModeCategory.OFFLINE]: TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER,
-      [GameModeCategory.AI_SELF_PLAY]: TicTacToeModeId.AI_EXPERT_NEURAL,
+      [GameModeCategory.AI_SELF_PLAY]: TicTacToeModeId.AI_AUTOPLAY_WASM,
     };
 
     if (parsedCategory && normalizedEngine) {
@@ -612,6 +638,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       return;
     }
 
+    this.autoplayRunToken++;
+    this.lobby.stopWasmAutoplay();
     this.clearLoopCountdown();
     this.roundWinRecorded = false;
     this.wasmBusy = false;
@@ -633,7 +661,7 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       this.lobby.stop();
     }
 
-    if (!this.isLocalHumanVsComputerWasm) {
+    if (!this.isLocalHumanVsComputerWasm && !this.isWasmAutoplayMode) {
       this.lobby.disposeWasmEngine();
     }
 
@@ -674,6 +702,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       return;
     }
 
+    if (this.isWasmAutoplayMode) {
+      this.loading = true;
+      void this.runWasmAutoplayRound(this.autoplayRunToken);
+      return;
+    }
+
     this.loading = true;
     let url = '';
 
@@ -701,6 +735,54 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
         this.loading = false;
         console.error('Fetch error:', err);
       });
+  }
+
+  private async runWasmAutoplayRound(token: number): Promise<void> {
+    try {
+      const history: number[][] = [];
+      const initial = await this.lobby.initWasmGame();
+      if (token !== this.autoplayRunToken || !this.isWasmAutoplayMode) return;
+
+      history.push([...initial.board]);
+      this.gameHistory = history;
+      this.currentStep = 0;
+      this.syncEngineWithHistoryStep(0);
+      this.loading = false;
+
+      let snap = initial;
+      while (snap.winner === 0 && !snap.isDraw && snap.moveCount < 9) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 400));
+        if (token !== this.autoplayRunToken || !this.isWasmAutoplayMode) return;
+
+        const step = await this.lobby.stepWasmAutoplay(false);
+        if (!step || token !== this.autoplayRunToken || !this.isWasmAutoplayMode) return;
+
+        snap = step.snapshot;
+        history.push([...snap.board]);
+        this.gameHistory = [...history];
+        this.currentStep = history.length - 1;
+        this.syncEngineWithHistoryStep(this.currentStep);
+        this.winner =
+          snap.winner === 1
+            ? 'Winner : X'
+            : snap.winner === -1
+              ? 'Winner : O'
+              : snap.isDraw
+                ? 'Winner: Draw'
+                : 'In Progress';
+        this.status_message.set(this.winner);
+      }
+
+      if (token !== this.autoplayRunToken || !this.isWasmAutoplayMode) return;
+      this.recordSelfPlayOutcomeIfNeeded();
+      if (this.gameLoopEnabled) {
+        this.startLoopCountdown(3);
+      }
+    } catch (err: unknown) {
+      if (token !== this.autoplayRunToken) return;
+      this.loading = false;
+      this.error = `Failed to run Rust / WASM autoplay: ${(err as Error)?.message ?? err}`;
+    }
   }
 
   public onCellClick(index: number): void {
@@ -1053,6 +1135,8 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
       return;
     }
 
+    this.autoplayRunToken++;
+    this.lobby.stopWasmAutoplay();
     this.applySelection(Number(event.target.value) as TicTacToeModeId);
 
     if (this.isAiSelfPlayMode) {
