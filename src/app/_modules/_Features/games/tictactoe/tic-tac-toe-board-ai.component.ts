@@ -347,12 +347,12 @@ export class TicTacToeBoardAiComponent extends BaseReferenceComponent implements
         activeModeId === TicTacToeModeId.LOCAL_HUMAN_VS_COMPUTER_WASM,
         EngineCode.WASM
       ),
-      new _languageName(
+      /*new _languageName(
         TicTacToeModeId.AI_AUTOPLAY_WASM,
         '[A.I/SELF_PLAY](Rust / WASM -> Neural Network           ) ',
         activeModeId === TicTacToeModeId.AI_AUTOPLAY_WASM,
         EngineCode.WASM
-      ),
+      ),*/
       new _languageName(
         TicTacToeModeId.AI_EXPERT_NEURAL,
         '[A.I/SELF_PLAY](.NET Core/C++ -> Neural Network        ) ',
