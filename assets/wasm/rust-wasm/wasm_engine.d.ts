@@ -97,6 +97,11 @@ export function tictactoe_nn_next_move(board: Int8Array | number[], player: numb
 export function tictactoe_nn_self_play_json(ai_mode: number, has_temperature: boolean, temperature: number, seed: number): string;
 
 /**
+ * Trains the tic-tac-toe network once, so the first game doesn't pay the cost.
+ */
+export function tictactoe_nn_warmup(): void;
+
+/**
  * JS/Angular-facing entry point exported by wasm-bindgen.
  */
 export function wasm_run_random_dijkstra(): string;
@@ -127,6 +132,7 @@ export interface InitOutput {
     readonly tictactoe_board_status_json: (a: number, b: number) => [number, number, number, number];
     readonly tictactoe_nn_next_move: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly tictactoe_nn_self_play_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly tictactoe_nn_warmup: () => void;
     readonly tictactoewasmengine_best_move: (a: number, b: number) => number;
     readonly tictactoewasmengine_board_state: (a: number) => [number, number];
     readonly tictactoewasmengine_cell_at: (a: number, b: number) => number;
